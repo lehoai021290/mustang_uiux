@@ -12,8 +12,8 @@ import { cn } from "@/lib/utils"
  *     Alignment (Left|Right), State (Default|Hover|Active|Selected)
  *
  * Specs:
- *   Header: h=48, pad=[8,8,8,8] (p-xs), text 14px/600 (font-semibold), border-bottom 1px --border
- *   Cell: h=48, pad=[8,8,8,8] (p-xs), text 14px/400, border-bottom 1px --border
+ *   Header: min-h=38, pad=[8,8,8,8] (p-xs), text 16px/600 (typo-paragraph-base-semibold), border-bottom 1px --border
+ *   Cell: min-h=38, pad=[8,8,8,8] (p-xs), text 16px/400 (typo-paragraph-base), border-bottom 1px --border
  *   Row hover: bg=--accent  |  Row selected: bg=--accent-selected
  */
 function Table({ className, ...props }: React.ComponentProps<"table">) {
@@ -21,7 +21,7 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
     <div data-slot="table-container" className="relative w-full overflow-auto">
       <table
         data-slot="table"
-        className={cn("w-full caption-bottom typo-paragraph-sm", className)}
+        className={cn("w-full caption-bottom typo-paragraph-base", className)}
         {...props}
       />
     </div>
@@ -61,12 +61,17 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
   )
 }
 
-function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
+function TableRow({
+  className,
+  parity,
+  ...props
+}: React.ComponentProps<"tr"> & { parity?: "odd" | "even" }) {
   return (
     <tr
       data-slot="table-row"
       className={cn(
         "border-b border-border transition-colors hover:bg-accent data-[state=selected]:bg-accent-selected",
+        parity === "even" && "bg-accent",
         className
       )}
       {...props}
@@ -80,7 +85,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
       data-slot="table-head"
       scope="col"
       className={cn(
-        "h-size-xl p-xs text-left align-middle typo-paragraph-sm-semibold text-foreground [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
+        "min-h-[38px] p-xs text-left align-middle typo-paragraph-base-semibold text-foreground [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
         className
       )}
       {...props}
@@ -93,7 +98,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
     <td
       data-slot="table-cell"
       className={cn(
-        "p-xs align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
+        "min-h-[38px] p-xs align-middle [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
         className
       )}
       {...props}

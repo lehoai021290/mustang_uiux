@@ -60,7 +60,7 @@ function DrawerOverlay({
   return (
     <DrawerPrimitive.Overlay
       data-slot="drawer-overlay"
-      className={cn("fixed inset-0 z-50 bg-black/50", className)}
+      className={cn("fixed inset-0 z-50 bg-backdrop", className)}
       {...props}
     />
   )
@@ -77,12 +77,12 @@ function DrawerContent({
       <DrawerPrimitive.Content
         data-slot="drawer-content"
         className={cn(
-          "fixed inset-x-0 bottom-0 z-50 mt-24 flex h-auto flex-col rounded-t-lg border border-border bg-card shadow",
+          "fixed inset-x-0 bottom-0 z-50 mt-24 flex h-auto flex-col rounded-t-[10px] border border-border bg-card shadow-sm",
           className
         )}
         {...props}
       >
-        <div className="mx-auto mt-md h-[3px] w-[50px] rounded-sm bg-muted" />
+        <div className="mx-auto mt-xs h-[3px] w-[50px] rounded-sm bg-accent" />
         {children}
       </DrawerPrimitive.Content>
     </DrawerPortal>
@@ -93,7 +93,7 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="drawer-header"
-      className={cn("flex flex-col gap-xs p-md text-center sm:text-left", className)}
+      className={cn("flex flex-col gap-xs p-md text-left", className)}
       {...props}
     />
   )
@@ -140,9 +140,9 @@ function DrawerDescription({
 
 /** Shared class config — single source of truth for component + docs preview */
 const drawerClassNames = {
-  content: "flex h-auto flex-col rounded-t-lg border border-border bg-card shadow",
-  handle: "mx-auto mt-md h-[3px] w-[50px] rounded-sm bg-muted",
-  header: "flex flex-col gap-xs p-md text-center sm:text-left",
+  content: "flex h-auto flex-col rounded-t-[10px] border border-border bg-card shadow-sm",
+  handle: "mx-auto mt-xs h-[3px] w-[50px] rounded-sm bg-accent",
+  header: "flex flex-col gap-xs p-md text-left",
   footer: "flex flex-col-reverse gap-xs p-md sm:flex-row sm:justify-end",
   title: "typo-heading-4 text-foreground",
   description: "typo-paragraph-sm text-muted-foreground",

@@ -3,13 +3,14 @@ import { cn } from "@/lib/utils"
 import { Button, IconButton, buttonVariants } from "@/components/ui/button"
 import { ButtonGroup, ButtonGroupItem } from "@/components/ui/button-group"
 import { Input } from "@/components/ui/input"
-import { DecorationInput } from "@/components/ui/decoration-input"
+import { DecorationInput, IconMastercard, IconVisa, IconCardDefault } from "@/components/ui/decoration-input"
 import { Textarea } from "@/components/ui/textarea"
 import {
   Select,
   SelectContent,
   SelectGroup,
   SelectItem,
+  FilterItem,
   SelectLabel,
   SelectSeparator,
   SelectTrigger,
@@ -19,14 +20,16 @@ import {
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { RichRadioGroupItem, RichRadioGroupAdvancedItem } from "@/components/ui/rich-radio-group"
+import { RichCheckboxGroupItem, RichCheckboxGroupAdvancedItem } from "@/components/ui/rich-checkbox-group"
 import { Alert, AlertTitle, AlertDescription, AlertAction, AlertDismiss } from "@/components/ui/alert"
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
+import { Avatar, AvatarImage, AvatarFallback, AvatarIcon, AvatarStack } from "@/components/ui/avatar"
 import { Badge, BadgeRound, BadgeDot } from "@/components/ui/badge"
-import { Card, CardInner, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card"
+import { Card, CardInner, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, CardTitleSection } from "@/components/ui/card"
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from "@/components/ui/carousel"
 import { Chip } from "@/components/ui/chip"
 import { Progress } from "@/components/ui/progress"
-import { Separator } from "@/components/ui/separator"
+import { Separator, SeparatorDot } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Slider } from "@/components/ui/slider"
 import {
@@ -38,12 +41,21 @@ import {
   TableCell,
   TableCaption,
 } from "@/components/ui/table"
-import { dialogClassNames } from "@/components/ui/dialog"
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogHeader,
+  DialogFooter,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog"
 import {
   AlertDialog,
   AlertDialogTrigger,
   AlertDialogContent,
   AlertDialogHeader,
+  AlertDialogIcon,
   AlertDialogFooter,
   AlertDialogTitle,
   AlertDialogDescription,
@@ -56,6 +68,7 @@ import {
   SheetClose,
   SheetContent,
   SheetHeader,
+  SheetBody,
   SheetFooter,
   SheetTitle,
   SheetDescription,
@@ -76,7 +89,6 @@ import {
   Popover,
   PopoverTrigger,
   PopoverContent,
-  popoverClassNames,
 } from "@/components/ui/popover"
 import {
   Tooltip,
@@ -84,9 +96,9 @@ import {
   TooltipContent,
   TooltipProvider,
 } from "@/components/ui/tooltip"
-import { Toaster, toastClassNames, toastIcons } from "@/components/ui/sonner"
+import { Toaster, toastClassNames, toastIcons } from "@/components/ui/toast"
 import { toast } from "sonner"
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
+import { Tabs, TabsList, TabsTrigger, TabsContent, TabsCounter } from "@/components/ui/tabs"
 import {
   Breadcrumb,
   BreadcrumbList,
@@ -147,10 +159,11 @@ import {
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
 import { Calendar } from "@/components/ui/calendar"
 import { DatePicker, DateRangePicker, DateTimePicker, DateRangeTimePicker } from "@/components/ui/date-picker"
-import { Combobox } from "@/components/ui/combobox"
+import { Combobox, ComboboxTag } from "@/components/ui/combobox"
 import { InputOTP, InputOTPGroup, InputOTPSlot, InputOTPSeparator } from "@/components/ui/input-otp"
+import { InputOTPField } from "@/components/ui/input-otp-field"
 import { Spinner } from "@/components/ui/spinner"
-import { HoverCard, HoverCardTrigger, HoverCardContent, hoverCardClassNames } from "@/components/ui/hover-card"
+import { HoverCard, HoverCardTrigger, HoverCardContent } from "@/components/ui/hover-card"
 import { AspectRatio } from "@/components/ui/aspect-ratio"
 import {
   ContextMenu,
@@ -177,6 +190,9 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
+  SidebarMenuSub,
+  SidebarMenuSubItem,
+  SidebarMenuSubButton,
   SidebarHeader as SidebarComponentHeader,
   SidebarFooter as SidebarComponentFooter,
   SidebarTrigger,
@@ -189,6 +205,8 @@ import {
   NavigationMenuTrigger,
   NavigationMenuContent,
   NavigationMenuLink,
+  NavigationMenuLinkTitle,
+  NavigationMenuLinkDescription,
   navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu"
 import {
@@ -232,6 +250,7 @@ import {
   Settings,
   Copy,
   Check,
+  ArrowLeft,
   ArrowRight,
   Download,
   Mail,
@@ -402,7 +421,7 @@ function Example({
           </p>
         )}
       </div>
-      <div className="px-xl py-lg flex flex-wrap items-center gap-sm flex-1 bg-card-subtle rounded-none">
+      <div className="px-xl py-lg flex flex-wrap items-center gap-sm flex-1 bg-card rounded-none">
         {children}
       </div>
       <div className="border-t border-border mt-auto rounded-b-xl overflow-hidden">
@@ -2400,9 +2419,21 @@ function ButtonPropsTable() {
     },
     {
       name: "size",
-      type: '"lg" | "default" | "sm" | "xs" | "icon" | "icon-sm" | "icon-lg"',
-      default: '"default"',
+      type: '"lg" | "md" | "sm" | "xs" | "icon" | "icon-lg" | "icon-sm" | "icon-xs"',
+      default: '"md"',
       description: "The size of the button.",
+    },
+    {
+      name: "loading",
+      type: "boolean",
+      default: "false",
+      description: "Shows a Spinner and disables the button. Replaces children with Spinner + loadingText when active.",
+    },
+    {
+      name: "loadingText",
+      type: "string",
+      default: "—",
+      description: "Text shown next to Spinner when loading=true. Falls back to children if not set.",
     },
     {
       name: "asChild",
@@ -2832,8 +2863,9 @@ function ButtonExploreBehavior() {
 
   /* ── Button tab state ── */
   const [variant, setVariant] = useState("default")
-  const [size, setSize] = useState("default")
+  const [size, setSize] = useState("md")
   const [state, setState] = useState("Default")
+  const [loading, setLoading] = useState(false)
   const [showLeftIcon, setShowLeftIcon] = useState(false)
   const [showRightIcon, setShowRightIcon] = useState(false)
   const [leftIcon, setLeftIcon] = useState("Plus")
@@ -2841,7 +2873,7 @@ function ButtonExploreBehavior() {
 
   /* ── Icon Button tab state ── */
   const [ibVariant, setIbVariant] = useState("default")
-  const [ibSize, setIbSize] = useState<"lg" | "default" | "sm" | "xs">("default")
+  const [ibSize, setIbSize] = useState<"lg" | "md" | "sm" | "xs">("md")
   const [ibRoundness, setIbRoundness] = useState("default")
   const [ibState, setIbState] = useState("Default")
   const [ibIcon, setIbIcon] = useState("Plus")
@@ -2878,8 +2910,10 @@ function ButtonExploreBehavior() {
             ].filter(Boolean).join(" ")}>
               <Button
                 variant={variant as "default"}
-                size={size as "default"}
+                size={size as "md"}
                 disabled={isDisabled}
+                loading={loading}
+                loadingText="Loading..."
                 className={[
                   isHover && (variant === "default" ? "bg-primary-hover" : ""),
                   isHover && (variant === "secondary" ? "bg-secondary-hover" : ""),
@@ -2910,7 +2944,7 @@ function ButtonExploreBehavior() {
             ]} />
             <PropertyTabs label="Size" value={size} onChange={setSize} options={[
               { value: "lg", label: "Large (40px)" },
-              { value: "default", label: "Regular (36px)" },
+              { value: "md", label: "Regular (36px)" },
               { value: "sm", label: "Small (32px)" },
               { value: "xs", label: "Mini (24px)" },
             ]} />
@@ -2921,6 +2955,7 @@ function ButtonExploreBehavior() {
               { value: "Disabled", label: "Disabled" },
             ]} />
             <div className="flex flex-wrap gap-lg">
+              <PropertyToggle label="Loading" checked={loading} onChange={setLoading} />
               <PropertyToggle label="Show Left Icon" checked={showLeftIcon} onChange={setShowLeftIcon} />
               {showLeftIcon && <div className="space-y-xs max-w-[240px]"><p className="typo-paragraph-xs text-muted-foreground">Left Icon</p><IconPicker value={leftIcon} onChange={setLeftIcon} size="sm" /></div>}
               <PropertyToggle label="Show Right Icon" checked={showRightIcon} onChange={setShowRightIcon} />
@@ -3005,6 +3040,144 @@ const buttonSections: TocSection[] = [
   { id: "accessibility", label: "Accessibility" },
   { id: "related", label: "Related Components" },
 ]
+
+/* ================================================================
+   Text Button
+   ================================================================ */
+
+function TextButtonExploreBehavior() {
+  const [variant, setVariant] = useState<"primary" | "ghost">("primary")
+  const [size, setSize] = useState<"lg" | "md" | "xs">("md")
+  const [state, setState] = useState<"default" | "hover-active" | "focus" | "disable">("default")
+  const [showLeft, setShowLeft] = useState(false)
+  const [showRight, setShowRight] = useState(false)
+
+  const isDisabled = state === "disable"
+  const isHover = state === "hover-active"
+  const isFocus = state === "focus"
+
+  return (
+    <div className="rounded-xl border border-border overflow-hidden bg-card">
+      <div className="p-4xl flex items-center justify-center min-h-[160px] bg-muted">
+        <div className={cn(
+          "rounded-sm",
+          isFocus && [
+            size === "xs" ? "rounded-sm" : "rounded-lg",
+            "[outline:3px_solid_var(--color-border)] outline-offset-0"
+          ]
+        )}>
+          <TextButton
+            variant={variant}
+            size={size}
+            disabled={isDisabled}
+            className={cn(isHover && "underline")}
+          >
+            {showLeft && <ArrowLeft />}
+            Text Button
+            {showRight && <ArrowRight />}
+          </TextButton>
+        </div>
+      </div>
+      <div className="border-t border-border p-lg space-y-md">
+        <PropertyTabs label="Variant" value={variant} onChange={(v) => setVariant(v as "primary" | "ghost")} options={[
+          { value: "primary", label: "Primary" },
+          { value: "ghost", label: "Ghost" },
+        ]} />
+        <PropertyTabs label="Size" value={size} onChange={(v) => setSize(v as "lg" | "md" | "xs")} options={[
+          { value: "lg", label: "Large" },
+          { value: "md", label: "Medium" },
+          { value: "xs", label: "Extra Small" },
+        ]} />
+        <PropertyTabs label="State" value={state} onChange={(v) => setState(v as typeof state)} options={[
+          { value: "default", label: "Default" },
+          { value: "hover-active", label: "Hover" },
+          { value: "focus", label: "Focus" },
+          { value: "disable", label: "Disabled" },
+        ]} />
+        <div className="flex flex-wrap gap-lg">
+          <PropertyToggle label="Left Icon" checked={showLeft} onChange={setShowLeft} />
+          <PropertyToggle label="Right Icon" checked={showRight} onChange={setShowRight} />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function TextButtonDocs() {
+  return (
+    <div className="space-y-xl">
+      <header className="space-y-2xs pb-xs">
+        <p className="text-xs text-muted-foreground font-mono tracking-wide uppercase">Components / Forms</p>
+        <h1 className="typo-heading-2">Text Button</h1>
+        <p className="typo-paragraph-base text-muted-foreground max-w-3xl">
+          Inline text button with optional left/right icons. No background or padding — behaves like styled text. Use for low-emphasis actions or inline within body text.
+        </p>
+      </header>
+
+      {/* ---- Explore Behavior ---- */}
+      <section id="explore-behavior" className="space-y-4">
+        <h2 className="font-heading font-semibold text-xl">Explore Behavior</h2>
+        <TextButtonExploreBehavior />
+      </section>
+
+      {/* ---- Installation ---- */}
+      <InstallationSection
+        deps={`# no additional packages required`}
+        importCode={`import { TextButton } from "@/components/ui/text-button"`}
+      />
+
+      {/* ---- Examples ---- */}
+      <section id="examples" className="space-y-6 pt-xl border-t border-border">
+        <h2 className="font-heading font-semibold text-xl">Examples</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <Example title="Primary" description="Default variant — teal color, underline on hover." code={`<TextButton variant="primary">View all</TextButton>`}>
+            <TextButton variant="primary">View all</TextButton>
+          </Example>
+          <Example title="Ghost" description="Subtle variant — muted foreground, underline on hover." code={`<TextButton variant="ghost">Learn more</TextButton>`}>
+            <TextButton variant="ghost">Learn more</TextButton>
+          </Example>
+          <Example title="With Left Icon" description="Icon before label." code={`<TextButton variant="primary"><ArrowLeft />Go back</TextButton>`}>
+            <TextButton variant="primary"><ArrowLeft />Go back</TextButton>
+          </Example>
+          <Example title="With Right Icon" description="Icon after label." code={`<TextButton variant="primary">View all<ArrowRight /></TextButton>`}>
+            <TextButton variant="primary">View all<ArrowRight /></TextButton>
+          </Example>
+          <Example title="Sizes" description="Three sizes: lg / md / xs." code={`<TextButton size="lg">Large</TextButton>\n<TextButton size="md">Medium</TextButton>\n<TextButton size="xs">Extra Small</TextButton>`}>
+            <div className="flex flex-col gap-sm">
+              <TextButton variant="primary" size="lg">Large (16px)</TextButton>
+              <TextButton variant="primary" size="md">Medium (14px)</TextButton>
+              <TextButton variant="primary" size="xs">Extra Small (12px)</TextButton>
+            </div>
+          </Example>
+          <Example title="Disabled" description="Disabled state — reduced opacity, no interaction." code={`<TextButton variant="primary" disabled>Disabled</TextButton>`}>
+            <TextButton variant="primary" disabled>Disabled</TextButton>
+          </Example>
+        </div>
+      </section>
+
+      {/* ---- Props ---- */}
+      <section id="props" className="space-y-4 pt-xl border-t border-border">
+        <h2 className="font-heading font-semibold text-xl">Props</h2>
+        <div className="overflow-x-auto rounded-xl border border-border bg-card">
+          <table className="w-full text-xs">
+            <thead><tr className="bg-muted border-b border-border text-left">
+              <th className="px-md py-sm font-semibold">Prop</th>
+              <th className="px-md py-sm font-semibold">Type</th>
+              <th className="px-md py-sm font-semibold">Default</th>
+              <th className="px-md py-sm font-semibold">Description</th>
+            </tr></thead>
+            <tbody className="divide-y divide-border">
+              <tr><td className="px-md py-sm font-mono text-primary">variant</td><td className="px-md py-sm font-mono text-muted-foreground">"primary" | "ghost"</td><td className="px-md py-sm font-mono text-muted-foreground">"primary"</td><td className="px-md py-sm text-muted-foreground">Visual style — primary uses brand color, ghost uses muted foreground.</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">size</td><td className="px-md py-sm font-mono text-muted-foreground">"lg" | "md" | "xs"</td><td className="px-md py-sm font-mono text-muted-foreground">"md"</td><td className="px-md py-sm text-muted-foreground">Text size — lg=16px, md=14px, xs=12px.</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">disabled</td><td className="px-md py-sm font-mono text-muted-foreground">boolean</td><td className="px-md py-sm font-mono text-muted-foreground">false</td><td className="px-md py-sm text-muted-foreground">Disables interaction and reduces opacity.</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">asChild</td><td className="px-md py-sm font-mono text-muted-foreground">boolean</td><td className="px-md py-sm font-mono text-muted-foreground">false</td><td className="px-md py-sm text-muted-foreground">Render as child element (e.g. Link).</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  )
+}
 
 function ButtonDocs() {
   const [count, setCount] = useState(0)
@@ -3127,12 +3300,12 @@ function ButtonDocs() {
           title="Sizes"
           description="4 content sizes: Large (40px), Regular (36px), Small (32px), Mini (24px)."
           code={`<Button size="lg">Large</Button>
-<Button size="default">Regular</Button>
+<Button size="md">Regular</Button>
 <Button size="sm">Small</Button>
 <Button size="xs">Mini</Button>`}
         >
           <Button size="lg">Large</Button>
-          <Button size="default">Regular</Button>
+          <Button size="md">Regular</Button>
           <Button size="sm">Small</Button>
           <Button size="xs">Mini</Button>
         </Example>
@@ -3185,16 +3358,14 @@ function ButtonDocs() {
         {/* Loading (pattern) */}
         <Example
           title="Loading state"
-          description="Combine disabled prop with a spinner icon to indicate in-progress action."
-          code={`<Button disabled>
-  <Loader2 className="animate-spin" />
-  Saving...
-</Button>`}
+          description="Use the loading prop to show a Spinner and disable interaction automatically."
+          code={`<Button loading>Save</Button>
+<Button loading loadingText="Saving...">Save</Button>
+<Button variant="secondary" loading loadingText="Processing...">Submit</Button>`}
         >
-          <Button disabled>
-            <Loader2 className="animate-spin" />
-            Saving...
-          </Button>
+          <Button loading>Save</Button>
+          <Button loading loadingText="Saving...">Save</Button>
+          <Button variant="secondary" loading loadingText="Processing...">Submit</Button>
         </Example>
 
         {/* As link */}
@@ -3265,20 +3436,12 @@ function ButtonDocs() {
   setLoading(false); setSaved(true)
 }
 
-<Button onClick={handleAsyncSave} disabled={loading}>
-  {loading ? <><Loader2 className="animate-spin" /> Saving...</>
-   : saved ? <><Check /> Saved!</>
-   : "Save changes"}
+<Button onClick={handleAsyncSave} loading={loading} loadingText="Saving...">
+  {saved ? <><Check /> Saved!</> : "Save changes"}
 </Button>`}
         >
-          <Button onClick={handleAsyncSave} disabled={loading}>
-            {loading ? (
-              <><Loader2 className="animate-spin" /> Saving...</>
-            ) : saved ? (
-              <><Check /> Saved!</>
-            ) : (
-              "Save changes"
-            )}
+          <Button onClick={handleAsyncSave} loading={loading} loadingText="Saving...">
+            {saved ? <><Check /> Saved!</> : "Save changes"}
           </Button>
         </Example>
 
@@ -3354,7 +3517,7 @@ function ButtonDocs() {
           title="Icon Button — Sizes"
           description="Large (40px), Regular (36px), Small (32px), Mini (24px). Icon scales per size."
           code={`<IconButton size="lg"><Plus /></IconButton>
-<IconButton size="default"><Plus /></IconButton>
+<IconButton size="md"><Plus /></IconButton>
 <IconButton size="sm"><Plus /></IconButton>
 <IconButton size="xs"><Plus /></IconButton>`}
         >
@@ -3549,12 +3712,13 @@ function ButtonDocs() {
         ["Variant", "Destructive", "variant", '"destructive"'],
         ["Variant", "Destructive Secondary", "variant", '"destructive-secondary"'],
         ["Size", "Large (40px)", "size", '"lg"'],
-        ["Size", "Regular (36px)", "size", '"default"'],
+        ["Size", "Regular (36px)", "size", '"md"'],
         ["Size", "Small (32px)", "size", '"sm"'],
         ["Size", "Mini (24px)", "size", '"xs"'],
         ["Size", "Icon-only (40px)", "size", '"icon-lg"'],
         ["Size", "Icon-only (36px)", "size", '"icon"'],
         ["Size", "Icon-only (32px)", "size", '"icon-sm"'],
+        ["Size", "Icon-only (24px)", "size", '"icon-xs"'],
         ["State", "Default", "—", "default"],
         ["State", "Hover & Active", "—", "CSS :hover / :active"],
         ["State", "Focus", "—", "CSS :focus-visible"],
@@ -4218,8 +4382,9 @@ const inputBehaviorTabs: { value: InputTabId; label: string }[] = [
 ]
 
 function InputTab() {
-  const [size, setSize] = useState("default")
+  const [size, setSize] = useState("md")
   const [state, setState] = useState("default")
+  const [valueState, setValueState] = useState("placeholder")
   const [showDecoLeft, setShowDecoLeft] = useState(false)
   const [showDecoRight, setShowDecoRight] = useState(false)
 
@@ -4228,13 +4393,20 @@ function InputTab() {
 
   return (
     <>
-      <div className="p-4xl flex items-center justify-center min-h-[200px] bg-muted">
+      <div className="p-4xl flex items-center justify-center min-h-[200px] bg-card-subtle">
         <Input
+          key={`${size}-${state}-${valueState}`}
           size={size as any}
           disabled={isDisabled}
           aria-invalid={isError || undefined}
-          placeholder="Placeholder text"
-          className="max-w-xs"
+          placeholder={valueState === "placeholder" ? "Placeholder text" : undefined}
+          defaultValue={valueState === "value" ? "user@example.com" : undefined}
+          className={cn(
+            "max-w-xs",
+            state === "focus" && "shadow-[0px_0px_0px_3px_var(--ring)]",
+            state === "focus" && valueState === "value" && "border-border-strong",
+            state === "error-focus" && "shadow-[0px_0px_0px_3px_var(--ring-error)]",
+          )}
           decorationLeft={showDecoLeft ? <DecorationInput type="icon"><Search className="size-md text-muted-foreground" /></DecorationInput> : undefined}
           decorationRight={showDecoRight ? <DecorationInput type="icon"><Settings className="size-md text-muted-foreground" /></DecorationInput> : undefined}
         />
@@ -4242,7 +4414,7 @@ function InputTab() {
       <div className="border-t border-border p-lg space-y-md">
         <PropertyTabs label="Size" value={size} options={[
           { value: "lg", label: "Large" },
-          { value: "default", label: "Regular" },
+          { value: "md", label: "Default" },
           { value: "sm", label: "Small" },
           { value: "xs", label: "Mini" },
         ]} onChange={setSize} />
@@ -4253,6 +4425,11 @@ function InputTab() {
           { value: "error-focus", label: "Error Focus" },
           { value: "disabled", label: "Disabled" },
         ]} onChange={setState} />
+        <PropertyTabs label="Value" value={valueState} options={[
+          { value: "empty", label: "Empty" },
+          { value: "placeholder", label: "Placeholder" },
+          { value: "value", label: "Value" },
+        ]} onChange={setValueState} />
         <div className="flex gap-md">
           <PropertyToggle label="Show Decoration Left" checked={showDecoLeft} onChange={setShowDecoLeft} />
           <PropertyToggle label="Show Decoration Right" checked={showDecoRight} onChange={setShowDecoRight} />
@@ -4273,14 +4450,14 @@ function DecorationInputTab() {
       case "icon-muted": return <Settings className="size-md" />
       case "avatar": return <Avatar className="size-lg"><AvatarFallback className="text-[8px]">CN</AvatarFallback></Avatar>
       case "text-button": return <TextButton variant="primary">Text Button</TextButton>
-      case "payment-card": return <><div className="bg-card border border-border h-[14px] w-[20px] rounded-[2px] overflow-clip flex items-center justify-center"><span className="text-[6px] font-bold text-destructive">MC</span></div><div className="bg-card border border-border h-[14px] w-[20px] rounded-[2px] overflow-clip flex items-center justify-center"><span className="text-[6px] font-bold text-primary">V</span></div></>
+      case "payment-card": return <><IconMastercard /><IconVisa /></>
       default: return <Settings className="size-md" />
     }
   }
 
   return (
     <>
-      <div className="p-4xl flex items-center justify-center min-h-[200px] bg-muted">
+      <div className="p-4xl flex items-center justify-center min-h-[200px] bg-card-subtle">
         <DecorationInput type={type as any}>{renderContent()}</DecorationInput>
       </div>
       <div className="border-t border-border p-lg space-y-md">
@@ -4331,9 +4508,9 @@ function InputPropsTable() {
   const props = [
     {
       name: "size",
-      type: '"lg" | "default" | "sm" | "xs"',
-      default: '"default"',
-      description: "The size of the input. lg=40px, default=36px, sm=32px, xs=24px.",
+      type: '"lg" | "md" | "sm" | "xs"',
+      default: '"md"',
+      description: "The size of the input. lg=40px, md=36px, sm=32px, xs=24px.",
     },
     {
       name: "type",
@@ -4523,13 +4700,13 @@ function InputDocs() {
           title="Size"
           description="Inputs come in 4 sizes to match the context: Large (40px), Regular (36px), Small (32px), and Mini (24px). Mini uses a smaller border radius (4px vs 8px)."
           code={`<Input size="lg" placeholder="Large (40px)" />
-<Input size="default" placeholder="Regular (36px)" />
+<Input size="md" placeholder="Default (36px)" />
 <Input size="sm" placeholder="Small (32px)" />
 <Input size="xs" placeholder="Mini (24px)" />`}
         >
           <div className="w-full max-w-sm space-y-3">
             <Input size="lg" placeholder="Large (40px)" />
-            <Input size="default" placeholder="Regular (36px)" />
+            <Input size="md" placeholder="Default (36px)" />
             <Input size="sm" placeholder="Small (32px)" />
             <Input size="xs" placeholder="Mini (24px)" />
           </div>
@@ -5066,11 +5243,11 @@ const handleFormSubmit = (e: React.FormEvent) => {
       {/* ---- Figma Mapping ---- */}
       <FigmaMapping nodeId="2250:904" rows={[
         ["Size", "Large (40px)", "size", '"lg"'],
-        ["Size", "Regular (36px)", "size", '"default"'],
+        ["Size", "Default (36px)", "size", '"md"'],
         ["Size", "Small (32px)", "size", '"sm"'],
         ["Size", "Mini (24px)", "size", '"xs"'],
         ["State", "Default", "—", "default"],
-        ["State", "Focus", "—", "CSS :focus-visible"],
+        ["State", "Focus", "—", "ring-ring (3px) + border-border-strong when has value"],
         ["State", "Error", "aria-invalid", "true"],
         ["State", "Error + Focus", "aria-invalid", "true + :focus-visible"],
         ["State", "Disabled", "disabled", "true"],
@@ -5356,7 +5533,6 @@ const textareaSections: TocSection[] = [
 function TextareaExploreBehavior() {
   const [state, setState] = useState("default")
   const [value, setValue] = useState("placeholder")
-  const [showResizable, setShowResizable] = useState(false)
 
   const isDisabled = state === "disabled"
   const isError = state === "error" || state === "error-focus"
@@ -5366,47 +5542,31 @@ function TextareaExploreBehavior() {
       <h2 className="font-heading font-semibold text-xl">Explore Behavior</h2>
       <div className="rounded-xl border border-border overflow-hidden bg-card">
         {/* Preview */}
-        <div className="p-4xl flex items-center justify-center min-h-[200px] bg-muted">
+        <div className="p-4xl flex items-center justify-center min-h-[200px] bg-card-subtle">
           <Textarea
             disabled={isDisabled}
             aria-invalid={isError || undefined}
             placeholder={value === "placeholder" ? "Type your message here." : undefined}
             defaultValue={value === "value" ? "This is some entered text content that demonstrates the value state of the textarea component." : undefined}
-            key={`${state}-${value}-${showResizable}`}
-            className={[
-              "max-w-sm",
-              !showResizable && "resize-none",
-            ].filter(Boolean).join(" ")}
+            key={`${state}-${value}`}
+            className="max-w-sm"
             autoFocus={state === "focus" || state === "error-focus" ? true : undefined}
           />
         </div>
         {/* Controls */}
         <div className="border-t border-border p-lg space-y-md">
-          {/* PropertyTabs row */}
-          <div className="space-y-sm">
-            <PropertyTabs label="State" value={state} onChange={setState} options={[
-              { value: "default", label: "Default" },
-              { value: "focus", label: "Focus" },
-              { value: "error", label: "Error" },
-              { value: "error-focus", label: "Error Focus" },
-              { value: "disabled", label: "Disabled" },
-            ]} />
-            <PropertyTabs label="Value" value={value} onChange={setValue} options={[
-              { value: "empty", label: "Empty" },
-              { value: "placeholder", label: "Placeholder" },
-              { value: "value", label: "Value" },
-            ]} />
-            <PropertyTabs label="Roundness" value="default" onChange={() => {}} options={[
-              { value: "default", label: "Default" },
-            ]} />
-          </div>
-          {/* Toggles row */}
-          <div className="flex flex-wrap gap-lg">
-            <div className="space-y-xs">
-              <span className="text-xs font-medium text-muted-foreground">Show Resizable</span>
-              <div><Switch checked={showResizable} onCheckedChange={setShowResizable} /></div>
-            </div>
-          </div>
+          <PropertyTabs label="State" value={state} onChange={setState} options={[
+            { value: "default", label: "Default" },
+            { value: "focus", label: "Focus" },
+            { value: "error", label: "Error" },
+            { value: "error-focus", label: "Error Focus" },
+            { value: "disabled", label: "Disabled" },
+          ]} />
+          <PropertyTabs label="Value" value={value} onChange={setValue} options={[
+            { value: "empty", label: "Empty" },
+            { value: "placeholder", label: "Placeholder" },
+            { value: "value", label: "Value" },
+          ]} />
         </div>
       </div>
     </section>
@@ -5457,7 +5617,7 @@ function TextareaDocs() {
 
       {/* ---- Installation ---- */}
       <InstallationSection
-        deps={`pnpm add clsx tailwind-merge`}
+        deps={`# No additional dependencies`}
         importCode={`import { Textarea } from "@/components/ui/textarea"`}
       />
 
@@ -5600,7 +5760,7 @@ const [charCount, setCharCount] = useState("")
         {/* Disabled */}
         <Example
           title="Disabled state"
-          description="Disabled textareas have 50% opacity and a not-allowed cursor."
+          description="Disabled textareas have 30% opacity (Figma spec) and a not-allowed cursor."
           code={`<Textarea disabled placeholder="Disabled textarea" />
 <Textarea disabled defaultValue="Disabled with content" />`}
         >
@@ -5650,19 +5810,13 @@ const [charCount, setCharCount] = useState("")
           </div>
         </Example>
 
-        {/* Resize control */}
+        {/* Custom resize icon */}
         <Example
-          title="Resize control"
-          description="Use CSS resize utilities to control whether the user can resize the textarea."
-          code={`<Textarea placeholder="Resize both (default)" />
-<Textarea className="resize-none" placeholder="No resize" />
-<Textarea className="resize-y" placeholder="Vertical only" />`}
+          title="Custom resize handle"
+          description="Native browser resize is disabled. A custom 8×8 SVG icon (Figma node 2574:1806) is shown at bottom-right, matching Figma spec."
+          code={`<Textarea placeholder="Custom resize handle visible at bottom-right" />`}
         >
-          <div className="w-full max-w-sm space-y-3">
-            <Textarea placeholder="Resize both (default)" rows={2} />
-            <Textarea className="resize-none" placeholder="No resize" rows={2} />
-            <Textarea className="resize-y" placeholder="Vertical only" rows={2} />
-          </div>
+          <Textarea placeholder="Custom resize handle visible at bottom-right" className="max-w-sm" />
         </Example>
 
         {/* Form with validation */}
@@ -6167,7 +6321,7 @@ const selectSections: TocSection[] = [
 ]
 
 function SelectExploreBehavior() {
-  const [size, setSize] = useState("default")
+  const [size, setSize] = useState("md")
   const [state, setState] = useState("default")
   const [lines, setLines] = useState("1-line")
   const [value, setValue] = useState("placeholder")
@@ -6181,18 +6335,17 @@ function SelectExploreBehavior() {
   return (
     <section id="explore-behavior" className="space-y-md">
       <h2 className="font-heading font-semibold text-xl">Explore Behavior</h2>
-      <div className="rounded-xl border border-border overflow-hidden bg-card">
+      <div className="rounded-xl border border-border bg-card">
         {/* Preview — static face matching Figma spec */}
-        <div className="p-4xl flex items-center justify-center min-h-[200px] bg-muted">
+        <div className="p-4xl flex items-center justify-center min-h-[200px] bg-muted rounded-t-xl">
           <div
             className={cn(
-              selectTriggerVariants({ size: size as "lg" | "default" | "sm" | "xs" }),
-              "w-[280px]",
+              selectTriggerVariants({ size: size as "lg" | "md" | "sm" | "xs" }),
+              "w-[280px] transition-none",
               is2Lines && "h-auto py-xs [&>span]:line-clamp-none",
-              isFocus && "ring-[3px]",
-              isFocus && !isError && "ring-ring",
+              isFocus && !isError && "shadow-focus-ring",
               isError && "border-destructive-border",
-              isError && isFocus && "ring-ring-error",
+              isError && isFocus && "shadow-focus-ring-error",
               isDisabled && "opacity-50 cursor-not-allowed",
             )}
           >
@@ -6221,10 +6374,10 @@ function SelectExploreBehavior() {
         <div className="border-t border-border p-lg space-y-md">
           <div className="space-y-sm">
             <PropertyTabs label="Size" value={size} onChange={setSize} options={[
-              { value: "lg", label: "Large" },
-              { value: "default", label: "Regular" },
-              { value: "sm", label: "Small" },
-              { value: "xs", label: "Mini" },
+              { value: "lg", label: "Large (40px)" },
+              { value: "md", label: "Regular (36px)" },
+              { value: "sm", label: "Small (32px)" },
+              { value: "xs", label: "Mini (24px)" },
             ]} />
             <PropertyTabs label="State" value={state} onChange={setState} options={[
               { value: "default", label: "Default" },
@@ -6290,7 +6443,7 @@ function SelectDocs() {
       {/* ---- Installation ---- */}
       <InstallationSection
         deps={`pnpm add @radix-ui/react-select class-variance-authority clsx tailwind-merge lucide-react`}
-        importCode={`import {\n  Select,\n  SelectContent,\n  SelectGroup,\n  SelectItem,\n  SelectLabel,\n  SelectSeparator,\n  SelectTrigger,\n  SelectValue,\n} from "@/components/ui/select"`}
+        importCode={`import {\n  Select,\n  SelectContent,\n  SelectGroup,\n  SelectItem,\n  FilterItem,\n  SelectLabel,\n  SelectSeparator,\n  SelectTrigger,\n  SelectValue,\n} from "@/components/ui/select"`}
       />
 
       {/* ---- Examples ---- */}
@@ -6341,7 +6494,7 @@ function SelectDocs() {
 </Select>
 
 <Select>
-  <SelectTrigger size="default">
+  <SelectTrigger size="md">
     <SelectValue placeholder="Regular (36px)" />
   </SelectTrigger>
   <SelectContent>...</SelectContent>
@@ -6372,7 +6525,7 @@ function SelectDocs() {
               </SelectContent>
             </Select>
             <Select>
-              <SelectTrigger size="default">
+              <SelectTrigger size="md">
                 <SelectValue placeholder="Regular (36px)" />
               </SelectTrigger>
               <SelectContent>
@@ -6571,6 +6724,41 @@ function SelectDocs() {
               Please select a country.
             </p>
           </div>
+        </Example>
+
+        {/* Left Decoration */}
+        <Example
+          title="Left Decoration"
+          description="leftDecoration prop — icon/avatar trước text (Figma showDecoration)."
+          code={`<SelectTrigger leftDecoration={<User className="size-md text-muted-foreground" />}>\n  <SelectValue placeholder="Select user" />\n</SelectTrigger>`}
+        >
+          <Select>
+            <SelectTrigger className="max-w-sm" leftDecoration={<User className="size-md text-muted-foreground" />}>
+              <SelectValue placeholder="Select user" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="alice">Alice</SelectItem>
+              <SelectItem value="bob">Bob</SelectItem>
+            </SelectContent>
+          </Select>
+        </Example>
+
+        {/* FilterItem */}
+        <Example
+          title="FilterItem"
+          description="FilterItem — check bên TRÁI (Figma FilterItem, dùng cho filter dropdowns)."
+          code={`<SelectContent>\n  <FilterItem value="active">Active</FilterItem>\n  <FilterItem value="draft">Draft</FilterItem>\n</SelectContent>`}
+        >
+          <Select>
+            <SelectTrigger className="max-w-sm">
+              <SelectValue placeholder="Filter status..." />
+            </SelectTrigger>
+            <SelectContent>
+              <FilterItem value="active">Active</FilterItem>
+              <FilterItem value="draft">Draft</FilterItem>
+              <FilterItem value="archived">Archived</FilterItem>
+            </SelectContent>
+          </Select>
         </Example>
 
         {/* Disabled */}
@@ -7063,14 +7251,14 @@ function CheckboxExploreBehavior() {
       {/* ---- Tab: Checkbox ---- */}
       {cbTab === "checkbox" && (
         <>
-          <div className="p-4xl flex items-center justify-center min-h-[200px] bg-muted">
+          <div className="p-4xl flex items-center justify-center min-h-[200px] bg-card-subtle">
             <Checkbox
               checked={cbChecked === "True" ? true : cbChecked === "Indeterminate" ? "indeterminate" as const : false}
               disabled={cbState === "Disabled"}
               aria-invalid={cbState === "Error" || cbState === "Error Focus" || undefined}
               className={[
-                cbState === "Focus" ? "ring-[3px] ring-ring" : "",
-                cbState === "Error Focus" ? "ring-[3px] ring-ring-error" : "",
+                cbState === "Focus" ? "shadow-[0px_0px_0px_3px_var(--ring)]" : "",
+                cbState === "Error Focus" ? "shadow-[0px_0px_0px_3px_var(--ring-error)]" : "",
               ].filter(Boolean).join(" ")}
             />
           </div>
@@ -7094,7 +7282,7 @@ function CheckboxExploreBehavior() {
       {/* ---- Tab: Checkbox Group ---- */}
       {cbTab === "group" && (
         <>
-          <div className="p-4xl flex items-center justify-center min-h-[200px] bg-muted">
+          <div className="p-4xl flex items-center justify-center min-h-[200px] bg-card-subtle">
             <div className={[
               "flex items-center gap-xs",
               grpState === "Disable" ? "opacity-50" : "",
@@ -7125,23 +7313,15 @@ function CheckboxExploreBehavior() {
       {/* ---- Tab: Rich (Figma 19:6351) ---- */}
       {cbTab === "rich" && (
         <>
-          <div className="p-4xl flex items-center justify-center min-h-[200px] bg-muted">
-            {/* Figma 19:6351: 240w, HORIZONTAL, gap=8, pad=12h/8v
-                border=1px #e9e9e7 (--border), fill=#fff (--card), corner=10px
-                Aligner(16×18.5, center checkbox) + AL(vertical, grow=1, Label + Secondary text) */}
-            <div className={[
-              "flex gap-xs px-sm py-xs w-[240px] rounded-[10px] border border-border bg-card",
-              richFlipped ? "flex-row-reverse" : "",
-            ].filter(Boolean).join(" ")}>
-              <div className="shrink-0 flex items-center h-5">
-                <Checkbox checked={richChecked} />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="typo-paragraph-sm text-muted-foreground">Label</p>
-                {richShowLine2 && (
-                  <p className="text-xs leading-[16px] text-muted-foreground">Secondary text</p>
-                )}
-              </div>
+          <div className="p-4xl flex items-center justify-center min-h-[200px] bg-card-subtle">
+            <div className="w-[240px]">
+              <RichCheckboxGroupItem
+                label="Label"
+                description={richShowLine2 ? "Secondary text" : undefined}
+                checked={richChecked}
+                onCheckedChange={(v) => setRichChecked(!!v)}
+                flipped={richFlipped}
+              />
             </div>
           </div>
           <div className="border-t border-border p-lg space-y-md">
@@ -7157,53 +7337,28 @@ function CheckboxExploreBehavior() {
       {/* ---- Tab: Rich Advanced (Figma 2748:542) ---- */}
       {cbTab === "richAdvanced" && (
         <>
-          <div className="p-4xl flex items-center justify-center min-h-[200px] bg-muted">
-            {/* Figma Regular: 720w, gap=12, pad=16, corner=12, stroke=1 */}
-            {/* Figma Small: 720w, gap=8, pad=16h/12v, corner=12, stroke=1 */}
-            {raIconSize === "Regular" ? (
-              <div className={[
-                "flex gap-sm p-md rounded-xl border w-full max-w-[720px] transition-all",
-                raIsSelected ? "border-border-strong" : "border-border",
-                raIsDisabled ? "bg-muted" : "bg-card",
-                raIsHover ? "shadow" : "",
-              ].filter(Boolean).join(" ")}>
-                <RaIconComp className="size-3xl shrink-0 text-foreground" />
-                <div className="flex-1 min-w-0 space-y-xs">
-                  <div className="space-y-3xs">
-                    <div className="flex items-center gap-sm">
-                      <span className="font-semibold text-base leading-6 text-foreground flex-1">Landing Page</span>
-                      {raRecommended && (
-                        <Badge variant="emphasis" level="secondary" size="sm" className="shrink-0">Recommended</Badge>
-                      )}
-                      <Checkbox checked={raIsSelected} disabled={raIsDisabled} className="shrink-0" />
-                    </div>
-                    {(raSubTitle || raSubTitle2 || raSubTitle3) && (
-                      <div className="flex items-center gap-xs flex-wrap typo-paragraph-sm text-card-foreground">
-                        {raSubTitle && <span>Auto-tracked landing page</span>}
-                        {raSubTitle && raSubTitle2 && <span className="text-muted-foreground">•</span>}
-                        {raSubTitle2 && <span>1-2 days</span>}
-                        {(raSubTitle || raSubTitle2) && raSubTitle3 && <span className="text-muted-foreground">•</span>}
-                        {raSubTitle3 && <span>22% audience interest</span>}
-                      </div>
-                    )}
+          <div className="p-4xl flex items-center justify-center min-h-[200px] bg-card-subtle">
+            <div className="w-full max-w-[720px]">
+              <RichCheckboxGroupAdvancedItem
+                title="Landing Page"
+                description={raDescription ? "Includes SEO optimization, custom domain support, and integration with marketing tools." : undefined}
+                recommended={raRecommended}
+                iconSize={raIconSize === "Regular" ? "regular" : "small"}
+                icon={<RaIconComp className={raIconSize === "Regular" ? "size-3xl text-foreground" : "size-lg text-muted-foreground"} />}
+                meta={(raSubTitle || raSubTitle2 || raSubTitle3) && raIconSize === "Regular" ? (
+                  <div className="flex items-center gap-xs flex-wrap">
+                    {raSubTitle && <span>Auto-tracked landing page</span>}
+                    {raSubTitle && raSubTitle2 && <span className="text-muted-foreground">•</span>}
+                    {raSubTitle2 && <span>1–2 days</span>}
+                    {(raSubTitle || raSubTitle2) && raSubTitle3 && <span className="text-muted-foreground">•</span>}
+                    {raSubTitle3 && <span>22% audience interest</span>}
                   </div>
-                  {raDescription && (
-                    <p className="typo-paragraph-sm text-muted-foreground">Includes SEO optimization, custom domain support, and integration with marketing tools.</p>
-                  )}
-                </div>
-              </div>
-            ) : (
-              <div className={[
-                "flex items-center gap-xs px-md py-sm rounded-xl border w-full max-w-[720px] transition-all",
-                raIsSelected ? "border-border-strong" : "border-border",
-                raIsDisabled ? "bg-muted" : "bg-card",
-                raIsHover ? "shadow" : "",
-              ].filter(Boolean).join(" ")}>
-                <RaIconComp className="size-lg shrink-0 text-muted-foreground" />
-                <span className="typo-paragraph-sm text-foreground flex-1 min-w-0 truncate">Landing Page</span>
-                <Checkbox checked={raIsSelected} disabled={raIsDisabled} className="shrink-0" />
-              </div>
-            )}
+                ) : undefined}
+                checked={raIsSelected}
+                disabled={raIsDisabled}
+                className={raIsHover ? "shadow-[0px_0px_0px_3px_var(--ring)]" : ""}
+              />
+            </div>
           </div>
           <div className="border-t border-border p-lg space-y-md">
             <PropertyTabs label="State" value={raState} onChange={setRaState} options={[
@@ -7212,8 +7367,6 @@ function CheckboxExploreBehavior() {
               { value: "Hover", label: "Hover" },
               { value: "Disabale", label: "Disable" },
               { value: "Disabale Checked", label: "Disable Checked" },
-              { value: "Selected", label: "Selected" },
-              { value: "Selected - Hover", label: "Selected - Hover" },
             ]} />
             <PropertyTabs label="Icon Size" value={raIconSize} onChange={setRaIconSize} options={[
               { value: "Regular", label: "Regular" },
@@ -7678,60 +7831,69 @@ const someChecked = items.some(i => i.checked) && !allChecked
             </div>
           </Example>
 
-          {/* Rich Advanced card */}
+          {/* RichCheckboxGroupItem */}
           <Example
-            title="Rich Advanced card"
-            description="Card-style checkbox — matches Figma Checkbox Group/Rich Advanced (Regular)."
-            code={`<div className="flex gap-sm p-md rounded-xl border border-border bg-card w-full">
-  <Mail className="size-3xl shrink-0 text-foreground" />
-  <div className="flex-1 min-w-0 space-y-xs">
-    <div className="flex items-center gap-sm">
-      <span className="font-semibold text-base leading-6 text-foreground flex-1">Landing Page</span>
-      <Badge variant="emphasis" level="secondary" size="sm">Recommended</Badge>
-      <Checkbox defaultChecked />
-    </div>
-    <div className="flex items-center gap-xs typo-paragraph-sm text-card-foreground">
-      <span>Auto-tracked</span>
-      <span className="text-muted-foreground">•</span>
-      <span>1-2 days</span>
-    </div>
-    <p className="typo-paragraph-sm text-muted-foreground">SEO optimization and custom domain support.</p>
-  </div>
+            title="Rich checkbox item"
+            description="Card-style checkbox with label and optional secondary text (Figma node 19:6351)."
+            code={`<div className="w-[240px] space-y-xs">
+  <RichCheckboxGroupItem label="Option A" description="Secondary text" />
+  <RichCheckboxGroupItem label="Option B" />
 </div>`}
           >
-            <div className="flex gap-sm p-md rounded-xl border border-border bg-card w-full max-w-[480px]">
-              <Mail className="size-3xl shrink-0 text-foreground" />
-              <div className="flex-1 min-w-0 space-y-xs">
-                <div className="flex items-center gap-sm">
-                  <span className="font-semibold text-base leading-6 text-foreground flex-1">Landing Page</span>
-                  <Badge variant="emphasis" level="secondary" size="sm" className="shrink-0">Recommended</Badge>
-                  <Checkbox defaultChecked className="shrink-0" />
-                </div>
-                <div className="flex items-center gap-xs typo-paragraph-sm text-card-foreground">
-                  <span>Auto-tracked</span>
-                  <span className="text-muted-foreground">•</span>
-                  <span>1-2 days</span>
-                </div>
-                <p className="typo-paragraph-sm text-muted-foreground">SEO optimization and custom domain support.</p>
-              </div>
+            <div className="w-[240px] space-y-xs">
+              <RichCheckboxGroupItem label="Option A" description="Secondary text" />
+              <RichCheckboxGroupItem label="Option B" />
             </div>
           </Example>
 
-          {/* Rich Advanced small */}
+          {/* RichCheckboxGroupAdvancedItem — regular */}
+          <Example
+            title="Rich Advanced (regular)"
+            description="Large card with icon, title, recommended badge, metadata and description (Figma node 2748:542)."
+            code={`<RichCheckboxGroupAdvancedItem
+  title="Landing Page"
+  description="SEO optimization and custom domain support."
+  recommended
+  icon={<Mail className="size-[48px] text-foreground" />}
+  meta={
+    <div className="flex items-center gap-xs typo-paragraph-sm text-foreground-subtle">
+      <span>Auto-tracked</span>
+      <span className="text-muted-foreground">•</span>
+      <span>1–2 days</span>
+    </div>
+  }
+/>`}
+          >
+            <RichCheckboxGroupAdvancedItem
+              title="Landing Page"
+              description="SEO optimization and custom domain support."
+              recommended
+              icon={<Mail className="size-3xl text-foreground" />}
+              meta={
+                <div className="flex items-center gap-xs">
+                  <span>Auto-tracked</span>
+                  <span className="text-muted-foreground">•</span>
+                  <span>1–2 days</span>
+                </div>
+              }
+            />
+          </Example>
+
+          {/* RichCheckboxGroupAdvancedItem — small */}
           <Example
             title="Rich Advanced (small)"
-            description="Compact card checkbox — matches Figma Checkbox Group/Rich Advanced (Small)."
-            code={`<div className="flex items-center gap-xs px-md py-sm rounded-xl border border-border bg-card w-full">
-  <Bug className="size-lg shrink-0 text-muted-foreground" />
-  <span className="typo-paragraph-sm text-foreground flex-1">Bug Report</span>
-  <Checkbox />
-</div>`}
+            description="Compact row with icon on left and checkbox on right (Figma iconSize=small)."
+            code={`<RichCheckboxGroupAdvancedItem
+  title="Bug Report"
+  iconSize="small"
+  icon={<Bug className="size-lg text-muted-foreground" />}
+/>`}
           >
-            <div className="flex items-center gap-xs px-md py-sm rounded-xl border border-border bg-card w-full max-w-[480px]">
-              <Bug className="size-lg shrink-0 text-muted-foreground" />
-              <span className="typo-paragraph-sm text-foreground flex-1">Bug Report</span>
-              <Checkbox className="shrink-0" />
-            </div>
+            <RichCheckboxGroupAdvancedItem
+              title="Bug Report"
+              iconSize="small"
+              icon={<Bug className="size-lg text-muted-foreground" />}
+            />
           </Example>
 
         </div>
@@ -8136,35 +8298,32 @@ function SwitchTab() {
 }
 
 function SwitchGroupTab() {
-  const [checked, setChecked] = useState("false")
-  const [layout, setLayout] = useState("inline")
-  const isChecked = checked === "true"
+  const [checks, setChecks] = useState([true, false, true])
+  const [layout, setLayout] = useState("block")
+
+  const items = ["Notifications", "Dark mode", "Auto-save"]
 
   return (
     <>
       <div className="p-4xl flex items-center justify-center min-h-[160px] bg-card-subtle">
-        <div className={layout === "inline" ? "flex items-center gap-xs" : "space-y-sm"}>
-          <div className="flex items-center gap-xs">
-            <Switch
-              checked={isChecked}
-              onCheckedChange={(v) => setChecked(v ? "true" : "false")}
-              id="sw-grp-explore"
-            />
-            <Label htmlFor="sw-grp-explore">Label</Label>
-          </div>
+        <div className={layout === "inline" ? "flex flex-wrap items-center gap-xl" : "flex flex-col gap-sm"}>
+          {items.map((label, i) => (
+            <div key={label} className="flex items-center gap-xs">
+              <Switch
+                checked={checks[i]}
+                onCheckedChange={(v) => setChecks(prev => prev.map((c, j) => j === i ? v : c))}
+                id={`sw-grp-${i}`}
+              />
+              <Label htmlFor={`sw-grp-${i}`}>{label}</Label>
+            </div>
+          ))}
         </div>
       </div>
       <div className="border-t border-border p-lg space-y-md">
-        <div className="space-y-sm">
-          <PropertyTabs label="Checked?" value={checked} onChange={setChecked} options={[
-            { value: "false", label: "False" },
-            { value: "true", label: "True" },
-          ]} />
-          <PropertyTabs label="Layout" value={layout} onChange={setLayout} options={[
-            { value: "inline", label: "Inline" },
-            { value: "block", label: "Block" },
-          ]} />
-        </div>
+        <PropertyTabs label="Layout" value={layout} onChange={setLayout} options={[
+          { value: "block", label: "Block" },
+          { value: "inline", label: "Inline" },
+        ]} />
       </div>
     </>
   )
@@ -8191,7 +8350,7 @@ function RichSwitchGroupTab() {
               onCheckedChange={(v) => setChecked(v ? "true" : "false")}
             />
           </div>
-          <div className="flex-1 min-w-0">
+          <div className="min-w-0">
             <p className="typo-paragraph-sm text-foreground-subtle">Label</p>
             {showLine2 && (
               <p className="typo-paragraph-xs text-muted-foreground">Secondary text</p>
@@ -8315,7 +8474,7 @@ function SwitchTokensTable() {
   return <DesignTokensTable tokens={[
     { token: "bg-accent-selected", cssVar: "--accent-selected", value: "#dadad7", label: "accent-selected", usage: "Unchecked track background" },
     { token: "bg-primary", cssVar: "--primary", value: "#0f766e", label: "primary", usage: "Checked track background" },
-    { token: "bg-background", cssVar: "--background", value: "#ffffff", label: "background", usage: "Thumb fill (always white)" },
+    { token: "bg-input", cssVar: "--input", value: "#ffffff", label: "input", usage: "Thumb fill" },
     { token: "ring-ring", cssVar: "--ring", value: "#e9e9e7", label: "ring", usage: "Focus ring (3px)" },
     { token: "size-md", cssVar: "--spacing-md", value: "16px", usage: "Thumb size (circle)" },
     { token: "rounded-xl", cssVar: "--radius-xl", value: "12px", usage: "Track border radius (pill)" },
@@ -8517,7 +8676,7 @@ const labelSections: TocSection[] = [
 ]
 
 function LabelExploreBehavior() {
-  const [size, setSize] = React.useState<"sm" | "default">("sm")
+  const [size, setSize] = React.useState<"sm" | "md">("sm")
   const [layout, setLayout] = React.useState<"block" | "inline">("block")
 
   const toggleBtn = (active: boolean) =>
@@ -8552,7 +8711,7 @@ function LabelExploreBehavior() {
             <label className="text-xs text-muted-foreground">Size</label>
             <div className="flex flex-wrap gap-xs">
               <button type="button" className={toggleBtn(size === "sm")} onClick={() => setSize("sm")}>Small (14px)</button>
-              <button type="button" className={toggleBtn(size === "default")} onClick={() => setSize("default")}>Regular (16px)</button>
+              <button type="button" className={toggleBtn(size === "md")} onClick={() => setSize("md")}>Regular (16px)</button>
             </div>
           </div>
           <div className="space-y-xs">
@@ -8826,25 +8985,28 @@ function LabelDocs() {
 function SliderExploreBehavior() {
   const [type, setType] = useState("default")
   const [orientation, setOrientation] = useState<"horizontal" | "vertical">("horizontal")
+  const [showTooltip, setShowTooltip] = useState(false)
   const [value, setValue] = useState([50])
   const [rangeValue, setRangeValue] = useState([25, 75])
 
   const isVertical = orientation === "vertical"
+  const currentValue = type === "default" ? value : rangeValue
+  const setCurrentValue = type === "default" ? setValue : setRangeValue
 
   return (
     <section id="explore-behavior" className="space-y-md">
       <h2 className="font-heading font-semibold text-xl">Explore Behavior</h2>
       <div className="rounded-xl border border-border overflow-hidden bg-card">
         <div className="p-4xl flex items-center justify-center min-h-[200px] bg-muted">
-          {type === "default" && (
-            <Slider value={value} onValueChange={setValue} max={100} step={1} orientation={orientation} className={isVertical ? "h-[180px]" : "w-[240px]"} />
-          )}
-          {type === "range-narrow" && (
-            <Slider value={rangeValue} onValueChange={setRangeValue} max={100} step={1} orientation={orientation} className={isVertical ? "h-[180px]" : "w-[240px]"} />
-          )}
-          {type === "range-wide" && (
-            <Slider value={rangeValue} onValueChange={setRangeValue} max={100} step={1} orientation={orientation} className={isVertical ? "h-[180px]" : "w-[240px]"} />
-          )}
+          <Slider
+            value={currentValue}
+            onValueChange={setCurrentValue}
+            max={100}
+            step={1}
+            orientation={orientation}
+            showTooltip={showTooltip}
+            className={isVertical ? "h-[180px]" : "w-[240px]"}
+          />
         </div>
         <div className="border-t border-border p-lg space-y-md">
           <div className="space-y-sm">
@@ -8861,6 +9023,10 @@ function SliderExploreBehavior() {
               { value: "default", label: "Default" },
               { value: "range-narrow", label: "Range narrow" },
               { value: "range-wide", label: "Range wide" },
+            ]} />
+            <PropertyTabs label="Show Tooltip" value={showTooltip ? "on" : "off"} onChange={(v) => setShowTooltip(v === "on")} options={[
+              { value: "off", label: "Off" },
+              { value: "on", label: "On" },
             ]} />
           </div>
         </div>
@@ -8929,6 +9095,12 @@ function SliderPropsTable() {
             <td className="p-3 font-mono text-xs">boolean</td>
             <td className="p-3 font-mono text-xs">false</td>
             <td className="p-3">Disables the slider.</td>
+          </tr>
+          <tr>
+            <td className="p-3 font-mono text-xs">showTooltip</td>
+            <td className="p-3 font-mono text-xs">boolean</td>
+            <td className="p-3 font-mono text-xs">false</td>
+            <td className="p-3">Always shows current value as a bubble above/beside each thumb.</td>
           </tr>
           <tr>
             <td className="p-3 font-mono text-xs">className</td>
@@ -9035,6 +9207,20 @@ function SliderDocs() {
           >
             <Slider defaultValue={[50]} max={100} disabled className="w-[240px]" />
           </Example>
+          <Example
+            title="With tooltip"
+            description="Always shows current value above the thumb."
+            code={`<Slider defaultValue={[50]} showTooltip />`}
+          >
+            <Slider defaultValue={[50]} max={100} step={1} showTooltip className="w-[240px]" />
+          </Example>
+          <Example
+            title="Range with tooltip"
+            description="Tooltip on each thumb for range mode."
+            code={`<Slider defaultValue={[25, 75]} showTooltip />`}
+          >
+            <Slider defaultValue={[25, 75]} max={100} step={1} showTooltip className="w-[240px]" />
+          </Example>
         </div>
       </section>
 
@@ -9135,7 +9321,7 @@ const positionRadiusMiniMap: Record<string, string> = {
 
 function ToggleIconButtonTab() {
   const [skin, setSkin] = useState("outlined")
-  const [size, setSize] = useState("default")
+  const [size, setSize] = useState("md")
   const [position, setPosition] = useState("Single")
   const [state, setState] = useState("Default")
   const [active, setActive] = useState(false)
@@ -9144,7 +9330,7 @@ function ToggleIconButtonTab() {
   const isDisabled = state === "Disabled"
   const isFocus = state === "Focus"
   const IconComp = allLucideIcons.find((i) => i.name === iconName)?.icon ?? Bold
-  const posRadius = size === "mini" ? positionRadiusMiniMap[position] : positionRadiusMap[position]
+  const posPos = position.toLowerCase() as "single" | "left" | "middle" | "right"
 
   return (
     <div className="space-y-md">
@@ -9152,11 +9338,11 @@ function ToggleIconButtonTab() {
         <div className={isFocus ? "[&_[data-slot=toggle]]:ring-[3px] [&_[data-slot=toggle]]:ring-ring" : ""}>
           <Toggle
             variant={skin === "outlined" ? "outline" : "default"}
-            size={size as "default" | "sm" | "lg" | "mini"}
+            size={size as "md" | "sm" | "xs"}
+            position={posPos}
             pressed={active}
             onPressedChange={isDisabled ? undefined : setActive}
             disabled={isDisabled}
-            className={posRadius}
             aria-label="Toggle icon"
           >
             <IconComp className="size-md" />
@@ -9173,10 +9359,10 @@ function ToggleIconButtonTab() {
             { value: "outlined", label: "Outlined" },
           ]} />
           <PropertyTabs label="Size" value={size} onChange={setSize} options={[
-            { value: "default", label: "Default" },
-            { value: "lg", label: "Large" },
-            { value: "sm", label: "Small" },
-            { value: "mini", label: "Mini" },
+            { value: "lg", label: "Large (40px)" },
+            { value: "md", label: "Regular (36px)" },
+            { value: "sm", label: "Small (32px)" },
+            { value: "xs", label: "Mini (24px)" },
           ]} />
           <PropertyTabs label="Position" value={position} onChange={setPosition} options={[
             { value: "Left", label: "Left" },
@@ -9204,7 +9390,7 @@ function ToggleIconButtonTab() {
 
 function ToggleButtonTab() {
   const [skin, setSkin] = useState("outlined")
-  const [size, setSize] = useState("default")
+  const [size, setSize] = useState("md")
   const [position, setPosition] = useState("Single")
   const [state, setState] = useState("Default")
   const [active, setActive] = useState(false)
@@ -9217,7 +9403,7 @@ function ToggleButtonTab() {
   const isFocus = state === "Focus"
   const LeftIconComp = allLucideIcons.find((i) => i.name === leftIcon)?.icon ?? Italic
   const RightIconComp = allLucideIcons.find((i) => i.name === rightIcon)?.icon ?? ChevronDown
-  const posRadius = size === "mini" ? positionRadiusMiniMap[position] : positionRadiusMap[position]
+  const posPos = position.toLowerCase() as "single" | "left" | "middle" | "right"
 
   return (
     <div className="space-y-md">
@@ -9225,11 +9411,11 @@ function ToggleButtonTab() {
         <div className={isFocus ? "[&_[data-slot=toggle]]:ring-[3px] [&_[data-slot=toggle]]:ring-ring" : ""}>
           <Toggle
             variant={skin === "outlined" ? "outline" : "default"}
-            size={size as "default" | "sm" | "lg" | "mini"}
+            size={size as "md" | "sm" | "xs"}
+            position={posPos}
             pressed={active}
             onPressedChange={isDisabled ? undefined : setActive}
             disabled={isDisabled}
-            className={posRadius}
             aria-label="Toggle button"
           >
             {showLeftIcon && <LeftIconComp className="size-md" />}
@@ -9248,10 +9434,10 @@ function ToggleButtonTab() {
             { value: "default", label: "Ghost" },
           ]} />
           <PropertyTabs label="Size" value={size} onChange={setSize} options={[
-            { value: "default", label: "Regular" },
-            { value: "lg", label: "Large" },
+            { value: "lg", label: "Large (40px)" },
+            { value: "md", label: "Regular (36px)" },
             { value: "sm", label: "Small" },
-            { value: "mini", label: "Mini" },
+            { value: "xs", label: "Mini (24px)" },
           ]} />
           <PropertyTabs label="Position" value={position} onChange={setPosition} options={[
             { value: "Left", label: "Left" },
@@ -9280,19 +9466,19 @@ function ToggleButtonTab() {
 function ToggleGroupTab() {
   const [type, setType] = useState("single")
   const [skin, setSkin] = useState("outlined")
-  const [size, setSize] = useState("default")
+  const [size, setSize] = useState("md")
 
   return (
     <div className="space-y-md">
       <div className="p-4xl flex items-center justify-center min-h-[160px] bg-card-subtle">
         {type === "single" ? (
-          <ToggleGroup type="single" variant={skin === "outlined" ? "outline" : "default"} size={size as "default" | "sm" | "lg" | "mini"} defaultValue="center">
+          <ToggleGroup type="single" variant={skin === "outlined" ? "outline" : "default"} size={size as "md" | "sm" | "xs"} defaultValue="center">
             <ToggleGroupItem value="left" aria-label="Align left"><AlignLeft className="size-md" /></ToggleGroupItem>
             <ToggleGroupItem value="center" aria-label="Align center"><AlignCenter className="size-md" /></ToggleGroupItem>
             <ToggleGroupItem value="right" aria-label="Align right"><AlignRight className="size-md" /></ToggleGroupItem>
           </ToggleGroup>
         ) : (
-          <ToggleGroup type="multiple" variant={skin === "outlined" ? "outline" : "default"} size={size as "default" | "sm" | "lg" | "mini"} defaultValue={["bold"]}>
+          <ToggleGroup type="multiple" variant={skin === "outlined" ? "outline" : "default"} size={size as "md" | "sm" | "xs"} defaultValue={["bold"]}>
             <ToggleGroupItem value="bold" aria-label="Bold"><Bold className="size-md" /></ToggleGroupItem>
             <ToggleGroupItem value="italic" aria-label="Italic"><Italic className="size-md" /></ToggleGroupItem>
             <ToggleGroupItem value="underline" aria-label="Underline"><Underline className="size-md" /></ToggleGroupItem>
@@ -9310,10 +9496,10 @@ function ToggleGroupTab() {
             { value: "outlined", label: "Outlined" },
           ]} />
           <PropertyTabs label="Size" value={size} onChange={setSize} options={[
-            { value: "lg", label: "Large" },
-            { value: "default", label: "Default" },
-            { value: "sm", label: "Small" },
-            { value: "mini", label: "Mini" },
+            { value: "lg", label: "Large (40px)" },
+            { value: "md", label: "Regular (36px)" },
+            { value: "sm", label: "Small (32px)" },
+            { value: "xs", label: "Mini (24px)" },
           ]} />
         </div>
       </div>
@@ -9377,8 +9563,8 @@ function TogglePropsTable() {
           </tr>
           <tr>
             <td className="p-3 font-mono text-xs">size</td>
-            <td className="p-3 font-mono text-xs">"mini" | "sm" | "default" | "lg"</td>
-            <td className="p-3 font-mono text-xs">"default"</td>
+            <td className="p-3 font-mono text-xs">"xs" | "sm" | "md" | "lg"</td>
+            <td className="p-3 font-mono text-xs">"md"</td>
             <td className="p-3">24px / 32px / 36px / 40px.</td>
           </tr>
           <tr>
@@ -9440,7 +9626,7 @@ function ToggleGroupPropsTable() {
             </tr>
             <tr>
               <td className="p-3 font-mono text-xs">size</td>
-              <td className="p-3 font-mono text-xs">"mini" | "sm" | "default" | "lg"</td>
+              <td className="p-3 font-mono text-xs">"xs" | "sm" | "md" | "lg"</td>
               <td className="p-3 font-mono text-xs">"default"</td>
               <td className="p-3">Applied to all items via context.</td>
             </tr>
@@ -9564,10 +9750,10 @@ function ToggleDocs() {
           <Example
             title="All sizes"
             description="Mini (24px), Small (32px), Default (36px), Large (40px)."
-            code={`<Toggle size="mini">...</Toggle>\n<Toggle size="sm">...</Toggle>\n<Toggle>...</Toggle>\n<Toggle size="lg">...</Toggle>`}
+            code={`<Toggle size="xs">...</Toggle>\n<Toggle size="sm">...</Toggle>\n<Toggle>...</Toggle>\n<Toggle size="lg">...</Toggle>`}
           >
             <div className="flex items-center gap-xs">
-              <Toggle size="mini" aria-label="Bold"><Bold className="size-md" /></Toggle>
+              <Toggle size="xs" aria-label="Bold"><Bold className="size-md" /></Toggle>
               <Toggle size="sm" aria-label="Bold"><Bold className="size-md" /></Toggle>
               <Toggle aria-label="Bold"><Bold className="size-md" /></Toggle>
               <Toggle size="lg" aria-label="Bold"><Bold className="size-md" /></Toggle>
@@ -9628,11 +9814,11 @@ function ToggleDocs() {
 
           <Example
             title="Toggle Group — All sizes"
-            description="Large, Default, Small, Mini — matching Figma."
-            code={`<ToggleGroup type="single" size="lg" variant="outline">\n  ...\n</ToggleGroup>`}
+            description="Large (40px), Regular (36px), Small (32px), Mini (24px) — matching Figma."
+            code={`<ToggleGroup type="single" size="lg" variant="outline">...</ToggleGroup>\n<ToggleGroup type="single" size="md" variant="outline">...</ToggleGroup>\n<ToggleGroup type="single" size="sm" variant="outline">...</ToggleGroup>\n<ToggleGroup type="single" size="xs" variant="outline">...</ToggleGroup>`}
           >
             <div className="flex flex-col gap-md items-start">
-              {(["lg", "default", "sm", "mini"] as const).map((s) => (
+              {(["lg", "md", "sm", "xs"] as const).map((s) => (
                 <div key={s} className="flex items-center gap-lg flex-wrap">
                   <ToggleGroup type="single" size={s} variant="outline" defaultValue="center">
                     <ToggleGroupItem value="left" aria-label="Left"><AlignLeft className="size-md" /></ToggleGroupItem>
@@ -9694,9 +9880,9 @@ function ToggleDocs() {
         ["Skin", "Ghost", "variant", '"default" — no border'],
         ["Skin", "Outlined", "variant", '"outline" — visible border'],
         ["Size", "Large (40px)", "size", '"lg"'],
-        ["Size", "Default (36px)", "size", '"default"'],
+        ["Size", "Regular (36px)", "size", '"md"'],
         ["Size", "Small (32px)", "size", '"sm"'],
-        ["Size", "Mini (24px)", "size", '"mini"'],
+        ["Size", "Mini (24px)", "size", '"xs"'],
         ["Active?", "Yes", "pressed", "true — data-[state=on]"],
         ["Active?", "No", "pressed", "false — data-[state=off]"],
         ["Position", "Single / Left / Middle / Right", "—", "ToggleGroup handles position via flex"],
@@ -9781,7 +9967,7 @@ function ChipExploreBehavior() {
   return (
     <div className="rounded-xl border border-border overflow-hidden bg-card">
       <div className="p-4xl flex items-center justify-center min-h-[160px] bg-card-subtle">
-        <div className={isHover ? "[&_[data-slot=chip]]:bg-accent [&_[data-slot=chip]]:text-foreground" : ""}>
+        <div className={isHover ? "[&_[data-slot=chip]]:bg-accent" : ""}>
           <Chip
             size={chipSize}
             selected={isSelected}
@@ -9927,9 +10113,9 @@ function ChipDocs() {
       <FigmaMapping id="figma-mapping" rows={[
         ["States", "Default", "default", "border-border, text-card-foreground"],
         ["States", "Hover", "hover:", "bg-accent, text-foreground"],
-        ["States", "Selected", "selected", "border-border-strong, text-foreground"],
-        ["Sizes", "md", 'size="md"', "h-2xl (32px)"],
-        ["Sizes", "sm", 'size="sm"', "h-xl (24px)"],
+        ["States", "Selected", "selected", "border-brand-border, text-foreground"],
+        ["Sizes", "md", 'size="md"', "h-size-sm (32px)"],
+        ["Sizes", "sm", 'size="sm"', "h-size-xxs (24px)"],
         ["Styles", "Default", "—", "Text only, px-sm"],
         ["Styles", "Closable", "closable", "X icon 16×16 on right"],
         ["Styles", "Icon prefix", "icon={<Icon />}", "Icon 16×16 on left"],
@@ -10273,25 +10459,19 @@ const cardSections: TocSection[] = [
 
 function CardExploreBehavior() {
   const [cardTab, setCardTab] = useState<"card" | "card-inner">("card")
+
+  // Card tab
+  const [spacing, setSpacing] = useState<"0px" | "16px" | "24px" | "32px">("16px")
+  const [height, setHeight] = useState<"hug-content" | "fixed">("hug-content")
   const [showTitle, setShowTitle] = useState(true)
-  const [spacing, setSpacing] = useState<"16px" | "24px">("16px")
+  const [showBack, setShowBack] = useState(false)
+  const [showBadge, setShowBadge] = useState(false)
+  const [showDecorationRight, setShowDecorationRight] = useState(false)
+  const [showDescription, setShowDescription] = useState(true)
 
-  const padClass = spacing === "24px" ? "p-xl" : "p-md"
-  const headerPadClass = spacing === "24px" ? "p-xl pb-0" : "p-md pb-0"
-
-  const cardPreview = (Wrapper: typeof Card) => (
-    <Wrapper className="w-[320px]">
-      {showTitle && (
-        <CardHeader className={headerPadClass}>
-          <CardTitle>Card Title</CardTitle>
-          <CardDescription>Description text for this card.</CardDescription>
-        </CardHeader>
-      )}
-      <CardContent className={cn(padClass, showTitle && "pt-0")}>
-        <p className="text-sm text-muted-foreground">Card content area. Any element can go here.</p>
-      </CardContent>
-    </Wrapper>
-  )
+  // CardInner tab
+  const [innerSpacing, setInnerSpacing] = useState<"16px" | "24px">("16px")
+  const [innerHeight, setInnerHeight] = useState<"hug-content" | "fixed">("hug-content")
 
   return (
     <div className="rounded-xl border border-border overflow-hidden bg-card">
@@ -10304,13 +10484,70 @@ function CardExploreBehavior() {
         ))}
       </div>
 
-      <div className="p-4xl flex items-center justify-center min-h-[200px] bg-muted">
-        {cardTab === "card" ? cardPreview(Card) : cardPreview(CardInner)}
+      <div className="p-4xl flex items-center justify-center min-h-[200px] bg-card-subtle">
+        {cardTab === "card" && (
+          <Card className="w-[320px]" spacing={spacing} height={height}>
+            {showTitle && (
+              <CardTitleSection
+                title="Card Title"
+                description={showDescription ? "Description text for this card." : undefined}
+                badge={showBadge ? <span className="inline-flex items-center gap-1 text-xs font-medium text-success bg-success-subtle px-2 py-0.5 rounded-full">Complete</span> : undefined}
+                showBack={showBack}
+                showDecorationRight={showDecorationRight}
+              />
+            )}
+            <CardContent className={showTitle ? "pt-0" : undefined}>
+              <p className="text-sm text-muted-foreground">Card content area.</p>
+            </CardContent>
+          </Card>
+        )}
+        {cardTab === "card-inner" && (
+          <Card className="w-[320px]">
+            <CardInner spacing={innerSpacing} height={innerHeight}>
+              <CardContent>
+                <p className="text-sm text-muted-foreground">CardInner content area.</p>
+              </CardContent>
+            </CardInner>
+          </Card>
+        )}
       </div>
 
       <div className="border-t border-border p-lg space-y-md">
-        <PropertyTabs label="Spacing" value={spacing} onChange={(v) => setSpacing(v as any)} options={[["16px","16px"],["24px","24px"]]} />
-        <PropertyToggle label="Show Title" checked={showTitle} onChange={setShowTitle} />
+        {cardTab === "card" && (
+          <>
+            <PropertyTabs label="Spacing" value={spacing} onChange={(v) => setSpacing(v as any)} options={[
+              { value: "0px",  label: "0px" },
+              { value: "16px", label: "16px" },
+              { value: "24px", label: "24px" },
+              { value: "32px", label: "32px" },
+            ]} />
+            <PropertyTabs label="Height" value={height} onChange={(v) => setHeight(v as any)} options={[
+              { value: "hug-content", label: "hug-content" },
+              { value: "fixed",       label: "fixed (168px)" },
+            ]} />
+            <PropertyToggle label="showTitle" checked={showTitle} onChange={setShowTitle} />
+            {showTitle && (
+              <>
+                <PropertyToggle label="showBack" checked={showBack} onChange={setShowBack} />
+                <PropertyToggle label="showBadge" checked={showBadge} onChange={setShowBadge} />
+                <PropertyToggle label="showDecorationRight" checked={showDecorationRight} onChange={setShowDecorationRight} />
+                <PropertyToggle label="showDescription" checked={showDescription} onChange={setShowDescription} />
+              </>
+            )}
+          </>
+        )}
+        {cardTab === "card-inner" && (
+          <>
+            <PropertyTabs label="Spacing" value={innerSpacing} onChange={(v) => setInnerSpacing(v as any)} options={[
+              { value: "16px", label: "16px" },
+              { value: "24px", label: "24px" },
+            ]} />
+            <PropertyTabs label="Height" value={innerHeight} onChange={(v) => setInnerHeight(v as any)} options={[
+              { value: "hug-content", label: "hug-content" },
+              { value: "fixed",       label: "fixed (168px)" },
+            ]} />
+          </>
+        )}
       </div>
     </div>
   )
@@ -10336,7 +10573,7 @@ function CardDocs() {
       {/* ---- Installation ---- */}
       <InstallationSection
         deps={`pnpm add clsx tailwind-merge`}
-        importCode={`import { Card, CardInner, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card"`}
+        importCode={`import { Card, CardInner, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, CardTitleSection } from "@/components/ui/card"`}
       />
 
       <section id="examples" className="space-y-6 pt-xl border-t border-border">
@@ -10360,6 +10597,40 @@ function CardDocs() {
           <Example title="Simple card" description="Minimal card with just padding for light content." code={`<Card className="p-md">\n  <p>Simple card with just padding.</p>\n</Card>`}>
             <Card className="p-md w-[350px]">
               <p className="text-sm">Simple card with just padding.</p>
+            </Card>
+          </Example>
+
+          <Example title="TitleCard — Basic" description="TitleCard với title và description. Spacing cascade từ Card." code={`<Card spacing="16px" className="w-[320px]">\n  <TitleCard\n    title="Settings"\n    description="Manage your account preferences."\n  />\n  <CardContent className="pt-0">\n    <p className="text-sm text-muted-foreground">Content here.</p>\n  </CardContent>\n</Card>`}>
+            <Card spacing="16px" className="w-[320px]">
+              <CardTitleSection title="Settings" description="Manage your account preferences." />
+              <CardContent className="pt-0">
+                <p className="text-sm text-muted-foreground">Content here.</p>
+              </CardContent>
+            </Card>
+          </Example>
+
+          <Example title="TitleCard — Full props" description="showBack + showBadge + showDecorationRight + description." code={`<Card spacing="16px" className="w-[320px]">\n  <TitleCard\n    title="Profile"\n    showBack\n    badge={<Badge variant="success">Active</Badge>}\n    showDecorationRight\n    description="Your public profile settings."\n  />\n  <CardContent className="pt-0">\n    <p className="text-sm text-muted-foreground">Content here.</p>\n  </CardContent>\n</Card>`}>
+            <Card spacing="16px" className="w-[320px]">
+              <CardTitleSection
+                title="Profile"
+                showBack
+                badge={<span className="inline-flex items-center gap-1 text-xs font-medium text-success bg-success-subtle px-2 py-0.5 rounded-full">Active</span>}
+                showDecorationRight
+                description="Your public profile settings."
+              />
+              <CardContent className="pt-0">
+                <p className="text-sm text-muted-foreground">Content here.</p>
+              </CardContent>
+            </Card>
+          </Example>
+
+          <Example title="CardInner — height=fixed" description="CardInner với fixed height 168px — dùng khi card cần constrained height." code={`<Card className="w-[320px]">\n  <CardInner spacing="16px" height="fixed">\n    <CardContent>\n      <p className="text-sm text-muted-foreground">Fixed height content.</p>\n    </CardContent>\n  </CardInner>\n</Card>`}>
+            <Card className="w-[320px]">
+              <CardInner spacing="16px" height="fixed">
+                <CardContent>
+                  <p className="text-sm text-muted-foreground">Fixed height content.</p>
+                </CardContent>
+              </CardInner>
             </Card>
           </Example>
         </div>
@@ -10391,10 +10662,11 @@ function CardDocs() {
         </p>
         <DesignTokensTable tokens={[
           { token: "bg-card", cssVar: "--card", value: "#ffffff", label: "card", usage: "Card background" },
+          { token: "bg-card-subtle", cssVar: "--card-subtle", value: "#f7f7f6", label: "card-subtle", usage: "CardInner background" },
           { token: "text-card-foreground", cssVar: "--card-foreground", value: "#252522", label: "card-fg", usage: "Card text color" },
-          { token: "border-border", cssVar: "--border", value: "#e9e9e7", label: "border", usage: "Card border" },
-          { token: "shadow-sm", cssVar: "—", value: "0 1px 2px rgba(0,0,0,0.05)", usage: "Card shadow" },
-          { token: "rounded-xl", cssVar: "--radius-xl", value: "12px", usage: "Card border radius" },
+          { token: "border-border", cssVar: "--border", value: "#e9e9e7", label: "border", usage: "Card border (1px)" },
+          { token: "rounded-lg", cssVar: "--radius-lg", value: "8px", usage: "Card border radius" },
+          { token: "text-muted-foreground", cssVar: "--muted-foreground", value: "#6f6f6a", label: "muted-fg", usage: "CardTitle + CardDescription text" },
         ]} />
       </section>
 
@@ -10432,13 +10704,14 @@ function CardDocs() {
       </section>
 
                   {/* ---- Figma Mapping ---- */}
-      <FigmaMapping id="figma-mapping" rows={[
-        ["Container", "Card", "—", "rounded-xl border shadow-sm"],
-        ["Sub-component", "Header", "CardHeader", "gap-2xs p-md"],
-        ["Sub-component", "Title", "CardTitle", "font-semibold tracking-tight"],
-        ["Sub-component", "Description", "CardDescription", "text-sm text-muted-foreground"],
-        ["Sub-component", "Content", "CardContent", "p-md pt-0"],
-        ["Sub-component", "Footer", "CardFooter", "flex items-center p-md pt-0"],
+      <FigmaMapping id="figma-mapping" nodeId="179:29234" rows={[
+        ["Card (179:29234)", "Container", "Card", "rounded-lg border border-border bg-card"],
+        ["Card (179:29234)", "spacing prop", "spacing", `"0px" | "16px" | "24px" | "32px" — cascades to Header/Content/Footer`],
+        ["CardInner (2108:2660)", "Inner container", "CardInner", "rounded-lg bg-card-subtle (no border)"],
+        ["TitleCard (2575:5379)", "Title section", "CardTitleSection", "showBack, badge, showDecorationRight, description props"],
+        ["—", "Description", "CardDescription", "typo-paragraph-sm text-muted-foreground"],
+        ["—", "Content", "CardContent", "p-[spacing]"],
+        ["—", "Footer", "CardFooter", "flex items-center pt-0 p-[spacing]"],
       ]} />
 
       {/* ---- Related Components ---- */}
@@ -10478,8 +10751,23 @@ function AvatarPropsTable() {
           <table className="w-full text-xs">
             <thead><tr className="bg-muted border-b border-border text-left"><th className="px-md py-sm font-semibold">Prop</th><th className="px-md py-sm font-semibold">Type</th><th className="px-md py-sm font-semibold">Default</th><th className="px-md py-sm font-semibold">Description</th></tr></thead>
             <tbody className="divide-y divide-border">
-              <tr><td className="px-md py-sm font-mono text-primary">className</td><td className="px-md py-sm font-mono text-muted-foreground">string</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Override size (size-8, size-10, size-xl) or shape (rounded-lg for roundrect).</td></tr>
-              <tr><td className="px-md py-sm font-mono text-primary">children</td><td className="px-md py-sm font-mono text-muted-foreground">ReactNode</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">AvatarImage + AvatarFallback.</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">size</td><td className="px-md py-sm font-mono text-muted-foreground">{`"md" | "sm" | "xs" | "2xs"`}</td><td className="px-md py-sm font-mono text-muted-foreground">"md"</td><td className="px-md py-sm text-muted-foreground">Avatar size — md=40px, sm=32px, xs=24px, 2xs=20px.</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">roundnessType</td><td className="px-md py-sm font-mono text-muted-foreground">{`"round" | "round-rect"`}</td><td className="px-md py-sm font-mono text-muted-foreground">"round"</td><td className="px-md py-sm text-muted-foreground">Shape — round=circle, round-rect=rounded corners (radius varies by size).</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">children</td><td className="px-md py-sm font-mono text-muted-foreground">ReactNode</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">AvatarImage + AvatarFallback, or AvatarIcon.</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">className</td><td className="px-md py-sm font-mono text-muted-foreground">string</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Additional CSS classes.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <h3 className="font-body font-semibold text-sm mb-2">AvatarStack</h3>
+        <div className="overflow-x-auto rounded-xl border border-border bg-card">
+          <table className="w-full text-xs">
+            <thead><tr className="bg-muted border-b border-border text-left"><th className="px-md py-sm font-semibold">Prop</th><th className="px-md py-sm font-semibold">Type</th><th className="px-md py-sm font-semibold">Default</th><th className="px-md py-sm font-semibold">Description</th></tr></thead>
+            <tbody className="divide-y divide-border">
+              <tr><td className="px-md py-sm font-mono text-primary">size</td><td className="px-md py-sm font-mono text-muted-foreground">{`"sm" | "lg"`}</td><td className="px-md py-sm font-mono text-muted-foreground">"sm"</td><td className="px-md py-sm text-muted-foreground">sm=32px avatars, lg=40px avatars. Automatically clones size prop to all children.</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">children</td><td className="px-md py-sm font-mono text-muted-foreground">ReactNode</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Avatar components. -8px overlap, border-background 1px ring per Figma.</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">className</td><td className="px-md py-sm font-mono text-muted-foreground">string</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Additional CSS classes.</td></tr>
             </tbody>
           </table>
         </div>
@@ -10514,16 +10802,16 @@ function AvatarPropsTable() {
 
 function AvatarTokensTable() {
   return <DesignTokensTable tokens={[
-    { token: "bg-muted", cssVar: "--muted", value: "#f3f3f2", label: "muted", usage: "Fallback background" },
+    { token: "bg-accent", cssVar: "--accent", value: "#f3f3f2", label: "accent", usage: "Avatar background" },
     { token: "border-border", cssVar: "--border", value: "#e9e9e7", label: "border", usage: "Avatar border (1px inside)" },
     { token: "text-foreground", cssVar: "--foreground", value: "#252522", label: "foreground", usage: "Fallback text color" },
     { token: "ring-background", cssVar: "--background", value: "#f7f7f6", label: "background", usage: "Avatar Stack ring (separation)" },
     { token: "typo-paragraph-sm-semibold", cssVar: "—", value: "Geist 600 14/20", usage: "Fallback text (Regular, Small)" },
     { token: "typo-paragraph-xs-semibold", cssVar: "—", value: "Geist 600 12/16", usage: "Fallback text (Tiny)" },
-    { token: "size-[40px]", cssVar: "—", value: "40px", usage: "Regular size" },
-    { token: "size-2xl", cssVar: "--spacing-2xl", value: "32px", usage: "Small size" },
-    { token: "size-xl", cssVar: "--spacing-xl", value: "24px", usage: "Tiny size" },
-    { token: "size-lg", cssVar: "--spacing-lg", value: "20px", usage: "Extra Tiny size" },
+    { token: "size-size-lg", cssVar: "--spacing-size-lg", value: "40px", usage: `size="md"` },
+    { token: "size-size-sm", cssVar: "--spacing-size-sm", value: "32px", usage: `size="sm"` },
+    { token: "size-size-xxs", cssVar: "--spacing-size-xxs", value: "24px", usage: `size="xs"` },
+    { token: "size-size-xxxs", cssVar: "--spacing-size-xxxs", value: "20px", usage: `size="2xs"` },
     { token: "rounded-lg", cssVar: "--radius-lg", value: "8px", usage: "Roundrect corner (Regular, Small)" },
     { token: "rounded-md", cssVar: "--radius-md", value: "6px", usage: "Roundrect corner (Tiny)" },
     { token: "rounded-sm", cssVar: "--radius-sm", value: "4px", usage: "Roundrect corner (Extra Tiny)" },
@@ -10532,64 +10820,84 @@ function AvatarTokensTable() {
 }
 
 function AvatarExploreBehavior() {
-  const [value, setValue] = useState("Picture")
-  const [size, setSize] = useState("Regular")
-  const [roundness, setRoundness] = useState("Round")
+  const [tab, setTab] = useState<"avatar" | "stack">("avatar")
+  // Figma prop names
+  const [value, setValue] = useState<"picture" | "text" | "icon">("picture")
+  const [size, setSize] = useState<"md" | "sm" | "xs" | "2xs">("md")
+  const [roundnessType, setRoundnessType] = useState<"round" | "round-rect">("round")
   const [iconName, setIconName] = useState("User")
+  const [stackSize, setStackSize] = useState<"sm" | "lg">("sm")
 
-  const sizeClass: Record<string, string> = {
-    "Regular": "size-10",
-    "Small": "size-8",
-    "Tiny": "size-xl",
-    "Extra Tiny": "size-lg",
-  }
-  const textSizeClass: Record<string, string> = {
-    "Regular": "",
-    "Small": "text-xs",
-    "Tiny": "text-[10px]",
-    "Extra Tiny": "text-[8px]",
-  }
-  const iconSizeClass: Record<string, string> = {
-    "Regular": "size-xl",
-    "Small": "size-md",
-    "Tiny": "size-sm",
-    "Extra Tiny": "size-xs",
-  }
-  const shapeClass = roundness === "Round" ? "rounded-full" : "rounded-lg"
   const SelectedIcon = allLucideIcons.find((i) => i.name === iconName)?.icon ?? allLucideIcons.find((i) => i.name === "User")!.icon
 
   return (
     <div className="rounded-xl border border-border overflow-hidden bg-card">
-      <div className="p-4xl flex items-center justify-center min-h-[200px] bg-muted">
-        <Avatar key={value} className={[sizeClass[size], shapeClass].join(" ")}>
-          {value === "Picture" && <AvatarImage src="https://github.com/shadcn.png" alt="User" />}
-          <AvatarFallback className={[shapeClass, value === "Icon" ? "" : textSizeClass[size]].join(" ")}>
-            {value === "Text" && "TN"}
-            {value === "Icon" && <SelectedIcon className={iconSizeClass[size]} />}
-            {value === "Picture" && "TN"}
-          </AvatarFallback>
-        </Avatar>
+      {/* Tabs */}
+      <div className="flex border-b border-border">
+        {(["avatar", "stack"] as const).map(t => (
+          <button key={t} onClick={() => setTab(t)}
+            className={cn("px-lg py-xs typo-paragraph-sm font-medium transition-colors border-b-2 -mb-px capitalize",
+              tab === t ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
+            )}>
+            {t === "avatar" ? "Avatar" : "Avatar Stack"}
+          </button>
+        ))}
       </div>
+
+      {/* Preview */}
+      <div className="p-4xl flex items-center justify-center min-h-[200px] bg-card-subtle">
+        {tab === "avatar" ? (
+          <Avatar key={value} size={size} roundnessType={roundnessType}>
+            {value === "picture" && (
+              <AvatarImage src="https://github.com/shadcn.png" alt="User" />
+            )}
+            {value === "text" && <AvatarFallback>TN</AvatarFallback>}
+            {value === "icon" && <AvatarIcon><SelectedIcon /></AvatarIcon>}
+          </Avatar>
+        ) : (
+          <AvatarStack size={stackSize}>
+            <Avatar>
+              <AvatarImage src="https://github.com/shadcn.png" alt="U1" />
+              <AvatarFallback>U1</AvatarFallback>
+            </Avatar>
+            <Avatar><AvatarFallback>AB</AvatarFallback></Avatar>
+            <Avatar><AvatarFallback>CD</AvatarFallback></Avatar>
+          </AvatarStack>
+        )}
+      </div>
+
+      {/* Controls */}
       <div className="border-t border-border p-lg space-y-md">
-        <PropertyTabs label="Value" value={value} onChange={setValue} options={[
-          { value: "Picture", label: "Picture" },
-          { value: "Text", label: "Text" },
-          { value: "Icon", label: "Icon" },
-        ]} />
-        <PropertyTabs label="Size" value={size} onChange={setSize} options={[
-          { value: "Regular", label: "Regular (40px)" },
-          { value: "Small", label: "Small (32px)" },
-          { value: "Tiny", label: "Tiny (24px)" },
-          { value: "Extra Tiny", label: "Extra Tiny (20px)" },
-        ]} />
-        <PropertyTabs label="Roundness" value={roundness} onChange={setRoundness} options={[
-          { value: "Round", label: "Round" },
-          { value: "Roundrect", label: "Roundrect" },
-        ]} />
-        <div className="space-y-xs max-w-[240px]">
-          <p className={cn("typo-paragraph-xs text-muted-foreground", value !== "Icon" && "opacity-50")}>Icon</p>
-          <IconPicker value={iconName} onChange={setIconName} disabled={value !== "Icon"} size="sm" />
-        </div>
+        {tab === "avatar" ? (
+          <>
+            <PropertyTabs label="value" value={value} onChange={(v) => setValue(v as typeof value)} options={[
+              { value: "picture", label: "picture" },
+              { value: "text",    label: "text" },
+              { value: "icon",    label: "icon" },
+            ]} />
+            <PropertyTabs label="size" value={size} onChange={(v) => setSize(v as typeof size)} options={[
+              { value: "md",  label: "md (40px)" },
+              { value: "sm",  label: "sm (32px)" },
+              { value: "xs",  label: "xs (24px)" },
+              { value: "2xs", label: "2xs (20px)" },
+            ]} />
+            <PropertyTabs label="roundnessType" value={roundnessType} onChange={(v) => setRoundnessType(v as typeof roundnessType)} options={[
+              { value: "round",      label: "round" },
+              { value: "round-rect", label: "round-rect" },
+            ]} />
+            {value === "icon" && (
+              <div className="space-y-xs max-w-[240px]">
+                <p className="typo-paragraph-xs text-muted-foreground">icon</p>
+                <IconPicker value={iconName} onChange={setIconName} size="sm" />
+              </div>
+            )}
+          </>
+        ) : (
+          <PropertyTabs label="size" value={stackSize} onChange={(v) => setStackSize(v as typeof stackSize)} options={[
+            { value: "sm", label: "sm (32px)" },
+            { value: "lg", label: "lg (40px)" },
+          ]} />
+        )}
       </div>
     </div>
   )
@@ -10628,7 +10936,7 @@ function AvatarDocs() {
       {/* ---- Installation ---- */}
       <InstallationSection
         deps={`pnpm add @radix-ui/react-avatar clsx tailwind-merge`}
-        importCode={`import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"`}
+        importCode={`import { Avatar, AvatarImage, AvatarFallback, AvatarIcon, AvatarStack } from "@/components/ui/avatar"`}
       />
 
       {/* ---- Examples ---- */}
@@ -10643,61 +10951,44 @@ function AvatarDocs() {
           </Avatar>
         </Example>
 
-        <Example title="Fallback Initials & Icon" description="Text initials or icon when no image is available." code={`<div className="flex gap-3">\n  <Avatar>\n    <AvatarFallback>TN</AvatarFallback>\n  </Avatar>\n  <Avatar>\n    <AvatarFallback>AB</AvatarFallback>\n  </Avatar>\n  <Avatar>\n    <AvatarFallback>\n      <User className="size-4" />\n    </AvatarFallback>\n  </Avatar>\n</div>`}>
+        <Example title="Fallback Initials & Icon" description="Text initials or icon when no image is available." code={`<div className="flex gap-3">\n  <Avatar>\n    <AvatarFallback>TN</AvatarFallback>\n  </Avatar>\n  <Avatar>\n    <AvatarFallback>AB</AvatarFallback>\n  </Avatar>\n  <Avatar>\n    <AvatarIcon><User /></AvatarIcon>\n  </Avatar>\n</div>`}>
           <div className="flex gap-3">
             <Avatar><AvatarFallback>TN</AvatarFallback></Avatar>
             <Avatar><AvatarFallback>AB</AvatarFallback></Avatar>
-            <Avatar><AvatarFallback><User className="size-4" /></AvatarFallback></Avatar>
+            <Avatar><AvatarIcon><User /></AvatarIcon></Avatar>
           </div>
         </Example>
 
-        <Example title="Sizes" description="Regular (40px), Small (32px), Tiny (24px), Extra Tiny (20px)." code={`<div className="flex items-center gap-3">\n  <Avatar className="size-lg">\n    <AvatarFallback className="text-[8px]">XT</AvatarFallback>\n  </Avatar>\n  <Avatar className="size-xl">\n    <AvatarFallback className="text-[10px]">TN</AvatarFallback>\n  </Avatar>\n  <Avatar className="size-8">\n    <AvatarFallback className="text-xs">SM</AvatarFallback>\n  </Avatar>\n  <Avatar>\n    <AvatarFallback>RG</AvatarFallback>\n  </Avatar>\n</div>`}>
+        <Example title="Sizes" description="md=40px, sm=32px, xs=24px, 2xs=20px." code={`<div className="flex items-center gap-3">\n  <Avatar size="2xs"><AvatarFallback>XT</AvatarFallback></Avatar>\n  <Avatar size="xs"><AvatarFallback>TN</AvatarFallback></Avatar>\n  <Avatar size="sm"><AvatarFallback>SM</AvatarFallback></Avatar>\n  <Avatar size="md"><AvatarFallback>MD</AvatarFallback></Avatar>\n</div>`}>
           <div className="flex items-center gap-3">
-            <Avatar className="size-lg"><AvatarFallback className="text-[8px]">XT</AvatarFallback></Avatar>
-            <Avatar className="size-xl"><AvatarFallback className="text-[10px]">TN</AvatarFallback></Avatar>
-            <Avatar className="size-8"><AvatarFallback className="text-xs">SM</AvatarFallback></Avatar>
-            <Avatar><AvatarFallback>RG</AvatarFallback></Avatar>
+            <Avatar size="2xs"><AvatarFallback>XT</AvatarFallback></Avatar>
+            <Avatar size="xs"><AvatarFallback>TN</AvatarFallback></Avatar>
+            <Avatar size="sm"><AvatarFallback>SM</AvatarFallback></Avatar>
+            <Avatar size="md"><AvatarFallback>MD</AvatarFallback></Avatar>
           </div>
         </Example>
 
-        <Example title="Roundrect Shape" description="Use rounded-lg for organization or team avatars." code={`<div className="flex items-center gap-3">\n  <Avatar className="rounded-lg">\n    <AvatarImage src="https://github.com/shadcn.png" alt="Team" />\n    <AvatarFallback className="rounded-lg">TM</AvatarFallback>\n  </Avatar>\n  <Avatar className="rounded-lg">\n    <AvatarFallback className="rounded-lg">ORG</AvatarFallback>\n  </Avatar>\n</div>`}>
+        <Example title="Round-rect Shape" description={`roundnessType="round-rect" — for org/team avatars.`} code={`<div className="flex items-center gap-3">\n  <Avatar roundnessType="round-rect">\n    <AvatarImage src="https://github.com/shadcn.png" alt="Team" />\n    <AvatarFallback>TM</AvatarFallback>\n  </Avatar>\n  <Avatar roundnessType="round-rect">\n    <AvatarFallback>ORG</AvatarFallback>\n  </Avatar>\n</div>`}>
           <div className="flex items-center gap-3">
-            <Avatar className="rounded-lg">
+            <Avatar roundnessType="round-rect">
               <AvatarImage src="https://github.com/shadcn.png" alt="Team" />
-              <AvatarFallback className="rounded-lg">TM</AvatarFallback>
+              <AvatarFallback>TM</AvatarFallback>
             </Avatar>
-            <Avatar className="rounded-lg">
-              <AvatarFallback className="rounded-lg">ORG</AvatarFallback>
+            <Avatar roundnessType="round-rect">
+              <AvatarFallback>ORG</AvatarFallback>
             </Avatar>
           </div>
         </Example>
 
-        <Example title="Avatar Stack" description="Overlapping avatars with -8px spacing. Each avatar has a background-colored ring to create visual separation." code={`<div className="flex flex-col gap-4">\n  {/* Regular (40px) */}\n  <div className="flex -space-x-2">\n    <Avatar className="ring-1 ring-background">\n      <AvatarImage src="https://github.com/shadcn.png" alt="User 1" />\n      <AvatarFallback>U1</AvatarFallback>\n    </Avatar>\n    <Avatar className="ring-1 ring-background">\n      <AvatarFallback>AB</AvatarFallback>\n    </Avatar>\n    <Avatar className="ring-1 ring-background">\n      <AvatarFallback>CD</AvatarFallback>\n    </Avatar>\n  </div>\n  {/* Small (32px) */}\n  <div className="flex -space-x-2">\n    <Avatar className="size-8 ring-1 ring-background">\n      <AvatarImage src="https://github.com/shadcn.png" alt="User 1" />\n      <AvatarFallback>U1</AvatarFallback>\n    </Avatar>\n    <Avatar className="size-8 ring-1 ring-background">\n      <AvatarFallback>AB</AvatarFallback>\n    </Avatar>\n    <Avatar className="size-8 ring-1 ring-background">\n      <AvatarFallback>CD</AvatarFallback>\n    </Avatar>\n  </div>\n</div>`}>
-          <div className="flex flex-col gap-4">
-            <div className="flex -space-x-2">
-              <Avatar className="ring-1 ring-background">
-                <AvatarImage src="https://github.com/shadcn.png" alt="User 1" />
-                <AvatarFallback>U1</AvatarFallback>
-              </Avatar>
-              <Avatar className="ring-1 ring-background">
-                <AvatarFallback>AB</AvatarFallback>
-              </Avatar>
-              <Avatar className="ring-1 ring-background">
-                <AvatarFallback>CD</AvatarFallback>
-              </Avatar>
-            </div>
-            <div className="flex -space-x-2">
-              <Avatar className="size-8 ring-1 ring-background">
-                <AvatarImage src="https://github.com/shadcn.png" alt="User 1" />
-                <AvatarFallback>U1</AvatarFallback>
-              </Avatar>
-              <Avatar className="size-8 ring-1 ring-background">
-                <AvatarFallback>AB</AvatarFallback>
-              </Avatar>
-              <Avatar className="size-8 ring-1 ring-background">
-                <AvatarFallback>CD</AvatarFallback>
-              </Avatar>
-            </div>
+        <Example title="Avatar Stack" description={`AvatarStack với size="sm" (32px) và size="lg" (40px). Overlap -8px, border-background ring 1px.`} code={`<div className="flex flex-col gap-sm">\n  <AvatarStack size="sm">\n    <Avatar><AvatarImage src="..." alt="U1" /><AvatarFallback>U1</AvatarFallback></Avatar>\n    <Avatar><AvatarFallback>AB</AvatarFallback></Avatar>\n    <Avatar><AvatarFallback>CD</AvatarFallback></Avatar>\n  </AvatarStack>\n  <AvatarStack size="lg">\n    <Avatar><AvatarImage src="..." alt="U1" /><AvatarFallback>U1</AvatarFallback></Avatar>\n    <Avatar><AvatarFallback>AB</AvatarFallback></Avatar>\n    <Avatar><AvatarFallback>CD</AvatarFallback></Avatar>\n  </AvatarStack>\n</div>`}>
+          <div className="flex flex-col gap-sm">
+            {(["sm", "lg"] as const).map(s => (
+              <AvatarStack key={s} size={s}>
+                <Avatar><AvatarImage src="https://github.com/shadcn.png" alt="U1" /><AvatarFallback>U1</AvatarFallback></Avatar>
+                <Avatar><AvatarFallback>AB</AvatarFallback></Avatar>
+                <Avatar><AvatarFallback>CD</AvatarFallback></Avatar>
+              </AvatarStack>
+            ))}
           </div>
         </Example>
         </div>
@@ -10761,30 +11052,20 @@ function AvatarDocs() {
 
       {/* ---- Figma Mapping ---- */}
       <FigmaMapping id="figma-mapping" nodeId="18:1398" rows={[
-        ["Value", "Picture", "AvatarImage", "Image fills container with aspect-square"],
-        ["Value", "Text", "AvatarFallback", "Initials (typo-paragraph-sm-semibold)"],
-        ["Value", "Icon", "AvatarFallback", "Lucide icon inside fallback"],
-        ["Size", "Regular (40px)", "—", "size-10 (default)"],
-        ["Size", "Small (32px)", "className", "size-8"],
-        ["Size", "Tiny (24px)", "className", "size-xl"],
-        ["Size", "Extra Tiny (20px)", "className", "size-lg"],
-        ["Roundness", "Round (circle)", "—", "rounded-full (default)"],
-        ["Roundness", "Roundrect (Reg/Sm)", "className", "rounded-lg (8px)"],
-        ["Roundness", "Roundrect (Tiny)", "className", "rounded-md (6px)"],
-        ["Roundness", "Roundrect (XTiny)", "className", "rounded-sm (4px)"],
-        ["Border", "#e9e9e7 1px inside", "—", "border border-border"],
+        ["value=picture", "AvatarImage", "AvatarImage", "Image fills container with aspect-square"],
+        ["value=text", "AvatarFallback", "AvatarFallback", "Initials (typo-paragraph-sm-semibold)"],
+        ["value=icon", "AvatarFallback", "AvatarFallback", "Lucide icon inside fallback"],
+        [`size="md"`, "40px", `size="md"`, "size-size-lg (--spacing-size-lg)"],
+        [`size="sm"`, "32px", `size="sm"`, "size-size-sm (--spacing-size-sm)"],
+        [`size="xs"`, "24px", `size="xs"`, "size-size-xxs (--spacing-size-xxs)"],
+        [`size="2xs"`, "20px", `size="2xs"`, "size-size-xxxs (--spacing-size-xxxs)"],
+        [`roundnessType="round"`, "rounded-full", `roundnessType="round"`, "rounded-full (default)"],
+        [`roundnessType="round-rect" md/sm`, "8px radius", `roundnessType="round-rect"`, "rounded-lg (compound variant)"],
+        [`roundnessType="round-rect" xs`, "6px radius", `roundnessType="round-rect"`, "rounded-md (compound variant)"],
+        [`roundnessType="round-rect" 2xs`, "4px radius", `roundnessType="round-rect"`, "rounded-sm (compound variant)"],
+        ["Border", "#e9e9e7 1px", "—", "border border-border"],
         ["Fallback BG", "#f3f3f2", "—", "bg-muted"],
-        ["Fallback Text", "#252522", "—", "text-foreground (inherited)"],
-        ["Text (Reg/Sm)", "Geist 600 14/20", "—", "typo-paragraph-sm-semibold"],
-        ["Text (Tiny)", "Geist 600 12/16", "—", "typo-paragraph-xs-semibold"],
-        ["Text (XTiny)", "Geist 600 8/12", "—", "text-[8px] leading-3 (custom)"],
-        ["Icon (Regular)", "24px", "—", "size-xl"],
-        ["Icon (Small)", "20px", "—", "size-lg"],
-        ["Icon (Tiny)", "16px", "—", "size-md"],
-        ["Icon (XTiny)", "12px", "—", "size-sm"],
-        ["Avatar Stack", "22:9509", "—", "flex -space-x-2 + ring-1 ring-background"],
-        ["Stack Spacing", "-8px overlap", "—", "-space-x-2 (negative margin)"],
-        ["Stack Ring", "#f7f7f6 1px", "—", "ring-1 ring-background"],
+        ["AvatarStack", "Overlapping group", "AvatarStack", "ring-2 ring-background + -ml-xs per child"],
       ]} />
 
       {/* ---- Accessibility ---- */}
@@ -11103,9 +11384,10 @@ function AlertPropsTable() {
             <thead><tr className="bg-muted border-b border-border text-left"><th className="px-md py-sm font-semibold">Prop</th><th className="px-md py-sm font-semibold">Type</th><th className="px-md py-sm font-semibold">Default</th><th className="px-md py-sm font-semibold">Description</th></tr></thead>
             <tbody className="divide-y divide-border">
               <tr><td className="px-md py-sm font-mono text-primary">variant</td><td className="px-md py-sm font-mono text-muted-foreground">{'"default" | "destructive" | "success" | "warning" | "emphasis"'}</td><td className="px-md py-sm font-mono text-muted-foreground">"default"</td><td className="px-md py-sm text-muted-foreground">Visual style matching the alert type.</td></tr>
-              <tr><td className="px-md py-sm font-mono text-primary">className</td><td className="px-md py-sm font-mono text-muted-foreground">string</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Additional CSS classes.</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">icon</td><td className="px-md py-sm font-mono text-muted-foreground">ComponentType | null</td><td className="px-md py-sm font-mono text-muted-foreground">auto</td><td className="px-md py-sm text-muted-foreground">Override the default icon. Each variant auto-assigns an icon (Info, CircleAlert, CircleCheck, TriangleAlert). Pass <code className="bg-muted px-1 rounded">null</code> to suppress.</td></tr>
               <tr><td className="px-md py-sm font-mono text-primary">inCard</td><td className="px-md py-sm font-mono text-muted-foreground">boolean</td><td className="px-md py-sm font-mono text-muted-foreground">false</td><td className="px-md py-sm text-muted-foreground">Use when Alert sits inside a Card — removes border, tightens padding.</td></tr>
-              <tr><td className="px-md py-sm font-mono text-primary">children</td><td className="px-md py-sm font-mono text-muted-foreground">ReactNode</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Icon, AlertTitle, AlertDescription, AlertAction, AlertDismiss.</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">children</td><td className="px-md py-sm font-mono text-muted-foreground">ReactNode</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">AlertTitle, AlertDescription, AlertAction, AlertDismiss.</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">className</td><td className="px-md py-sm font-mono text-muted-foreground">string</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Additional CSS classes.</td></tr>
             </tbody>
           </table>
         </div>
@@ -11259,7 +11541,7 @@ function AlertExploreBehavior() {
     <div className="rounded-xl border border-border overflow-hidden bg-card">
       <div className="p-4xl flex items-center justify-center min-h-[160px] bg-card-subtle">
         <div className="w-full max-w-lg">
-          <Alert variant={type as "default" | "destructive" | "success" | "warning" | "emphasis"} inCard={inCard} icon={showIcon ? ActiveIconComp || Info : undefined}>
+          <Alert variant={type as "default" | "destructive" | "success" | "warning" | "emphasis"} inCard={inCard} icon={showIcon ? undefined : null}>
             {alertContent}
           </Alert>
         </div>
@@ -11331,55 +11613,55 @@ function AlertDocs() {
         <h2 className="font-heading font-semibold text-xl">Examples</h2>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Example title="Neutral" description="General-purpose notification with a neutral appearance." code={`<Alert icon={Info}>\n  <AlertTitle>Heads up!</AlertTitle>\n  <AlertDescription>You can add components to your app using the CLI.</AlertDescription>\n</Alert>`}>
-          <Alert icon={Info}>
+        <Example title="Neutral" description="Default icon (Info) is applied automatically." code={`<Alert>\n  <AlertTitle>Heads up!</AlertTitle>\n  <AlertDescription>You can add components to your app using the CLI.</AlertDescription>\n</Alert>`}>
+          <Alert>
             <AlertTitle>Heads up!</AlertTitle>
             <AlertDescription>You can add components to your app using the CLI.</AlertDescription>
           </Alert>
         </Example>
 
-        <Example title="Error" description="Use for error messages that require user attention." code={`<Alert variant="destructive" icon={AlertCircle}>\n  <AlertTitle>Error</AlertTitle>\n  <AlertDescription>Your session has expired. Please log in again.</AlertDescription>\n</Alert>`}>
-          <Alert variant="destructive" icon={AlertCircle}>
+        <Example title="Error" description="Default icon (CircleAlert) is applied automatically." code={`<Alert variant="destructive">\n  <AlertTitle>Error</AlertTitle>\n  <AlertDescription>Your session has expired. Please log in again.</AlertDescription>\n</Alert>`}>
+          <Alert variant="destructive">
             <AlertTitle>Error</AlertTitle>
             <AlertDescription>Your session has expired. Please log in again.</AlertDescription>
           </Alert>
         </Example>
 
-        <Example title="Success" description="Confirm successful actions or operations." code={`<Alert variant="success" icon={CircleCheck}>\n  <AlertTitle>Success</AlertTitle>\n  <AlertDescription>Your changes have been saved successfully.</AlertDescription>\n</Alert>`}>
-          <Alert variant="success" icon={CircleCheck}>
+        <Example title="Success" description="Default icon (CircleCheck) is applied automatically." code={`<Alert variant="success">\n  <AlertTitle>Success</AlertTitle>\n  <AlertDescription>Your changes have been saved successfully.</AlertDescription>\n</Alert>`}>
+          <Alert variant="success">
             <AlertTitle>Success</AlertTitle>
             <AlertDescription>Your changes have been saved successfully.</AlertDescription>
           </Alert>
         </Example>
 
-        <Example title="Warning" description="Warn users about potential issues or expiring resources." code={`<Alert variant="warning" icon={TriangleAlert}>\n  <AlertTitle>Warning</AlertTitle>\n  <AlertDescription>Your trial expires in 3 days. Upgrade to continue.</AlertDescription>\n</Alert>`}>
-          <Alert variant="warning" icon={TriangleAlert}>
+        <Example title="Warning" description="Default icon (TriangleAlert) is applied automatically." code={`<Alert variant="warning">\n  <AlertTitle>Warning</AlertTitle>\n  <AlertDescription>Your trial expires in 3 days. Upgrade to continue.</AlertDescription>\n</Alert>`}>
+          <Alert variant="warning">
             <AlertTitle>Warning</AlertTitle>
             <AlertDescription>Your trial expires in 3 days. Upgrade to continue.</AlertDescription>
           </Alert>
         </Example>
 
-        <Example title="Emphasis" description="Highlight important information or announcements." code={`<Alert variant="emphasis" icon={Info}>\n  <AlertTitle>Information</AlertTitle>\n  <AlertDescription>A new version is available. Update to get the latest features.</AlertDescription>\n</Alert>`}>
-          <Alert variant="emphasis" icon={Info}>
+        <Example title="Emphasis" description="Highlight important information or announcements." code={`<Alert variant="emphasis">\n  <AlertTitle>Information</AlertTitle>\n  <AlertDescription>A new version is available. Update to get the latest features.</AlertDescription>\n</Alert>`}>
+          <Alert variant="emphasis">
             <AlertTitle>Information</AlertTitle>
             <AlertDescription>A new version is available. Update to get the latest features.</AlertDescription>
           </Alert>
         </Example>
 
-        <Example title="Title Only" description="Alert with only a title, no description." code={`<Alert icon={Info}>\n  <AlertTitle>New update available</AlertTitle>\n</Alert>`}>
-          <Alert icon={Info}>
+        <Example title="Title Only" description="Alert with only a title, no description." code={`<Alert>\n  <AlertTitle>New update available</AlertTitle>\n</Alert>`}>
+          <Alert>
             <AlertTitle>New update available</AlertTitle>
           </Alert>
         </Example>
 
-        <Example title="Description Only" description="Alert with only a description, no title." code={`<Alert variant="success" icon={CircleCheck}>\n  <AlertDescription>Your profile has been updated.</AlertDescription>\n</Alert>`}>
-          <Alert variant="success" icon={CircleCheck}>
+        <Example title="Description Only" description="Alert with only a description, no title." code={`<Alert variant="success">\n  <AlertDescription>Your profile has been updated.</AlertDescription>\n</Alert>`}>
+          <Alert variant="success">
             <AlertDescription>Your profile has been updated.</AlertDescription>
           </Alert>
         </Example>
 
-        <Example title="Without Icon" description="Alert without a leading icon." code={`<Alert>\n  <AlertTitle>Note</AlertTitle>\n  <AlertDescription>This is a simple alert without an icon.</AlertDescription>\n</Alert>`}>
-          <Alert>
+        <Example title="Without Icon" description="Pass icon={null} to suppress the default icon." code={`<Alert icon={null}>\n  <AlertTitle>Note</AlertTitle>\n  <AlertDescription>This is a simple alert without an icon.</AlertDescription>\n</Alert>`}>
+          <Alert icon={null}>
             <AlertTitle>Note</AlertTitle>
             <AlertDescription>This is a simple alert without an icon.</AlertDescription>
           </Alert>
@@ -12214,19 +12496,24 @@ function SeparatorDividerTab() {
 }
 
 function SeparatorDotTab() {
+  const [spacing, setSpacing] = useState<"none" | "regular" | "spacious">("regular")
   return (
     <>
       <div className="p-4xl flex items-center justify-center min-h-[160px] bg-card-subtle">
-        <div className="flex items-center gap-xs">
-          <span className="typo-paragraph-sm text-muted-foreground">Item 1</span>
-          <div className="size-[3px] rounded-full bg-muted-foreground" />
-          <span className="typo-paragraph-sm text-muted-foreground">Item 2</span>
-          <div className="size-[3px] rounded-full bg-muted-foreground" />
-          <span className="typo-paragraph-sm text-muted-foreground">Item 3</span>
+        <div className="flex items-center text-muted-foreground typo-paragraph-sm">
+          <span>Author</span>
+          <SeparatorDot spacing={spacing} />
+          <span>5 min read</span>
+          <SeparatorDot spacing={spacing} />
+          <span>Apr 20</span>
         </div>
       </div>
-      <div className="border-t border-border bg-muted p-lg">
-        <p className="typo-paragraph-sm text-muted-foreground">Dot separator has no configurable properties. 3×3px circle, color: muted-foreground.</p>
+      <div className="border-t border-border p-lg space-y-md">
+        <PropertyTabs label="Spacing" value={spacing} onChange={(v) => setSpacing(v as any)} options={[
+          { value: "none", label: "None" },
+          { value: "regular", label: "Regular (8px)" },
+          { value: "spacious", label: "Spacious (16px)" },
+        ]} />
       </div>
     </>
   )
@@ -12295,6 +12582,31 @@ function SeparatorPropsTable() {
   )
 }
 
+function SeparatorDotPropsTable() {
+  return (
+    <div className="overflow-x-auto rounded-lg border border-border bg-card">
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="border-b border-border bg-muted">
+            <th className="text-left p-3 font-semibold">Prop</th>
+            <th className="text-left p-3 font-semibold">Type</th>
+            <th className="text-left p-3 font-semibold">Default</th>
+            <th className="text-left p-3 font-semibold">Description</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border">
+          <tr>
+            <td className="p-3 font-mono text-xs">spacing</td>
+            <td className="p-3 font-mono text-xs">{`"none" | "regular" | "spacious"`}</td>
+            <td className="p-3 font-mono text-xs">{`"none"`}</td>
+            <td className="p-3">none=dot only, regular=8px container opacity-80, spacious=16px container. Figma node 4212:13538.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
 function SeparatorTokensTable() {
   return <DesignTokensTable tokens={[
     { token: "bg-border", cssVar: "--border", value: "#E9E9E7", label: "border", usage: "Divider line color" },
@@ -12319,7 +12631,7 @@ function SeparatorDocs() {
       {/* ---- Installation ---- */}
       <section id="installation" className="space-y-4 pt-3xl">
         <h2 className="font-heading font-semibold text-xl">Installation</h2>
-        <CodeBlock code={`import { Separator } from "@/components/ui/separator"`} />
+        <CodeBlock code={`import { Separator, SeparatorDot } from "@/components/ui/separator"`} />
       </section>
 
       {/* ---- Examples ---- */}
@@ -12353,13 +12665,13 @@ function SeparatorDocs() {
             </div>
           </Example>
 
-          <Example title="Dot separator (custom)" code={`<div className="flex items-center gap-2">\n  <span className="text-sm">Item 1</span>\n  <div className="size-[3px] rounded-full bg-muted-foreground" />\n  <span className="text-sm">Item 2</span>\n</div>`}>
-            <div className="flex items-center gap-2">
-              <span className="text-sm text-muted-foreground">Item 1</span>
-              <div className="size-[3px] rounded-full bg-muted-foreground" />
-              <span className="text-sm text-muted-foreground">Item 2</span>
-              <div className="size-[3px] rounded-full bg-muted-foreground" />
-              <span className="text-sm text-muted-foreground">Item 3</span>
+          <Example title="SeparatorDot — inline metadata" description="spacing=regular — 8px container, opacity-80." code={`<div className="flex items-center text-muted-foreground typo-paragraph-sm">\n  <span>Author</span>\n  <SeparatorDot spacing="regular" />\n  <span>5 min read</span>\n  <SeparatorDot spacing="regular" />\n  <span>Apr 20</span>\n</div>`}>
+            <div className="flex items-center text-muted-foreground typo-paragraph-sm">
+              <span>Author</span>
+              <SeparatorDot spacing="regular" />
+              <span>5 min read</span>
+              <SeparatorDot spacing="regular" />
+              <span>Apr 20</span>
             </div>
           </Example>
         </div>
@@ -12368,7 +12680,10 @@ function SeparatorDocs() {
       {/* ---- Props ---- */}
       <section id="props" className="space-y-4 pt-3xl">
         <h2 className="font-heading font-semibold text-xl">Props</h2>
+        <h3 className="typo-paragraph-sm-semibold text-foreground">Separator</h3>
         <SeparatorPropsTable />
+        <h3 className="typo-paragraph-sm-semibold text-foreground mt-md">SeparatorDot</h3>
+        <SeparatorDotPropsTable />
       </section>
 
       {/* ---- Design Tokens ---- */}
@@ -12394,10 +12709,11 @@ function SeparatorDocs() {
 
       {/* ---- Figma Mapping ---- */}
       <FigmaMapping id="figma-mapping" nodeId="176:26202" rows={[
-        ["Direction", "Default (H)", "orientation=\"horizontal\"", "h-px w-full bg-border"],
-        ["Direction", "Vertical", "orientation=\"vertical\"", "w-px h-full bg-border"],
-        ["Spacing", "None / Regular / Spacious", "—", "Controlled by parent layout gap"],
-        ["Dot", "3×3px circle", "—", "size-[3px] rounded-full bg-muted-foreground"],
+        ["Separator", "Default (H)", "orientation=\"horizontal\"", "h-px w-full bg-border"],
+        ["Separator", "Vertical", "orientation=\"vertical\"", "w-px h-full bg-border"],
+        ["SeparatorDot (4212:13538)", "spacing=none", "spacing=\"none\"", "dot only, no container"],
+        ["SeparatorDot (4212:13538)", "spacing=regular", "spacing=\"regular\"", "size-2 (8px) opacity-80"],
+        ["SeparatorDot (4212:13538)", "spacing=spacious", "spacing=\"spacious\"", "size-4 (16px)"],
       ]} />
 
       {/* ---- Accessibility ---- */}
@@ -12487,7 +12803,7 @@ function SkeletonExploreBehavior() {
         <div className="p-4xl flex items-center justify-center min-h-[160px] bg-card-subtle">
           {shape === "card" && (
             <div className="flex items-start gap-sm">
-              <Skeleton className="size-[48px] rounded-full shrink-0" />
+              <Skeleton variant="circle" className="size-[48px] shrink-0" />
               <div className="flex flex-col gap-sm w-[260px]">
                 <Skeleton className="h-md w-full" />
                 <Skeleton className="h-[132px] w-full rounded-lg" />
@@ -12502,7 +12818,7 @@ function SkeletonExploreBehavior() {
             </div>
           )}
           {shape === "circle" && (
-            <Skeleton className="size-4xl rounded-full" />
+            <Skeleton variant="circle" className="size-4xl" />
           )}
           {shape === "object" && (
             <Skeleton className="w-[260px] h-[132px] rounded-lg" />
@@ -12537,10 +12853,16 @@ function SkeletonPropsTable() {
         </thead>
         <tbody className="divide-y divide-border">
           <tr>
+            <td className="p-3 font-mono text-xs">variant</td>
+            <td className="p-3 font-mono text-xs">"rectangle" | "circle"</td>
+            <td className="p-3 font-mono text-xs">"rectangle"</td>
+            <td className="p-3">Shape — rectangle (rounded-lg) cho text/card, circle (rounded-full) cho avatar (Figma SkeletonPlaceholderAvatar).</td>
+          </tr>
+          <tr>
             <td className="p-3 font-mono text-xs">className</td>
             <td className="p-3 font-mono text-xs">string</td>
             <td className="p-3 font-mono text-xs">—</td>
-            <td className="p-3">Controls dimensions and shape. Use h-*, w-*, rounded-full, etc.</td>
+            <td className="p-3">Controls dimensions (h-*, w-*). Shape controlled by variant.</td>
           </tr>
         </tbody>
       </table>
@@ -12581,10 +12903,10 @@ function SkeletonDocs() {
           <Example
             title="Card skeleton"
             description="Avatar + text lines mimicking a user card."
-            code={`<div className="flex items-center gap-md">\n  <Skeleton className="size-3xl rounded-full" />\n  <div className="space-y-xs">\n    <Skeleton className="h-md w-[200px]" />\n    <Skeleton className="h-md w-[160px]" />\n  </div>\n</div>`}
+            code={`<div className="flex items-center gap-md">\n  <Skeleton variant="circle" className="size-3xl" />\n  <div className="space-y-xs">\n    <Skeleton className="h-md w-[200px]" />\n    <Skeleton className="h-md w-[160px]" />\n  </div>\n</div>`}
           >
             <div className="flex items-center gap-md">
-              <Skeleton className="size-3xl rounded-full" />
+              <Skeleton variant="circle" className="size-3xl" />
               <div className="space-y-xs">
                 <Skeleton className="h-md w-[200px]" />
                 <Skeleton className="h-md w-[160px]" />
@@ -12788,9 +13110,9 @@ function DataTableExploreBehavior() {
               {cContent === "checkbox" && <Checkbox />}
               {cContent === "badge" && <Badge>Active</Badge>}
               {cContent === "avatar-name" && (
-                <div className="flex items-center gap-xs"><Avatar className="size-8"><AvatarFallback>JD</AvatarFallback></Avatar><span className="typo-paragraph-sm font-medium">Jane Doe</span></div>
+                <div className="flex items-center gap-xs"><Avatar size="sm"><AvatarFallback>JD</AvatarFallback></Avatar><span className="typo-paragraph-sm font-medium">Jane Doe</span></div>
               )}
-              {cContent === "avatar" && <Avatar className="size-8"><AvatarFallback>JD</AvatarFallback></Avatar>}
+              {cContent === "avatar" && <Avatar size="sm"><AvatarFallback>JD</AvatarFallback></Avatar>}
               {cContent === "buttons" && (
                 <div className="flex items-center gap-xs"><Button size="xs">Approve</Button><Button size="xs" variant="outline">Reject</Button></div>
               )}
@@ -12883,7 +13205,7 @@ function DataTableDocs() {
       <TableCell><Checkbox /></TableCell>
       <TableCell>
         <div className="flex items-center gap-sm">
-          <Avatar className="size-8">
+          <Avatar size="sm">
             <AvatarFallback>SC</AvatarFallback>
           </Avatar>
           <span className="font-medium">Sarah Chen</span>
@@ -12929,7 +13251,7 @@ function DataTableDocs() {
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-sm">
-                          <Avatar className="size-8">
+                          <Avatar size="sm">
                             <AvatarFallback>{row.avatar}</AvatarFallback>
                           </Avatar>
                           <span className="font-medium">{row.backer}</span>
@@ -13158,27 +13480,109 @@ function TableDocs() {
       </header>
 
       {/* ---- Explore Behavior ---- */}
-      <section id="explore-behavior" className="space-y-4">
-        <h2 className="font-heading font-semibold text-xl">Explore Behavior</h2>
-        <div className="rounded-xl border border-border overflow-hidden bg-card">
-          <div className="p-4xl flex items-center justify-center min-h-[200px] bg-muted">
-            <Table className="w-[500px]">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Amount</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                <TableRow><TableCell>Item 1</TableCell><TableCell>Active</TableCell><TableCell className="text-right">$250.00</TableCell></TableRow>
-                <TableRow><TableCell>Item 2</TableCell><TableCell>Pending</TableCell><TableCell className="text-right">$150.00</TableCell></TableRow>
-                <TableRow><TableCell>Item 3</TableCell><TableCell>Active</TableCell><TableCell className="text-right">$350.00</TableCell></TableRow>
-              </TableBody>
-            </Table>
-          </div>
-        </div>
-      </section>
+      {(() => {
+        const [tab, setTab] = React.useState<"header" | "cell" | "table">("header")
+        const [align, setAlign] = React.useState<"left" | "right">("left")
+        const [parity, setParity] = React.useState<"odd" | "even">("odd")
+        const tabs = [
+          { value: "header", label: "Header Cell" },
+          { value: "cell",   label: "Body Cell" },
+          { value: "table",  label: "Full Table" },
+        ] as const
+        return (
+          <section id="explore-behavior" className="space-y-4">
+            <h2 className="font-heading font-semibold text-xl">Explore Behavior</h2>
+            <div className="rounded-xl border border-border overflow-hidden bg-card">
+
+              {/* Tabs at top */}
+              <div className="flex border-b border-border">
+                {tabs.map(t => (
+                  <button key={t.value} onClick={() => setTab(t.value)}
+                    className={cn("px-lg py-xs typo-paragraph-sm font-medium transition-colors border-b-2 -mb-px",
+                      tab === t.value ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
+                    )}>
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Preview area — bg-card so table cell parity contrast is visible */}
+              <div className={cn("p-4xl flex items-center justify-center min-h-[180px]", tab === "table" ? "bg-muted" : "bg-card")}>
+                {tab === "header" && (
+                  <Table className="w-[240px]">
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className={align === "right" ? "text-right" : ""}>
+                          Table Heading
+                        </TableHead>
+                      </TableRow>
+                    </TableHeader>
+                  </Table>
+                )}
+                {tab === "cell" && (
+                  <Table className="w-[240px]">
+                    <TableBody>
+                      <TableRow parity={parity}>
+                        <TableCell className={align === "right" ? "text-right" : ""}>
+                          Table Cell
+                        </TableCell>
+                      </TableRow>
+                    </TableBody>
+                  </Table>
+                )}
+                {tab === "table" && (
+                  <Table className="w-[480px]">
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Invoice</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead>Method</TableHead>
+                        <TableHead className="text-right">Amount</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      <TableRow parity="odd">
+                        <TableCell>INV001</TableCell>
+                        <TableCell>Paid</TableCell>
+                        <TableCell>Credit Card</TableCell>
+                        <TableCell className="text-right">$250.00</TableCell>
+                      </TableRow>
+                      <TableRow parity="even">
+                        <TableCell>INV002</TableCell>
+                        <TableCell>Pending</TableCell>
+                        <TableCell>PayPal</TableCell>
+                        <TableCell className="text-right">$150.00</TableCell>
+                      </TableRow>
+                      <TableRow parity="odd">
+                        <TableCell>INV003</TableCell>
+                        <TableCell>Overdue</TableCell>
+                        <TableCell>Bank Transfer</TableCell>
+                        <TableCell className="text-right">$350.00</TableCell>
+                      </TableRow>
+                    </TableBody>
+                  </Table>
+                )}
+              </div>
+
+              {/* Controls at bottom */}
+              {tab !== "table" && (
+                <div className="border-t border-border p-lg space-y-md">
+                  <PropertyTabs label="Alignment" value={align} onChange={(v) => setAlign(v as typeof align)} options={[
+                    { value: "left", label: "Left" },
+                    { value: "right", label: "Right" },
+                  ]} />
+                  {tab === "cell" && (
+                    <PropertyTabs label="Parity" value={parity} onChange={(v) => setParity(v as typeof parity)} options={[
+                      { value: "odd", label: "Odd" },
+                      { value: "even", label: "Even" },
+                    ]} />
+                  )}
+                </div>
+              )}
+            </div>
+          </section>
+        )
+      })()}
 
       {/* ---- Installation ---- */}
       <InstallationSection
@@ -13201,19 +13605,19 @@ function TableDocs() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              <TableRow>
+              <TableRow parity="odd">
                 <TableCell className="font-medium">INV001</TableCell>
                 <TableCell><Badge variant="secondary">Paid</Badge></TableCell>
                 <TableCell>Credit Card</TableCell>
                 <TableCell className="text-right">$250.00</TableCell>
               </TableRow>
-              <TableRow>
+              <TableRow parity="even">
                 <TableCell className="font-medium">INV002</TableCell>
                 <TableCell><Badge variant="outline">Pending</Badge></TableCell>
                 <TableCell>PayPal</TableCell>
                 <TableCell className="text-right">$150.00</TableCell>
               </TableRow>
-              <TableRow>
+              <TableRow parity="odd">
                 <TableCell className="font-medium">INV003</TableCell>
                 <TableCell><Badge variant="destructive">Overdue</Badge></TableCell>
                 <TableCell>Bank Transfer</TableCell>
@@ -13234,8 +13638,8 @@ function TableDocs() {
               <tr><td className="px-md py-sm font-mono text-primary font-semibold whitespace-nowrap">Table</td><td className="px-md py-sm font-mono text-muted-foreground">table</td><td className="px-md py-sm text-muted-foreground">Root container with overflow scroll wrapper.</td></tr>
               <tr><td className="px-md py-sm font-mono text-primary font-semibold whitespace-nowrap">TableHeader</td><td className="px-md py-sm font-mono text-muted-foreground">thead</td><td className="px-md py-sm text-muted-foreground">Header section.</td></tr>
               <tr><td className="px-md py-sm font-mono text-primary font-semibold whitespace-nowrap">TableBody</td><td className="px-md py-sm font-mono text-muted-foreground">tbody</td><td className="px-md py-sm text-muted-foreground">Body section.</td></tr>
-              <tr><td className="px-md py-sm font-mono text-primary font-semibold whitespace-nowrap">TableFooter</td><td className="px-md py-sm font-mono text-muted-foreground">tfoot</td><td className="px-md py-sm text-muted-foreground">Footer section.</td></tr>
-              <tr><td className="px-md py-sm font-mono text-primary font-semibold whitespace-nowrap">TableRow</td><td className="px-md py-sm font-mono text-muted-foreground">tr</td><td className="px-md py-sm text-muted-foreground">Row with hover and selected states.</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary font-semibold whitespace-nowrap">TableFooter</td><td className="px-md py-sm font-mono text-muted-foreground">tfoot</td><td className="px-md py-sm text-muted-foreground">Footer section — fixed summary row at the bottom.</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary font-semibold whitespace-nowrap">TableRow</td><td className="px-md py-sm font-mono text-muted-foreground">tr</td><td className="px-md py-sm text-muted-foreground">Row with hover, selected states, and <code className="font-mono text-xs bg-muted px-1 rounded">parity</code> prop for zebra striping (<code className="font-mono text-xs bg-muted px-1 rounded">"odd" | "even"</code>).</td></tr>
               <tr><td className="px-md py-sm font-mono text-primary font-semibold whitespace-nowrap">TableHead</td><td className="px-md py-sm font-mono text-muted-foreground">th</td><td className="px-md py-sm text-muted-foreground">Header cell.</td></tr>
               <tr><td className="px-md py-sm font-mono text-primary font-semibold whitespace-nowrap">TableCell</td><td className="px-md py-sm font-mono text-muted-foreground">td</td><td className="px-md py-sm text-muted-foreground">Data cell.</td></tr>
               <tr><td className="px-md py-sm font-mono text-primary font-semibold whitespace-nowrap">TableCaption</td><td className="px-md py-sm font-mono text-muted-foreground">caption</td><td className="px-md py-sm text-muted-foreground">Table description text.</td></tr>
@@ -13254,9 +13658,10 @@ function TableDocs() {
         <DesignTokensTable tokens={[
           { token: "bg-card", cssVar: "--card", value: "#ffffff", label: "card", usage: "Table background" },
           { token: "border-border", cssVar: "--border", value: "#e9e9e7", label: "border", usage: "Row borders" },
-          { token: "bg-muted", cssVar: "--muted", value: "#f7f7f6", label: "muted", usage: "Header & hover row background" },
+          { token: "bg-accent", cssVar: "--accent", value: "#f3f3f2", label: "accent", usage: "Row hover & even-row zebra striping" },
+          { token: "bg-accent-selected", cssVar: "--accent-selected", value: "#dadad7", label: "accent-selected", usage: "Row selected state" },
           { token: "text-foreground", cssVar: "--foreground", value: "#252522", label: "foreground", usage: "Cell text color" },
-          { token: "text-muted-foreground", cssVar: "--muted-foreground", value: "#afafab", label: "muted-fg", usage: "Caption text color" },
+          { token: "text-muted-foreground", cssVar: "--muted-foreground", value: "#6f6f6a", label: "muted-fg", usage: "Caption text color" },
         ]} />
       </section>
 
@@ -13378,70 +13783,72 @@ function DialogExploreBehavior() {
 
   const isMobile = type.startsWith("Mobile")
   const isScrollable = type.includes("Scrollable") || type.includes("Full Screen")
+  const isFullScreen = type === "Mobile Full Screen"
 
   return (
     <div className="rounded-xl border border-border overflow-hidden bg-card">
       <div className="p-4xl flex items-center justify-center min-h-[200px] bg-muted">
-        {/* Uses dialogClassNames from dialog.tsx — single source of truth */}
-        <div className={cn(
-          dialogClassNames.content, "relative pointer-events-none",
-          isMobile && type === "Mobile Full Screen" ? "max-w-xs rounded-none" : isMobile ? "max-w-xs" : "",
-          isScrollable ? "gap-0 p-0" : ""
-        )}>
-          {showCloseButton && (
-            <div className={dialogClassNames.close}>
-              <X className="size-md" />
-            </div>
-          )}
-
-          {isScrollable ? (
-            <>
-              <div className={cn("p-md border-b border-border", dialogClassNames.header)}>
-                {showTitle && <h3 className={dialogClassNames.title}>Edit profile</h3>}
-                {showDescription && <p className={dialogClassNames.description}>Make changes to your profile here.</p>}
-              </div>
-              <div className="p-md space-y-md max-h-[180px] overflow-y-auto">
-                <div className={cn("grid items-center gap-md", isMobile ? "grid-cols-1" : "grid-cols-4")}>
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button variant="outline">Open Dialog</Button>
+          </DialogTrigger>
+          <DialogContent
+            showCloseButton={showCloseButton}
+            className={cn(
+              isFullScreen && "sm:rounded-none sm:max-w-full sm:h-screen",
+              isMobile && !isFullScreen && "sm:max-w-xs",
+              isScrollable && "gap-0 p-0",
+            )}
+          >
+            {isScrollable ? (
+              <>
+                <DialogHeader className="p-md border-b border-border">
+                  {showTitle && <DialogTitle>Edit profile</DialogTitle>}
+                  {showDescription && <DialogDescription>Make changes to your profile here.</DialogDescription>}
+                </DialogHeader>
+                <div className="p-md space-y-md max-h-[280px] overflow-y-auto">
+                  <div className={cn("grid items-center gap-md", isMobile ? "grid-cols-1" : "grid-cols-4")}>
+                    <Label className={isMobile ? "" : "text-right"}>Name</Label>
+                    <Input defaultValue="Pedro Duarte" className={isMobile ? "" : "col-span-3"} />
+                  </div>
+                  <div className={cn("grid items-center gap-md", isMobile ? "grid-cols-1" : "grid-cols-4")}>
+                    <Label className={isMobile ? "" : "text-right"}>Username</Label>
+                    <Input defaultValue="@peduarte" className={isMobile ? "" : "col-span-3"} />
+                  </div>
+                  <div className={cn("grid items-center gap-md", isMobile ? "grid-cols-1" : "grid-cols-4")}>
+                    <Label className={isMobile ? "" : "text-right"}>Email</Label>
+                    <Input defaultValue="pedro@example.com" className={isMobile ? "" : "col-span-3"} />
+                  </div>
+                </div>
+                {showFooter && (
+                  <DialogFooter className={cn("p-md border-t border-border", isMobile && "flex-col")}>
+                    <Button variant="outline" className={isMobile ? "w-full" : ""}>Cancel</Button>
+                    <Button className={isMobile ? "w-full" : ""}>Save changes</Button>
+                  </DialogFooter>
+                )}
+              </>
+            ) : (
+              <>
+                {(showTitle || showDescription) && (
+                  <DialogHeader>
+                    {showTitle && <DialogTitle>Edit profile</DialogTitle>}
+                    {showDescription && <DialogDescription>Make changes to your profile here. Click save when you&apos;re done.</DialogDescription>}
+                  </DialogHeader>
+                )}
+                <div className={cn("grid gap-md py-md", isMobile ? "grid-cols-1" : "grid-cols-4")}>
                   <Label className={isMobile ? "" : "text-right"}>Name</Label>
-                  <Input defaultValue="Pedro Duarte" className={isMobile ? "" : "col-span-3"} readOnly />
+                  <Input defaultValue="Pedro Duarte" className={isMobile ? "" : "col-span-3"} />
                 </div>
-                <div className={cn("grid items-center gap-md", isMobile ? "grid-cols-1" : "grid-cols-4")}>
-                  <Label className={isMobile ? "" : "text-right"}>Username</Label>
-                  <Input defaultValue="@peduarte" className={isMobile ? "" : "col-span-3"} readOnly />
-                </div>
-                <div className={cn("grid items-center gap-md", isMobile ? "grid-cols-1" : "grid-cols-4")}>
-                  <Label className={isMobile ? "" : "text-right"}>Email</Label>
-                  <Input defaultValue="pedro@example.com" className={isMobile ? "" : "col-span-3"} readOnly />
-                </div>
-              </div>
-              {showFooter && (
-                <div className={cn("p-md border-t border-border", dialogClassNames.footer, isMobile && "flex-col")}>
-                  <Button variant="outline" className={isMobile ? "w-full" : ""}>Cancel</Button>
-                  <Button className={isMobile ? "w-full" : ""}>Save changes</Button>
-                </div>
-              )}
-            </>
-          ) : (
-            <>
-              {(showTitle || showDescription) && (
-                <div className={dialogClassNames.header}>
-                  {showTitle && <h3 className={dialogClassNames.title}>Edit profile</h3>}
-                  {showDescription && <p className={dialogClassNames.description}>Make changes to your profile here. Click save when you&apos;re done.</p>}
-                </div>
-              )}
-              <div className={cn("grid gap-md py-md", isMobile ? "grid-cols-1" : "grid-cols-4")}>
-                <Label className={isMobile ? "" : "text-right"}>Name</Label>
-                <Input defaultValue="Pedro Duarte" className={isMobile ? "" : "col-span-3"} readOnly />
-              </div>
-              {showFooter && (
-                <div className={cn(dialogClassNames.footer, isMobile && "flex-col")}>
-                  <Button variant="outline" className={isMobile ? "w-full" : ""}>Cancel</Button>
-                  <Button className={isMobile ? "w-full" : ""}>Save changes</Button>
-                </div>
-              )}
-            </>
-          )}
-        </div>
+                {showFooter && (
+                  <DialogFooter className={isMobile ? "flex-col" : ""}>
+                    <Button variant="outline" className={isMobile ? "w-full" : ""}>Cancel</Button>
+                    <Button className={isMobile ? "w-full" : ""}>Save changes</Button>
+                  </DialogFooter>
+                )}
+              </>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
       {/* Controls panel */}
       <div className="border-t border-border p-lg space-y-md">
@@ -13482,7 +13889,7 @@ function DialogDocs() {
       {/* ---- Installation ---- */}
       <InstallationSection
         deps={`pnpm add @radix-ui/react-dialog`}
-        importCode={`import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogFooter, DialogTitle, DialogDescription } from "@/components/ui/dialog"`}
+        importCode={`import {\n  Dialog,\n  DialogTrigger,\n  DialogContent,\n  DialogHeader,\n  DialogFooter,\n  DialogTitle,\n  DialogDescription,\n  DialogClose,\n} from "@/components/ui/dialog"`}
       />
 
       <section id="examples" className="space-y-6 pt-xl border-t border-border">
@@ -13491,9 +13898,9 @@ function DialogDocs() {
         {/* Static previews — dialog face visible without clicking (same as AlertDialog) */}
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
         <Example title="With Form" description="Dialog with form inputs for editing user profile." code={`<Dialog>\n  <DialogTrigger asChild>\n    <Button variant="outline">Edit Profile</Button>\n  </DialogTrigger>\n  <DialogContent>\n    <DialogHeader>\n      <DialogTitle>Edit profile</DialogTitle>\n      <DialogDescription>Make changes to your profile here.</DialogDescription>\n    </DialogHeader>\n    <div className="grid gap-md py-md">\n      <div className="grid grid-cols-4 items-center gap-md">\n        <Label htmlFor="name" className="text-right">Name</Label>\n        <Input id="name" defaultValue="Pedro Duarte" className="col-span-3" />\n      </div>\n    </div>\n    <DialogFooter>\n      <Button type="submit">Save changes</Button>\n    </DialogFooter>\n  </DialogContent>\n</Dialog>`}>
-            <div className="relative w-full border border-border rounded-xl bg-card p-md shadow grid gap-xs pointer-events-none">
+            <div className="relative w-full border border-border rounded-xl bg-card p-md shadow-sm grid gap-xs pointer-events-none">
               <div className="absolute right-md top-md opacity-70"><X className="size-md" /></div>
-              <div className="flex flex-col gap-xs sm:text-left">
+              <div className="flex flex-col gap-xs text-left">
                 <h3 className="typo-heading-4 text-foreground">Edit profile</h3>
                 <p className="typo-paragraph-sm text-muted-foreground">Make changes to your profile here.</p>
               </div>
@@ -13514,9 +13921,9 @@ function DialogDocs() {
           description="Common pattern for confirming destructive actions."
           code={`<Dialog>\n  <DialogTrigger asChild>\n    <Button variant="outline">Delete Item</Button>\n  </DialogTrigger>\n  <DialogContent>\n    <DialogHeader>\n      <DialogTitle>Confirm deletion</DialogTitle>\n      <DialogDescription>Are you sure? This action cannot be undone.</DialogDescription>\n    </DialogHeader>\n    <DialogFooter>\n      <Button variant="outline">Cancel</Button>\n      <Button variant="destructive">Delete</Button>\n    </DialogFooter>\n  </DialogContent>\n</Dialog>`}
         >
-            <div className="relative w-full border border-border rounded-xl bg-card p-md shadow grid gap-xs pointer-events-none">
+            <div className="relative w-full border border-border rounded-xl bg-card p-md shadow-sm grid gap-xs pointer-events-none">
               <div className="absolute right-md top-md opacity-70"><X className="size-md" /></div>
-              <div className="flex flex-col gap-xs sm:text-left">
+              <div className="flex flex-col gap-xs text-left">
                 <h3 className="typo-heading-4 text-foreground">Confirm deletion</h3>
                 <p className="typo-paragraph-sm text-muted-foreground">Are you sure you want to delete this item? This action cannot be undone.</p>
               </div>
@@ -13532,8 +13939,8 @@ function DialogDocs() {
           description="Dialog with showCloseButton={false} — user must use footer actions."
           code={`<Dialog>\n  <DialogTrigger asChild>\n    <Button variant="outline">Terms</Button>\n  </DialogTrigger>\n  <DialogContent showCloseButton={false}>\n    <DialogHeader>\n      <DialogTitle>Terms of Service</DialogTitle>\n      <DialogDescription>Please read and accept the terms.</DialogDescription>\n    </DialogHeader>\n    <DialogFooter>\n      <Button variant="outline">Decline</Button>\n      <Button>Accept</Button>\n    </DialogFooter>\n  </DialogContent>\n</Dialog>`}
         >
-            <div className="relative w-full border border-border rounded-xl bg-card p-md shadow grid gap-xs pointer-events-none">
-              <div className="flex flex-col gap-xs sm:text-left">
+            <div className="relative w-full border border-border rounded-xl bg-card p-md shadow-sm grid gap-xs pointer-events-none">
+              <div className="flex flex-col gap-xs text-left">
                 <h3 className="typo-heading-4 text-foreground">Terms of Service</h3>
                 <p className="typo-paragraph-sm text-muted-foreground">Please read and accept the terms before continuing.</p>
               </div>
@@ -13656,7 +14063,7 @@ function DialogDocs() {
         ["151:12298", "Dialog", "Dialog", "Root wrapper, controlled with open/onOpenChange"],
         ["Overlay", "Backdrop", "DialogOverlay", "bg-black/50, fixed inset-0, fade animation"],
         ["Content", "Modal Card", "DialogContent", "bg-card, border-border, sm:rounded-xl, shadow, p-md, sm:max-w-lg"],
-        ["Header", "Title + Description", "DialogHeader", "flex flex-col gap-xs, text-center sm:text-left"],
+        ["Header", "Title + Description", "DialogHeader", "flex flex-col gap-xs text-left"],
         ["Title", "Heading", "DialogTitle", "typo-heading-4 text-foreground"],
         ["Description", "Body text", "DialogDescription", "typo-paragraph-sm text-muted-foreground"],
         ["Footer", "Action buttons", "DialogFooter", "flex flex-col-reverse gap-xs sm:flex-row sm:justify-end"],
@@ -13768,18 +14175,18 @@ function AlertDialogPropsTable() {
       ])}
       {renderTable("AlertDialogDescription", [
         { name: "children", type: "React.ReactNode", default: "—", description: "Description text content." },
-        { name: "className", type: "string", default: "—", description: "Additional CSS classes. Default: typo-paragraph-sm text-muted-foreground." },
+        { name: "className", type: "string", default: "—", description: "Additional CSS classes. Default: typo-paragraph-sm text-foreground." },
       ])}
       {renderTable("AlertDialogAction", [
         { name: "variant", type: '"default" | "destructive" | "outline" | "secondary" | "ghost" | "link"', default: '"default"', description: "Button visual variant. Forwarded to the wrapping Button component." },
-        { name: "size", type: '"default" | "sm" | "lg" | "icon"', default: '"default"', description: "Button size. Forwarded to the wrapping Button component." },
+        { name: "size", type: '"lg" | "md" | "sm" | "xs" | "icon-lg" | "icon" | "icon-sm" | "icon-xs"', default: '"md"', description: "Button size. Forwarded to the wrapping Button component." },
         { name: "children", type: "React.ReactNode", default: "—", description: "Button label text." },
         { name: "className", type: "string", default: "—", description: "Additional CSS classes." },
         { name: "onClick", type: "(e: MouseEvent) => void", default: "—", description: "Click handler. Dialog closes automatically after the handler runs." },
       ])}
       {renderTable("AlertDialogCancel", [
         { name: "variant", type: '"default" | "destructive" | "outline" | "secondary" | "ghost" | "link"', default: '"outline"', description: "Button visual variant. Forwarded to the wrapping Button component." },
-        { name: "size", type: '"default" | "sm" | "lg" | "icon"', default: '"default"', description: "Button size. Forwarded to the wrapping Button component." },
+        { name: "size", type: '"lg" | "md" | "sm" | "xs" | "icon-lg" | "icon" | "icon-sm" | "icon-xs"', default: '"md"', description: "Button size. Forwarded to the wrapping Button component." },
         { name: "children", type: "React.ReactNode", default: "—", description: "Button label text." },
         { name: "className", type: "string", default: "—", description: "Additional CSS classes." },
         { name: "onClick", type: "(e: MouseEvent) => void", default: "—", description: "Click handler. Dialog closes automatically after the handler runs." },
@@ -13792,12 +14199,12 @@ function AlertDialogTokensTable() {
   return <DesignTokensTable tokens={[
     { token: "bg-card", cssVar: "--card", value: "#ffffff", label: "card", usage: "Content background" },
     { token: "border-border", cssVar: "--border", value: "#e9e9e7", label: "border", usage: "Content border" },
-    { token: "text-foreground", cssVar: "--foreground", value: "#252522", label: "foreground", usage: "Title text, icon color" },
-    { token: "text-muted-foreground", cssVar: "--muted-foreground", value: "#6f6f6a", label: "muted-fg", usage: "Description text" },
-    { token: "p-xl", cssVar: "--spacing-xl", value: "24px", usage: "Content padding (all sides)" },
+    { token: "text-foreground", cssVar: "--foreground", value: "#252522", label: "foreground", usage: "Title, description, icon color" },
+    { token: "p-md", cssVar: "--spacing-md", value: "16px", usage: "Content padding (mobile)" },
+    { token: "p-xl", cssVar: "--spacing-xl", value: "24px", usage: "Content padding (desktop sm+)" },
     { token: "gap-lg", cssVar: "--spacing-lg", value: "20px", usage: "Inner content gap" },
     { token: "gap-xs", cssVar: "--spacing-xs", value: "8px", usage: "Header gap, footer button gap" },
-    { token: "rounded-lg", cssVar: "--radius-lg", value: "8px", usage: "Content border-radius (sm+)" },
+    { token: "rounded-xl", cssVar: "--radius-xl", value: "12px", usage: "Content border-radius" },
   ]} />
 }
 
@@ -13850,45 +14257,48 @@ function AlertDialogExploreBehavior() {
   return (
     <div className="rounded-xl border border-border overflow-hidden bg-card">
       <div className="p-4xl flex items-center justify-center min-h-[200px] bg-muted">
-        <div className={["w-full bg-card border border-border rounded-xl p-xl shadow", isMobile ? "max-w-sm" : "max-w-lg"].join(" ")}>
-          <div className="flex flex-col gap-lg">
-            {/* Title area (Icon + Title text) */}
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button variant="outline">Open Alert Dialog</Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent className={cn(isMobile && "sm:max-w-xs")}>
             {(showIcon || showTitle) && (
-              <div className="flex flex-col gap-sm">
-                {showIcon && (
-                  <div className="size-[36px] rounded-full border border-border flex items-center justify-center">
-                    <SelectedIcon className="size-md text-foreground" />
-                  </div>
-                )}
-                {showTitle && (
-                  <h3 className="typo-heading-4 text-foreground font-body">Are you absolutely sure?</h3>
-                )}
-              </div>
+              <AlertDialogHeader>
+                <div className="flex flex-col gap-sm">
+                  {showIcon && (
+                    <AlertDialogIcon>
+                      <SelectedIcon className="size-md text-foreground" />
+                    </AlertDialogIcon>
+                  )}
+                  {showTitle && (
+                    <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                  )}
+                </div>
+              </AlertDialogHeader>
             )}
-            {/* Slot / Description */}
             {isSlotIllustration && (
               <div className="flex justify-center">
                 <img src={illustSuccess} alt="Congratulations" className="w-48" />
               </div>
             )}
-            <p className={["typo-paragraph-sm", isSlotIllustration ? "text-muted-foreground text-center" : "text-foreground"].join(" ")}>{slotContent[slotVariant]}</p>
-            {/* Button group */}
+            <AlertDialogDescription className={isSlotIllustration ? "text-center" : ""}>
+              {slotContent[slotVariant]}
+            </AlertDialogDescription>
             {showAction && (
-              <div className={["flex gap-xs", isMobile ? "flex-col" : "justify-end"].join(" ")}>
+              <AlertDialogFooter style={isMobile ? { flexDirection: "column-reverse" } : undefined}>
                 {showActionSecondary && (
-                  <Button variant="outline" size="default" className={isMobile ? "w-full" : ""}>Cancel</Button>
+                  <AlertDialogCancel className={isMobile ? "w-full" : ""}>Cancel</AlertDialogCancel>
                 )}
-                <Button variant="default" size="default" className={isMobile ? "w-full" : ""}>Continue</Button>
-              </div>
+                <AlertDialogAction variant="destructive" className={isMobile ? "w-full" : ""}>Continue</AlertDialogAction>
+              </AlertDialogFooter>
             )}
-            {/* Congratulation slot has its own built-in button (not controlled by Show Action) */}
             {isSlotIllustration && !showAction && (
-              <div className={["flex gap-xs", isMobile ? "flex-col" : "justify-end"].join(" ")}>
-                <Button variant="default" size="default" className={isMobile ? "w-full" : ""}>Got it</Button>
-              </div>
+              <AlertDialogFooter style={isMobile ? { flexDirection: "column-reverse" } : undefined}>
+                <AlertDialogAction className={isMobile ? "w-full" : ""}>Got it</AlertDialogAction>
+              </AlertDialogFooter>
             )}
-          </div>
-        </div>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
       <div className="border-t border-border p-lg space-y-md">
         <PropertyTabs label="Type" value={type} onChange={(v) => setType(v as "Desktop" | "Mobile")} options={[
@@ -13950,7 +14360,7 @@ function AlertDialogDocs() {
       {/* ---- Installation ---- */}
       <InstallationSection
         deps={`pnpm add @radix-ui/react-alert-dialog clsx tailwind-merge`}
-        importCode={`import {\n  AlertDialog,\n  AlertDialogTrigger,\n  AlertDialogContent,\n  AlertDialogHeader,\n  AlertDialogFooter,\n  AlertDialogTitle,\n  AlertDialogDescription,\n  AlertDialogAction,\n  AlertDialogCancel,\n} from "@/components/ui/alert-dialog"`}
+        importCode={`import {\n  AlertDialog,\n  AlertDialogTrigger,\n  AlertDialogContent,\n  AlertDialogHeader,\n  AlertDialogIcon,\n  AlertDialogFooter,\n  AlertDialogTitle,\n  AlertDialogDescription,\n  AlertDialogAction,\n  AlertDialogCancel,\n} from "@/components/ui/alert-dialog"`}
       />
 
       {/* ---- Examples ---- */}
@@ -13976,11 +14386,9 @@ function AlertDialogDocs() {
     </AlertDialogFooter>
   </AlertDialogContent>
 </AlertDialog>`}>
-            <div className="w-full border border-border rounded-xl bg-card p-xl shadow grid gap-lg pointer-events-none">
-              <div className="flex flex-col gap-xs sm:text-left">
-                <h3 className="typo-heading-4 text-foreground">Are you sure?</h3>
-                <p className="typo-paragraph-sm text-muted-foreground">This action cannot be undone.</p>
-              </div>
+            <div className="w-full border border-border rounded-xl bg-card p-xl shadow-sm grid gap-lg pointer-events-none">
+              <h3 className="typo-heading-4 text-foreground text-left">Are you sure?</h3>
+              <p className="typo-paragraph-sm text-foreground">This action cannot be undone.</p>
               <div className="flex flex-col-reverse gap-xs sm:flex-row sm:justify-end">
                 <Button variant="outline">Cancel</Button>
                 <Button>Continue</Button>
@@ -14005,11 +14413,9 @@ function AlertDialogDocs() {
     </AlertDialogFooter>
   </AlertDialogContent>
 </AlertDialog>`}>
-            <div className="w-full border border-border rounded-xl bg-card p-xl shadow grid gap-lg pointer-events-none">
-              <div className="flex flex-col gap-xs sm:text-left">
-                <h3 className="typo-heading-4 text-foreground">Are you absolutely sure?</h3>
-                <p className="typo-paragraph-sm text-muted-foreground">This will permanently delete your account and remove your data from our servers.</p>
-              </div>
+            <div className="w-full border border-border rounded-xl bg-card p-xl shadow-sm grid gap-lg pointer-events-none">
+              <h3 className="typo-heading-4 text-foreground text-left">Are you absolutely sure?</h3>
+              <p className="typo-paragraph-sm text-foreground">This will permanently delete your account and remove your data from our servers.</p>
               <div className="flex flex-col-reverse gap-xs sm:flex-row sm:justify-end">
                 <Button variant="outline">Cancel</Button>
                 <Button variant="destructive">Delete Account</Button>
@@ -14031,10 +14437,8 @@ function AlertDialogDocs() {
     </AlertDialogFooter>
   </AlertDialogContent>
 </AlertDialog>`}>
-            <div className="w-full border border-border rounded-xl bg-card p-xl shadow grid gap-lg pointer-events-none">
-              <div className="flex flex-col gap-xs sm:text-left">
-                <h3 className="typo-heading-4 text-foreground">Discard unsaved changes?</h3>
-              </div>
+            <div className="w-full border border-border rounded-xl bg-card p-xl shadow-sm grid gap-lg pointer-events-none">
+              <h3 className="typo-heading-4 text-foreground text-left">Discard unsaved changes?</h3>
               <div className="flex flex-col-reverse gap-xs sm:flex-row sm:justify-end">
                 <Button variant="outline">Keep Editing</Button>
                 <Button>Discard</Button>
@@ -14059,11 +14463,9 @@ function AlertDialogDocs() {
     </AlertDialogFooter>
   </AlertDialogContent>
 </AlertDialog>`}>
-            <div className="w-full border border-border rounded-xl bg-card p-xl shadow grid gap-lg pointer-events-none">
-              <div className="flex flex-col gap-xs sm:text-left">
-                <h3 className="typo-heading-4 text-foreground">Log out of your account?</h3>
-                <p className="typo-paragraph-sm text-muted-foreground">You will need to sign in again to access your dashboard and settings.</p>
-              </div>
+            <div className="w-full border border-border rounded-xl bg-card p-xl shadow-sm grid gap-lg pointer-events-none">
+              <h3 className="typo-heading-4 text-foreground text-left">Log out of your account?</h3>
+              <p className="typo-paragraph-sm text-foreground">You will need to sign in again to access your dashboard and settings.</p>
               <div className="flex flex-col-reverse gap-xs sm:flex-row sm:justify-end">
                 <Button variant="outline">Stay Signed In</Button>
                 <Button>Log Out</Button>
@@ -14087,10 +14489,10 @@ function AlertDialogDocs() {
     </AlertDialogFooter>
   </AlertDialogContent>
 </AlertDialog>`}>
-            <div className="w-full border border-border rounded-xl bg-card p-xl shadow grid gap-lg pointer-events-none">
+            <div className="w-full border border-border rounded-xl bg-card p-xl shadow-sm grid gap-lg pointer-events-none">
               <div className="flex flex-col items-center gap-lg text-center">
                 <img src={illustSuccess} alt="Congratulations" className="w-48" />
-                <p className="typo-paragraph-sm text-muted-foreground">Congratulations! Your account has been successfully created. Welcome aboard!</p>
+                <p className="typo-paragraph-sm text-foreground">Congratulations! Your account has been successfully created. Welcome aboard!</p>
               </div>
               <div className="flex flex-col-reverse gap-xs sm:flex-row sm:justify-end">
                 <Button>Got it</Button>
@@ -14390,9 +14792,9 @@ function SheetExploreBehavior() {
         {/* Static sheet preview — show component directly without trigger */}
         <div className={cn(
           "relative pointer-events-none", sheetClassNames.base,
+          scrollable ? sheetClassNames.scrollable : sheetClassNames.nonScrollable,
           isHorizontal ? "w-[280px] h-[400px]" : "w-full max-w-md h-[220px]",
           sheetClassNames.sideBorder[side as keyof typeof sheetClassNames.sideBorder],
-          scrollable && "p-0 gap-0",
         )}>
           {/* Close button */}
           <div className={sheetClassNames.close}>
@@ -14431,25 +14833,23 @@ function SheetExploreBehavior() {
             </>
           ) : (
             <>
-              {/* Standard layout */}
-              <div className="p-md flex flex-col gap-md flex-1">
-                {(showTitle || showDescription) && (
-                  <div className={sheetClassNames.header}>
-                    {showTitle && <h3 className={sheetClassNames.title}>Edit profile</h3>}
-                    {showDescription && <p className={sheetClassNames.description}>Make changes to your profile here.</p>}
-                  </div>
-                )}
-                <div className="grid grid-cols-1 items-center gap-md">
-                  <Label>Name</Label>
-                  <Input defaultValue="Pedro Duarte" readOnly />
+              {/* Standard layout — container already has p-md gap-md */}
+              {(showTitle || showDescription) && (
+                <div className={sheetClassNames.header}>
+                  {showTitle && <h3 className={sheetClassNames.title}>Edit profile</h3>}
+                  {showDescription && <p className={sheetClassNames.description}>Make changes to your profile here.</p>}
                 </div>
-                {showFooter && (
-                  <div className={sheetClassNames.footer}>
-                    <Button variant="outline" size="sm">Cancel</Button>
-                    <Button size="sm">Save changes</Button>
-                  </div>
-                )}
+              )}
+              <div className="space-y-xs">
+                <Label>Name</Label>
+                <Input defaultValue="Pedro Duarte" readOnly />
               </div>
+              {showFooter && (
+                <div className={sheetClassNames.footer}>
+                  <Button variant="outline" size="sm">Cancel</Button>
+                  <Button size="sm">Save changes</Button>
+                </div>
+              )}
             </>
           )}
         </div>
@@ -14491,6 +14891,7 @@ function SheetPropsTable() {
       component: "SheetContent",
       props: [
         { name: "side", type: '"top" | "right" | "bottom" | "left"', default: '"right"', desc: "The edge from which the sheet slides in." },
+        { name: "scrollable", type: "boolean", default: "false", desc: "Header/footer fixed, content scrolls. scrollable=true: dùng SheetBody cho vùng cuộn, header/footer cố định." },
         { name: "onInteractOutside", type: "(e) => void", default: "—", desc: "Callback when clicking outside." },
         { name: "onEscapeKeyDown", type: "(e) => void", default: "—", desc: "Callback when pressing Escape." },
       ],
@@ -14574,7 +14975,7 @@ function SheetDocs() {
       {/* ---- Installation ---- */}
       <InstallationSection
         deps={`pnpm add @radix-ui/react-dialog class-variance-authority`}
-        importCode={`import {\n  Sheet, SheetTrigger, SheetContent, SheetHeader,\n  SheetFooter, SheetTitle, SheetDescription, SheetClose\n} from "@/components/ui/sheet"`}
+        importCode={`import {\n  Sheet, SheetTrigger, SheetContent, SheetHeader,\n  SheetBody, SheetFooter, SheetTitle, SheetDescription, SheetClose\n} from "@/components/ui/sheet"`}
       />
 
       {/* ---- Examples ---- */}
@@ -14719,6 +15120,51 @@ function SheetDocs() {
                   <SheetTitle>Quick Actions</SheetTitle>
                   <SheetDescription>Common actions.</SheetDescription>
                 </SheetHeader>
+              </SheetContent>
+            </Sheet>
+          </Example>
+
+          {/* Scrollable */}
+          <Example
+            title="Scrollable"
+            description="scrollable — header/footer fixed, SheetBody cuộn khi content dài."
+            code={`<SheetContent scrollable>
+  <SheetHeader>
+    <SheetTitle>Edit Profile</SheetTitle>
+    <SheetDescription>Header fixed.</SheetDescription>
+  </SheetHeader>
+  <SheetBody>
+    {/* long content with scrollbar */}
+  </SheetBody>
+  <SheetFooter>
+    <Button variant="outline">Cancel</Button>
+    <Button>Save</Button>
+  </SheetFooter>
+</SheetContent>`}
+          >
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button variant="outline">Scrollable Sheet</Button>
+              </SheetTrigger>
+              <SheetContent scrollable>
+                <SheetHeader>
+                  <SheetTitle>Edit Profile</SheetTitle>
+                  <SheetDescription>Header cố định — cuộn xuống để xem footer.</SheetDescription>
+                </SheetHeader>
+                <SheetBody>
+                  <div className="space-y-md">
+                    {["Name", "Username", "Email", "Phone", "Address", "City", "Country", "Postal Code", "Bio", "Website"].map((field) => (
+                      <div key={field} className="space-y-xs">
+                        <Label>{field}</Label>
+                        <Input placeholder={`Enter ${field.toLowerCase()}`} />
+                      </div>
+                    ))}
+                  </div>
+                </SheetBody>
+                <SheetFooter>
+                  <Button variant="outline">Cancel</Button>
+                  <Button>Save changes</Button>
+                </SheetFooter>
               </SheetContent>
             </Sheet>
           </Example>
@@ -15025,27 +15471,42 @@ function DrawerTokensTable() {
  *   Static preview shows drawer content face directly (Rule #34).
  */
 function DrawerExploreBehavior() {
+  const [showDescription, setShowDescription] = useState(true)
+  const [showFooter, setShowFooter] = useState(true)
+
   return (
     <div className="rounded-xl border border-border overflow-hidden bg-card">
       <div className="p-4xl flex items-center justify-center min-h-[200px] bg-muted">
-        {/* Uses drawerClassNames from drawer.tsx — single source of truth */}
-        <div className={cn(drawerClassNames.content, "w-full max-w-sm pointer-events-none")}>
-          <div className={drawerClassNames.handle} />
-          <div className={cn(drawerClassNames.header, "text-left")}>
-            <h3 className={drawerClassNames.title}>Drawer Title</h3>
-            <p className={drawerClassNames.description}>Swipe down or click overlay to close.</p>
-          </div>
-          <div className="px-md pb-md">
-            <p className="typo-paragraph-sm text-muted-foreground">Drawer body content goes here. Drag the handle bar to dismiss.</p>
-          </div>
-          <div className={drawerClassNames.footer}>
-            <Button variant="outline" className="pointer-events-none">Cancel</Button>
-            <Button className="pointer-events-none">Submit</Button>
-          </div>
-        </div>
+        <Drawer>
+          <DrawerTrigger asChild>
+            <Button variant="outline">Open Drawer</Button>
+          </DrawerTrigger>
+          <DrawerContent>
+            <div className="mx-auto w-full max-w-sm">
+              <DrawerHeader>
+                <DrawerTitle>Drawer Title</DrawerTitle>
+                {showDescription && <DrawerDescription>Swipe down or click overlay to close.</DrawerDescription>}
+              </DrawerHeader>
+              <div className="px-md pb-md">
+                <p className="typo-paragraph-sm text-muted-foreground">Drawer body content goes here. Drag the handle bar to dismiss.</p>
+              </div>
+              {showFooter && (
+                <DrawerFooter>
+                  <DrawerClose asChild>
+                    <Button variant="outline">Cancel</Button>
+                  </DrawerClose>
+                  <Button>Submit</Button>
+                </DrawerFooter>
+              )}
+            </div>
+          </DrawerContent>
+        </Drawer>
       </div>
-      <div className="border-t border-border bg-muted p-lg">
-        <p className="typo-paragraph-xs text-muted-foreground">Figma (151:12313): No variant properties. Content r=8 (rounded-t-lg), Handle 50×3px r=2 (rounded-sm), bg-card, shadow. Header/Footer gap synced with Dialog/AlertDialog/Sheet siblings.</p>
+      <div className="border-t border-border p-lg space-y-md">
+        <div className="flex flex-wrap gap-lg">
+          <PropertyToggle label="Show Description" checked={showDescription} onChange={setShowDescription} />
+          <PropertyToggle label="Show Footer" checked={showFooter} onChange={setShowFooter} />
+        </div>
       </div>
     </div>
   )
@@ -15106,16 +15567,16 @@ function DrawerDocs() {
     </div>
   </DrawerContent>
 </Drawer>`}>
-            <div className="w-full border border-border rounded-t-lg bg-card shadow pointer-events-none">
-              <div className="mx-auto mt-md h-[3px] w-[50px] rounded-sm bg-muted" />
-              <div className="flex flex-col gap-xs p-md text-left">
-                <h3 className="typo-heading-4 text-foreground">Move Goal</h3>
-                <p className="typo-paragraph-sm text-muted-foreground">Set your daily activity goal.</p>
+            <div className={cn("w-full pointer-events-none", drawerClassNames.content)}>
+              <div className={drawerClassNames.handle} />
+              <div className={cn(drawerClassNames.header, "text-left")}>
+                <h3 className={drawerClassNames.title}>Move Goal</h3>
+                <p className={drawerClassNames.description}>Set your daily activity goal.</p>
               </div>
               <div className="px-md pb-md">
                 <p className="typo-paragraph-sm text-muted-foreground">Adjust your goal and submit.</p>
               </div>
-              <div className="flex flex-col-reverse gap-xs p-md sm:flex-row sm:justify-end">
+              <div className={drawerClassNames.footer}>
                 <Button variant="outline" className="pointer-events-none">Cancel</Button>
                 <Button className="pointer-events-none">Submit</Button>
               </div>
@@ -15140,13 +15601,13 @@ function DrawerDocs() {
     </div>
   </DrawerContent>
 </Drawer>`}>
-            <div className="w-full border border-border rounded-t-lg bg-card shadow pointer-events-none">
-              <div className="mx-auto mt-md h-[3px] w-[50px] rounded-sm bg-muted" />
-              <div className="flex flex-col gap-xs p-md text-left">
-                <h3 className="typo-heading-4 text-foreground">Notifications</h3>
-                <p className="typo-paragraph-sm text-muted-foreground">You have no new notifications.</p>
+            <div className={cn("w-full pointer-events-none", drawerClassNames.content)}>
+              <div className={drawerClassNames.handle} />
+              <div className={cn(drawerClassNames.header, "text-left")}>
+                <h3 className={drawerClassNames.title}>Notifications</h3>
+                <p className={drawerClassNames.description}>You have no new notifications.</p>
               </div>
-              <div className="flex flex-col-reverse gap-xs p-md sm:flex-row sm:justify-end">
+              <div className={drawerClassNames.footer}>
                 <Button variant="outline" className="pointer-events-none">Close</Button>
               </div>
             </div>
@@ -15170,13 +15631,13 @@ function DrawerDocs() {
     </div>
   </DrawerContent>
 </Drawer>`}>
-            <div className="w-full border border-border rounded-t-lg bg-card shadow pointer-events-none">
-              <div className="mx-auto mt-md h-[3px] w-[50px] rounded-sm bg-muted" />
-              <div className="flex flex-col gap-xs p-md text-left">
-                <h3 className="typo-heading-4 text-foreground">Settings</h3>
-                <p className="typo-paragraph-sm text-muted-foreground">Background does not scale when drawer opens.</p>
+            <div className={cn("w-full pointer-events-none", drawerClassNames.content)}>
+              <div className={drawerClassNames.handle} />
+              <div className={drawerClassNames.header}>
+                <h3 className={drawerClassNames.title}>Settings</h3>
+                <p className={drawerClassNames.description}>Background does not scale when drawer opens.</p>
               </div>
-              <div className="flex flex-col-reverse gap-xs p-md sm:flex-row sm:justify-end">
+              <div className={drawerClassNames.footer}>
                 <Button variant="outline" className="pointer-events-none">Done</Button>
               </div>
             </div>
@@ -15468,31 +15929,63 @@ function PopoverTokensTable() {
  * Static preview shows popover content face with form controls (Rule #34).
  */
 function PopoverExploreBehavior() {
+  const [side, setSide] = useState("bottom")
+  const [align, setAlign] = useState("center")
+  const [content, setContent] = useState("form")
+
   return (
     <div className="rounded-xl border border-border overflow-hidden bg-card">
       <div className="p-4xl flex items-center justify-center min-h-[200px] bg-muted">
-        {/* Uses popoverClassNames from popover.tsx — single source of truth */}
-        <div className={cn(popoverClassNames.content, "w-80 pointer-events-none")}>
-          <div className="grid gap-4">
-            <div className="space-y-2">
-              <h4 className="font-medium leading-none">Dimensions</h4>
-              <p className="text-sm text-muted-foreground">Set the dimensions for the layer.</p>
-            </div>
-            <div className="grid gap-2">
-              <div className="grid grid-cols-3 items-center gap-4">
-                <Label>Width</Label>
-                <Input defaultValue="100%" className="col-span-2 h-8" tabIndex={-1} />
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="outline">Open Popover</Button>
+          </PopoverTrigger>
+          <PopoverContent
+            side={side as "top" | "right" | "bottom" | "left"}
+            align={align as "start" | "center" | "end"}
+          >
+            {content === "form" ? (
+              <div className="grid gap-md">
+                <div className="space-y-2xs">
+                  <h4 className="typo-paragraph-sm-semibold">Dimensions</h4>
+                  <p className="typo-paragraph-xs text-muted-foreground">Set the dimensions for the layer.</p>
+                </div>
+                <div className="grid gap-xs">
+                  <div className="grid grid-cols-3 items-center gap-md">
+                    <Label>Width</Label>
+                    <Input defaultValue="100%" className="col-span-2" size="sm" />
+                  </div>
+                  <div className="grid grid-cols-3 items-center gap-md">
+                    <Label>Height</Label>
+                    <Input defaultValue="25px" className="col-span-2" size="sm" />
+                  </div>
+                </div>
               </div>
-              <div className="grid grid-cols-3 items-center gap-4">
-                <Label>Height</Label>
-                <Input defaultValue="25px" className="col-span-2 h-8" tabIndex={-1} />
+            ) : (
+              <div className="space-y-xs">
+                <h4 className="typo-paragraph-sm-semibold">Information</h4>
+                <p className="typo-paragraph-sm text-muted-foreground">This component was last updated 2 days ago. Click to view full changelog.</p>
               </div>
-            </div>
-          </div>
-        </div>
+            )}
+          </PopoverContent>
+        </Popover>
       </div>
-      <div className="border-t border-border bg-muted p-lg">
-        <p className="typo-paragraph-xs text-muted-foreground">No Figma component — code-only. Tokens synced with HoverCard (303:246487): rounded-lg, bg-card, shadow. Padding p-md (16px) for interactive content.</p>
+      <div className="border-t border-border p-lg space-y-md">
+        <PropertyTabs label="Side" value={side} onChange={setSide} options={[
+          { value: "top", label: "Top" },
+          { value: "right", label: "Right" },
+          { value: "bottom", label: "Bottom" },
+          { value: "left", label: "Left" },
+        ]} />
+        <PropertyTabs label="Align" value={align} onChange={setAlign} options={[
+          { value: "start", label: "Start" },
+          { value: "center", label: "Center" },
+          { value: "end", label: "End" },
+        ]} />
+        <PropertyTabs label="Content" value={content} onChange={setContent} options={[
+          { value: "form", label: "Form" },
+          { value: "info", label: "Info" },
+        ]} />
       </div>
     </div>
   )
@@ -15780,19 +16273,19 @@ function TooltipExploreBehavior() {
   const [text, setText] = useState("Tooltip text")
 
   const arrowPositionClass: Record<string, string> = {
-    top: "bottom-0 left-1/2 -translate-x-1/2 translate-y-full border-l-transparent border-r-transparent border-b-transparent border-t-foreground",
-    bottom: "top-0 left-1/2 -translate-x-1/2 -translate-y-full border-l-transparent border-r-transparent border-t-transparent border-b-foreground",
-    left: "right-0 top-1/2 -translate-y-1/2 translate-x-full border-t-transparent border-b-transparent border-r-transparent border-l-foreground",
-    right: "left-0 top-1/2 -translate-y-1/2 -translate-x-full border-t-transparent border-b-transparent border-l-transparent border-r-foreground",
+    top: "bottom-0 left-1/2 -translate-x-1/2 translate-y-full border-l-transparent border-r-transparent border-b-transparent border-t-popover",
+    bottom: "top-0 left-1/2 -translate-x-1/2 -translate-y-full border-l-transparent border-r-transparent border-t-transparent border-b-popover",
+    left: "right-0 top-1/2 -translate-y-1/2 translate-x-full border-t-transparent border-b-transparent border-r-transparent border-l-popover",
+    right: "left-0 top-1/2 -translate-y-1/2 -translate-x-full border-t-transparent border-b-transparent border-l-transparent border-r-popover",
   }
 
   return (
     <div className="rounded-xl border border-border overflow-hidden bg-card">
       <div className="p-4xl flex items-center justify-center min-h-[200px] bg-muted">
         {/* Static tooltip preview — displayed directly */}
-        <div className="relative">
+        <div className="relative inline-block">
           {/* Tooltip bubble */}
-          <div className="bg-foreground px-xs py-2xs rounded-lg typo-paragraph-xs text-background whitespace-nowrap">
+          <div className="relative bg-popover px-xs py-2xs rounded-lg typo-paragraph-xs text-popover-foreground whitespace-nowrap">
             {text}
             {/* Arrow */}
             <div className={cn(
@@ -15882,8 +16375,8 @@ function TooltipPropsTable() {
 
 function TooltipTokensTable() {
   return <DesignTokensTable tokens={[
-    { token: "bg-foreground", cssVar: "--foreground", value: "#252522", label: "foreground", usage: "Tooltip background (inverted)" },
-    { token: "text-background", cssVar: "--background", value: "#f7f7f6", label: "background", usage: "Tooltip text color (inverted)" },
+    { token: "bg-popover", cssVar: "--popover", value: "#ffffff / #252522", label: "popover", usage: "Tooltip background" },
+    { token: "text-popover-foreground", cssVar: "--popover-foreground", value: "#252522 / #ffffff", label: "popover-fg", usage: "Tooltip text color" },
     { token: "typo-paragraph-xs", cssVar: "—", value: "Geist 400 12/16", usage: "Tooltip text style" },
     { token: "px-xs", cssVar: "--spacing-xs", value: "8px", usage: "Horizontal padding" },
     { token: "py-2xs", cssVar: "--spacing-2xs", value: "6px", usage: "Vertical padding" },
@@ -16213,66 +16706,89 @@ const toastSections: TocSection[] = [
 ]
 
 function SonnerExploreBehavior() {
-  const [type, setType] = React.useState("default")
-  const [showDescription, setShowDescription] = React.useState(true)
-  const [showAction, setShowAction] = React.useState(true)
-  const [title, setTitle] = React.useState("Event has been created")
+  const [tab, setTab] = React.useState<"toast" | "toast-content">("toast")
 
-  /* Render using the SAME classNames & icons exported from sonner.tsx */
-  const icon = type !== "default" ? (toastIcons as Record<string, React.ReactNode>)[type] : null
+  // Figma Toast props (exact naming from Figma component)
+  const [stack, setStack] = React.useState<"1-level" | "2-levels" | "3-levels">("1-level")
+  const [variant, setVariant] = React.useState<"loading" | "simple">("simple")
+  const [showIcon, setShowIcon] = React.useState(true)
+  const [showLine2, setShowLine2] = React.useState(true)
+  const [showButton, setShowButton] = React.useState(true)
+
+  const is2Levels = stack === "2-levels"
+  const is3Levels = stack === "3-levels"
+  const isStacked = is2Levels || is3Levels
+  const isLoading = variant === "loading"
+
+  // Default icon: SquareDashed placeholder (as in Figma — not semantic success/error/etc.)
+  const defaultIcon = <SquareDashed className="size-xl shrink-0 text-muted-foreground" />
+
+  // Each shadow card shows 8px peeking below the previous card
+  // container padding-bottom creates the space; absolute cards fill from offset to container bottom
+  const pt = is3Levels ? 16 : is2Levels ? 8 : 0
 
   return (
     <section id="explore-behavior" className="space-y-6">
       <h2 className="typo-heading-3 font-heading">Explore Behavior</h2>
       <div className="rounded-xl border border-border overflow-hidden bg-card">
-        {/* Canvas — renders real component classes from sonner.tsx */}
-        <div className="flex items-center justify-center bg-background p-16 min-h-[200px]">
-          <div className="pointer-events-none">
-            <div className={toastClassNames.toast}>
-              {icon}
-              {type === "loading" ? (
-                <p className={toastClassNames.title}>Loading...</p>
+        {/* Canvas — Figma: Toast stacking (shadow cards peek ABOVE main toast) */}
+        <div className="flex items-center justify-center bg-background p-16 min-h-[220px]">
+          <div className="pointer-events-none relative" style={{ width: 356, paddingTop: pt }}>
+            {/* Shadow 2: topmost card (narrowest, z-index 0) */}
+            {is3Levels && (
+              <div
+                className="absolute bg-card border border-border rounded-[var(--radius-xl)] shadow-sm"
+                style={{ top: 0, bottom: 8, left: "4.5%", right: "4.5%", zIndex: 0 }}
+              />
+            )}
+            {/* Shadow 1: middle card (slightly narrower, z-index 1) */}
+            {isStacked && (
+              <div
+                className="absolute bg-card border border-border rounded-[var(--radius-xl)] shadow-sm"
+                style={{ top: is3Levels ? 8 : 0, bottom: 0, left: "2.25%", right: "2.25%", zIndex: 1 }}
+              />
+            )}
+            {/* Main toast — in natural flow (after padding), z-index 2 = front */}
+            <div className={cn(toastClassNames.toast, "relative")} style={{ zIndex: 2 }}>
+              {isLoading ? (
+                <>
+                  {toastIcons.loading}
+                  <p className={toastClassNames.title}>Loading...</p>
+                </>
               ) : (
-                <div className="flex-1 min-w-0 space-y-3xs">
-                  <p className={toastClassNames.title}>{title}</p>
-                  {showDescription && (
-                    <p className={toastClassNames.description}>Sunday, December 03, 2023 at 9:00 AM</p>
-                  )}
-                </div>
-              )}
-              {type !== "loading" && showAction && (
-                <button className={toastClassNames.actionButton}>
-                  Undo
-                </button>
+                <>
+                  {showIcon && defaultIcon}
+                  <div className="flex-1 min-w-0">
+                    <p className={toastClassNames.title}>Line 1</p>
+                    {showLine2 && <p className={toastClassNames.description}>Line 2</p>}
+                  </div>
+                  {showButton && <button className={toastClassNames.actionButton}>Label</button>}
+                </>
               )}
             </div>
           </div>
         </div>
 
-        {/* Controls */}
-        <div className="border-t border-border bg-muted p-md flex flex-wrap gap-xl items-end">
-          <PropertyTabs
-            label="Variant"
-            value={type}
-            onChange={setType}
-            options={[
-              { value: "default", label: "Default" },
-              { value: "success", label: "Success" },
-              { value: "error", label: "Error" },
-              { value: "warning", label: "Warning" },
-              { value: "info", label: "Info" },
-              { value: "loading", label: "Loading" },
-            ]}
-          />
-          {type !== "loading" && (
-            <>
-              <PropertyToggle label="Description" checked={showDescription} onChange={setShowDescription} />
-              <PropertyToggle label="Action Button" checked={showAction} onChange={setShowAction} />
-              <div className="space-y-1">
-                <label className="typo-paragraph-xs text-muted-foreground">Title</label>
-                <Input className="h-2xl w-[200px]" value={title} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTitle(e.target.value)} />
-              </div>
-            </>
+        {/* Controls — Figma prop names */}
+        <div className="border-t border-border bg-muted p-md space-y-md">
+          <PropertyTabs label="stack" value={isLoading ? "1-level" : stack} onChange={(v) => !isLoading && setStack(v as typeof stack)} options={[
+            { value: "1-level", label: "1 level" },
+            { value: "2-levels", label: "2 levels" },
+            { value: "3-levels", label: "3 levels" },
+          ]} />
+          <PropertyTabs label="variant" value={variant} onChange={(v) => {
+            setVariant(v as typeof variant)
+            if (v === "loading") setStack("1-level")
+          }} options={[
+            { value: "loading", label: "loading" },
+            { value: "simple", label: "simple" },
+          ]} />
+          {!isLoading && (
+            <div className="flex gap-xl">
+              <PropertyToggle label="showIcon" checked={showIcon} onChange={setShowIcon} />
+              <PropertyToggle label="showLine2" checked={showLine2} onChange={setShowLine2} />
+              <PropertyToggle label="showButton" checked={showButton} onChange={setShowButton} />
+            </div>
           )}
         </div>
       </div>
@@ -16336,8 +16852,7 @@ function SonnerTokensTable() {
     { token: "border-border", cssVar: "--border", value: "#e9e9e7", label: "border", usage: "Toast border" },
     { token: "bg-secondary", cssVar: "--secondary", value: "#e9e9e7", label: "secondary", usage: "Action button background" },
     { token: "text-secondary-foreground", cssVar: "--secondary-foreground", value: "#2f2f2b", label: "secondary-fg", usage: "Action button text" },
-    { token: "bg-primary", cssVar: "--primary", value: "#0f766e", label: "primary", usage: "Primary action background" },
-    { token: "rounded-[10px]", cssVar: "--radius-abs-10", value: "10px", usage: "Toast border radius" },
+    { token: "rounded-[var(--radius-xl)]", cssVar: "--radius-xl", value: "12px", usage: "Toast border radius" },
     { token: "p-md", cssVar: "--spacing-md", value: "16px", usage: "Toast padding" },
     { token: "gap-sm", cssVar: "--spacing-sm", value: "12px", usage: "Icon/content gap" },
     { token: "gap-3xs", cssVar: "--spacing-3xs", value: "4px", usage: "Title/description gap" },
@@ -16353,7 +16868,7 @@ function ToastDocs() {
 
       <header className="space-y-2xs pb-xs">
         <p className="typo-paragraph-xs text-muted-foreground font-mono tracking-wide uppercase">Components / Overlay & Feedback</p>
-        <h1 className="typo-heading-2">Toast (Sonner)</h1>
+        <h1 className="typo-heading-2">Toast</h1>
         <p className="typo-paragraph-base text-muted-foreground max-w-3xl">An opinionated toast notification component for React. Uses the sonner library. Place {"<Toaster />"} at root, trigger with toast() function.</p>
       </header>
 
@@ -16362,7 +16877,7 @@ function ToastDocs() {
       {/* ---- Installation ---- */}
       <InstallationSection
         deps={`pnpm add sonner`}
-        importCode={`import { Toaster } from "@/components/ui/sonner"\nimport { toast } from "sonner"`}
+        importCode={`import { Toaster } from "@/components/ui/toast"\nimport { toast } from "sonner"`}
       />
 
       {/* ---- Examples ---- */}
@@ -16453,16 +16968,20 @@ function ToastDocs() {
       </section>
 
       {/* ---- Figma Mapping ---- */}
-      <FigmaMapping id="figma-mapping" nodeId="295:240815" rows={[
-        ["Container", "bg-card", "toastOptions.classNames.toast", "bg-card border-border shadow rounded-[10px]"],
-        ["Title", "paragraph-sm-bold", "—", "typo-paragraph-sm-semibold text-foreground"],
+      <FigmaMapping id="figma-mapping" nodeId="139:11366" rows={[
+        ["Container", "bg-card", "toastOptions.classNames.toast", "bg-card border-border shadow rounded-[var(--radius-xl)]"],
+        ["Title", "paragraph-sm-semibold", "—", "typo-paragraph-sm-semibold text-foreground"],
         ["Description", "paragraph-sm", "description", "typo-paragraph-sm text-muted-foreground"],
-        ["Icon", "24px", "icons prop", "size-xl per variant"],
-        ["Action Button", "bg-secondary", "action", "bg-primary text-primary-foreground"],
-        ["Cancel Button", "bg-muted", "cancel", "bg-muted text-muted-foreground"],
+        ["Icon — success", "CircleCheck 24px", "icons.success", "size-xl text-success"],
+        ["Icon — info", "Info 24px", "icons.info", "size-xl text-emphasis"],
+        ["Icon — warning", "TriangleAlert 24px", "icons.warning", "size-xl text-warning"],
+        ["Icon — error", "OctagonX 24px", "icons.error", "size-xl text-destructive"],
+        ["Icon — loading", "Spinner 24px", "icons.loading", "size-xl text-muted-foreground (arc)"],
+        ["Action Button", "bg-secondary", "action", "bg-secondary text-secondary-foreground typo-paragraph-xs"],
+        ["Cancel Button", "bg-muted", "cancel", "bg-muted text-muted-foreground typo-paragraph-xs"],
         ["Shadow", "shadow-sm", "—", "shadow (Tailwind DEFAULT)"],
-        ["Border Radius", "10px", "style --border-radius", "var(--radius-abs-10)"],
-        ["Padding", "16px", "—", "p-md (sonner default)"],
+        ["Border Radius", "12px (--radius-xl)", "—", "rounded-[var(--radius-xl)]"],
+        ["Padding", "16px", "—", "p-md"],
       ]} />
 
       {/* ---- Accessibility ---- */}
@@ -16545,13 +17064,15 @@ const tabsSections: TocSection[] = [
 function TabsGroupTab() {
   const [parts, setParts] = React.useState("3")
   const [content, setContent] = React.useState("label")
+  const [size, setSize] = React.useState<"md" | "sm" | "xs">("sm")
+  const [showCounter, setShowCounter] = React.useState(false)
   const [disabled, setDisabled] = React.useState(false)
 
   return (
     <>
-      <div className="bg-background flex items-center justify-center p-3xl min-h-[200px]">
+      <div className="bg-card-subtle flex items-center justify-center p-3xl min-h-[200px]">
         <Tabs defaultValue="tab1">
-          <TabsList>
+          <TabsList size={size}>
             {Array.from({ length: Number(parts) }, (_, i) => (
               <TabsTrigger key={i} value={`tab${i + 1}`} disabled={disabled && i === Number(parts) - 1}>
                 {content === "icon" ? (
@@ -16561,6 +17082,7 @@ function TabsGroupTab() {
                 ) : (
                   `Tab ${i + 1}`
                 )}
+                {showCounter && <TabsCounter>{i + 1}</TabsCounter>}
               </TabsTrigger>
             ))}
           </TabsList>
@@ -16571,9 +17093,11 @@ function TabsGroupTab() {
           ))}
         </Tabs>
       </div>
-      <div className="border-t border-border bg-muted p-md flex flex-wrap items-center gap-md">
+      <div className="border-t border-border p-lg space-y-md">
+        <PropertyTabs label="Size" value={size} options={[{ label: "Regular (md)", value: "md" }, { label: "Small (sm)", value: "sm" }, { label: "Mini (xs)", value: "xs" }]} onChange={(v) => setSize(v as any)} />
         <PropertyTabs label="Parts" value={parts} options={[{ label: "2", value: "2" }, { label: "3", value: "3" }, { label: "4", value: "4" }, { label: "5", value: "5" }, { label: "6", value: "6" }]} onChange={setParts} />
         <PropertyTabs label="Content" value={content} options={[{ label: "Label", value: "label" }, { label: "Icon", value: "icon" }, { label: "Icon + Label", value: "icon-label" }]} onChange={setContent} />
+        <PropertyToggle label="showCounter" checked={showCounter} onChange={setShowCounter} />
         <PropertyToggle label="Disabled" checked={disabled} onChange={setDisabled} />
       </div>
     </>
@@ -16582,36 +17106,34 @@ function TabsGroupTab() {
 
 function TabsTriggerTab() {
   const [content, setContent] = React.useState("label")
+  const [size, setSize] = React.useState<"md" | "sm" | "xs">("sm")
+  const [showCounter, setShowCounter] = React.useState(false)
   const [disabled, setDisabled] = React.useState(false)
 
   return (
     <>
-      <div className="bg-background flex items-center justify-center p-3xl min-h-[200px]">
+      <div className="bg-card-subtle flex items-center justify-center p-3xl min-h-[200px]">
         <Tabs defaultValue="active">
-          <TabsList>
+          <TabsList size={size}>
             <TabsTrigger value="active">
-              {content === "icon" ? (
-                <Settings className="size-lg" />
-              ) : content === "icon-label" ? (
-                <><Settings className="size-lg" />Active</>
-              ) : (
-                "Active"
-              )}
+              {content === "icon" ? <Settings className="size-lg" />
+                : content === "icon-label" ? <><Settings className="size-lg" />Active</>
+                : "Active"}
+              {showCounter && <TabsCounter>3</TabsCounter>}
             </TabsTrigger>
             <TabsTrigger value="inactive" disabled={disabled}>
-              {content === "icon" ? (
-                <Settings className="size-lg" />
-              ) : content === "icon-label" ? (
-                <><Settings className="size-lg" />Inactive</>
-              ) : (
-                "Inactive"
-              )}
+              {content === "icon" ? <Settings className="size-lg" />
+                : content === "icon-label" ? <><Settings className="size-lg" />Inactive</>
+                : "Inactive"}
+              {showCounter && <TabsCounter>12</TabsCounter>}
             </TabsTrigger>
           </TabsList>
         </Tabs>
       </div>
-      <div className="border-t border-border bg-muted p-md flex flex-wrap items-center gap-md">
+      <div className="border-t border-border p-lg space-y-md">
+        <PropertyTabs label="Size" value={size} options={[{ label: "Regular (md)", value: "md" }, { label: "Small (sm)", value: "sm" }, { label: "Mini (xs)", value: "xs" }]} onChange={(v) => setSize(v as any)} />
         <PropertyTabs label="Content" value={content} options={[{ label: "Label", value: "label" }, { label: "Icon", value: "icon" }, { label: "Icon + Label", value: "icon-label" }]} onChange={setContent} />
+        <PropertyToggle label="showCounter" checked={showCounter} onChange={setShowCounter} />
         <PropertyToggle label="Disabled" checked={disabled} onChange={setDisabled} />
       </div>
     </>
@@ -16671,13 +17193,35 @@ function TabsPropsTable() {
           </table>
         </div>
 
+        <h3 className="typo-paragraph-sm-semibold text-foreground">TabsList</h3>
+        <div className="overflow-x-auto rounded-xl border border-border bg-card">
+          <table className="w-full text-xs">
+            <thead><tr className="bg-muted border-b border-border text-left"><th className="px-md py-sm font-semibold">Prop</th><th className="px-md py-sm font-semibold">Type</th><th className="px-md py-sm font-semibold">Default</th><th className="px-md py-sm font-semibold">Description</th></tr></thead>
+            <tbody>
+              <tr className="border-b border-border last:border-0"><td className="px-md py-sm font-mono font-semibold whitespace-nowrap">size</td><td className="px-md py-sm font-mono text-muted-foreground">"md" | "sm" | "xs"</td><td className="px-md py-sm text-muted-foreground">"sm"</td><td className="px-md py-sm text-muted-foreground">Container size — propagates automatically to all TabsTrigger children via context. md: p-3xs r-xl | sm: p-3xs r-xl | xs: p-4xs r-lg.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
         <h3 className="typo-paragraph-sm-semibold text-foreground">TabsTrigger</h3>
         <div className="overflow-x-auto rounded-xl border border-border bg-card">
           <table className="w-full text-xs">
             <thead><tr className="bg-muted border-b border-border text-left"><th className="px-md py-sm font-semibold">Prop</th><th className="px-md py-sm font-semibold">Type</th><th className="px-md py-sm font-semibold">Default</th><th className="px-md py-sm font-semibold">Description</th></tr></thead>
             <tbody>
+              <tr className="border-b border-border last:border-0"><td className="px-md py-sm font-mono font-semibold whitespace-nowrap">size</td><td className="px-md py-sm font-mono text-muted-foreground">"md" | "sm" | "xs"</td><td className="px-md py-sm text-muted-foreground">"sm"</td><td className="px-md py-sm text-muted-foreground">md=28px, sm=24px, xs=20px trigger height. Usually inherited from TabsList context — no need to set manually.</td></tr>
               <tr className="border-b border-border last:border-0"><td className="px-md py-sm font-mono font-semibold whitespace-nowrap">value</td><td className="px-md py-sm font-mono text-muted-foreground">string</td><td className="px-md py-sm text-muted-foreground">required</td><td className="px-md py-sm text-muted-foreground">Unique value matching a TabsContent</td></tr>
               <tr className="border-b border-border last:border-0"><td className="px-md py-sm font-mono font-semibold whitespace-nowrap">disabled</td><td className="px-md py-sm font-mono text-muted-foreground">boolean</td><td className="px-md py-sm text-muted-foreground">false</td><td className="px-md py-sm text-muted-foreground">Prevents activation</td></tr>
+              <tr className="border-b border-border last:border-0"><td className="px-md py-sm font-mono font-semibold whitespace-nowrap">children</td><td className="px-md py-sm font-mono text-muted-foreground">ReactNode</td><td className="px-md py-sm text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Label text, icon, or icon+label. Optionally include TabsCounter.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 className="typo-paragraph-sm-semibold text-foreground">TabsCounter</h3>
+        <div className="overflow-x-auto rounded-xl border border-border bg-card">
+          <table className="w-full text-xs">
+            <thead><tr className="bg-muted border-b border-border text-left"><th className="px-md py-sm font-semibold">Prop</th><th className="px-md py-sm font-semibold">Type</th><th className="px-md py-sm font-semibold">Default</th><th className="px-md py-sm font-semibold">Description</th></tr></thead>
+            <tbody>
+              <tr className="border-b border-border last:border-0"><td className="px-md py-sm font-mono font-semibold whitespace-nowrap">children</td><td className="px-md py-sm font-mono text-muted-foreground">ReactNode</td><td className="px-md py-sm text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Count number to display. Place inside TabsTrigger after label.</td></tr>
             </tbody>
           </table>
         </div>
@@ -16700,17 +17244,27 @@ function TabsPropsTable() {
 /* ---- Tokens Table ---- */
 function TabsTokensTable() {
   return <DesignTokensTable tokens={[
-    { token: "bg-muted", cssVar: "--muted", value: "#f3f3f2", label: "muted", usage: "TabsList background" },
+    { token: "bg-accent", cssVar: "--accent", value: "#f3f3f2", label: "accent", usage: "TabsList background" },
     { token: "bg-card", cssVar: "--card", value: "#ffffff", label: "card", usage: "Active tab background" },
     { token: "bg-accent", cssVar: "--accent", value: "#f3f3f2", label: "accent", usage: "Inactive tab hover background" },
     { token: "text-foreground", cssVar: "--foreground", value: "#252522", label: "foreground", usage: "Tab text color (all states)" },
     { token: "ring-ring", cssVar: "--ring", value: "#e9e9e7", label: "ring", usage: "Focus ring (3px)" },
-    { token: "shadow", cssVar: "—", value: "shadow-sm", usage: "Active tab drop shadow" },
-    { token: "rounded-[10px]", cssVar: "--radius-abs-10", value: "10px", usage: "Tab trigger border radius" },
-    { token: "rounded-xl", cssVar: "--radius-xl", value: "12px", usage: "TabsList container border radius" },
-    { token: "p-3xs", cssVar: "--spacing-3xs", value: "4px", usage: "TabsList inner padding" },
-    { token: "px-xs", cssVar: "--spacing-xs", value: "8px", usage: "Tab trigger horizontal padding" },
-    { token: "typo-paragraph-sm-semibold", cssVar: "—", value: "Geist 600 14/20", usage: "Tab trigger text style" },
+    { token: "shadow-sm", cssVar: "—", value: "0 1px 3px rgba(0,0,0,0.1)", usage: "Active tab drop shadow" },
+    { token: "h-[28px]", cssVar: "--spacing-size-xs", value: "28px", usage: "TabsTrigger size=md height" },
+    { token: "h-[24px]", cssVar: "--spacing-size-xxs", value: "24px", usage: "TabsTrigger size=sm height" },
+    { token: "h-[20px]", cssVar: "--spacing-size-xxxs", value: "20px", usage: "TabsTrigger size=xs height" },
+    { token: "rounded-lg", cssVar: "--radius-lg", value: "8px", usage: "TabsTrigger md/sm border radius" },
+    { token: "rounded-md", cssVar: "--radius-md", value: "6px", usage: "TabsTrigger xs border radius" },
+    { token: "rounded-xl", cssVar: "--radius-xl", value: "12px", usage: "TabsList md/sm container radius" },
+    { token: "rounded-lg", cssVar: "--radius-lg", value: "8px", usage: "TabsList xs container radius" },
+    { token: "p-3xs", cssVar: "--spacing-3xs", value: "4px", usage: "TabsList inner padding (md/sm)" },
+    { token: "p-[2px]", cssVar: "--spacing-4xs", value: "2px", usage: "TabsList inner padding (xs)" },
+    { token: "px-[10px]", cssVar: "—", value: "10px", usage: "TabsTrigger md horizontal padding" },
+    { token: "px-xs", cssVar: "--spacing-xs", value: "8px", usage: "TabsTrigger sm horizontal padding" },
+    { token: "px-[6px]", cssVar: "—", value: "6px", usage: "TabsTrigger xs horizontal padding" },
+    { token: "bg-accent-selected", cssVar: "--accent-selected", value: "#dadad7", usage: "TabsCounter background" },
+    { token: "typo-paragraph-sm-semibold", cssVar: "—", value: "Geist 600 14/20", usage: "Tab trigger text (md/lg)" },
+    { token: "typo-paragraph-xs-semibold", cssVar: "—", value: "Geist 600 12/16", usage: "Tab trigger text (sm) + TabsCounter" },
   ]} />
 }
 
@@ -16730,7 +17284,7 @@ function TabsDocs() {
       {/* ---- Installation ---- */}
       <InstallationSection
         deps={`pnpm add @radix-ui/react-tabs`}
-        importCode={`import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"`}
+        importCode={`import { Tabs, TabsList, TabsTrigger, TabsContent, TabsCounter } from "@/components/ui/tabs"`}
       />
 
       {/* ---- Examples ---- */}
@@ -16805,6 +17359,30 @@ function TabsDocs() {
               <TabsContent value="settings"><p className="typo-paragraph-sm text-muted-foreground p-sm">Settings content.</p></TabsContent>
               <TabsContent value="notifications"><p className="typo-paragraph-sm text-muted-foreground p-sm">Notifications content.</p></TabsContent>
               <TabsContent value="profile"><p className="typo-paragraph-sm text-muted-foreground p-sm">Profile content.</p></TabsContent>
+            </Tabs>
+          </Example>
+
+          <Example title="Sizes" description="md=28px, sm=24px, xs=20px — set size on TabsList, tự propagate xuống TabsTrigger." code={`<TabsList size="md">\n  <TabsTrigger value="a">Tab One</TabsTrigger>\n  <TabsTrigger value="b">Tab Two</TabsTrigger>\n</TabsList>\n<TabsList size="sm">\n  <TabsTrigger value="a">Tab One</TabsTrigger>\n  <TabsTrigger value="b">Tab Two</TabsTrigger>\n</TabsList>\n<TabsList size="xs">\n  <TabsTrigger value="a">Tab One</TabsTrigger>\n  <TabsTrigger value="b">Tab Two</TabsTrigger>\n</TabsList>`}>
+            <div className="flex flex-col gap-sm items-start">
+              {(["md", "sm", "xs"] as const).map(s => (
+                <Tabs key={s} defaultValue="a">
+                  <TabsList size={s}>
+                    <TabsTrigger value="a">Tab One</TabsTrigger>
+                    <TabsTrigger value="b">Tab Two</TabsTrigger>
+                    <TabsTrigger value="c">Tab Three</TabsTrigger>
+                  </TabsList>
+                </Tabs>
+              ))}
+            </div>
+          </Example>
+
+          <Example title="TabsCounter" description="Count badge inside TabsTrigger — dùng TabsCounter sau label." code={`<TabsList>\n  <TabsTrigger value="inbox">\n    Inbox <TabsCounter>5</TabsCounter>\n  </TabsTrigger>\n  <TabsTrigger value="sent">Sent</TabsTrigger>\n  <TabsTrigger value="drafts">\n    Drafts <TabsCounter>12</TabsCounter>\n  </TabsTrigger>\n</TabsList>`}>
+            <Tabs defaultValue="inbox">
+              <TabsList>
+                <TabsTrigger value="inbox">Inbox <TabsCounter>5</TabsCounter></TabsTrigger>
+                <TabsTrigger value="sent">Sent</TabsTrigger>
+                <TabsTrigger value="drafts">Drafts <TabsCounter>12</TabsCounter></TabsTrigger>
+              </TabsList>
             </Tabs>
           </Example>
 
@@ -17058,7 +17636,7 @@ function BreadcrumbTokensTable() {
     { token: "gap-xs", cssVar: "--spacing-xs", value: "8px", usage: "Gap between items and separators" },
     { token: "typo-paragraph-sm", cssVar: "—", value: "Geist 400 14/20", usage: "Link and page text style" },
     { token: "font-semibold", cssVar: "—", value: "600", usage: "Current page font weight" },
-    { token: "[&>svg]:size-3.5", cssVar: "—", value: "14px", usage: "Separator icon size" },
+    { token: "[&>svg]:size-md", cssVar: "--size-md", value: "16px", usage: "Separator icon size" },
     { token: "size-md", cssVar: "--spacing-md", value: "16px", usage: "Ellipsis icon size" },
   ]} />
 }
@@ -17279,7 +17857,7 @@ function PaginationExploreBehavior() {
             <Pagination>
               <PaginationContent>
                 <PaginationItem>
-                  <PaginationPrevious href="#" className={disabled ? "pointer-events-none opacity-50" : ""} />
+                  <PaginationPrevious href="#" disabled={disabled} />
                 </PaginationItem>
                 <PaginationItem>
                   <PaginationLink href="#" isActive={activePage === 1} onClick={(e: React.MouseEvent) => { e.preventDefault(); setActivePage(1) }}>1</PaginationLink>
@@ -17299,7 +17877,7 @@ function PaginationExploreBehavior() {
                   </>
                 )}
                 <PaginationItem>
-                  <PaginationNext href="#" className={disabled ? "pointer-events-none opacity-50" : ""} />
+                  <PaginationNext href="#" disabled={disabled} />
                 </PaginationItem>
               </PaginationContent>
             </Pagination>
@@ -17387,6 +17965,7 @@ function PaginationPropsTable() {
             </tr></thead>
             <tbody>
               <tr className="border-b border-border"><td className="px-md py-sm font-mono font-semibold">href</td><td className="px-md py-sm font-mono text-muted-foreground">string</td><td className="px-md py-sm text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Navigation URL</td></tr>
+              <tr className="border-b border-border"><td className="px-md py-sm font-mono font-semibold">disabled</td><td className="px-md py-sm font-mono text-muted-foreground">boolean</td><td className="px-md py-sm text-muted-foreground">false</td><td className="px-md py-sm text-muted-foreground">Disables interaction and applies <code className="font-mono">opacity-50 pointer-events-none</code></td></tr>
               <tr className="border-b border-border last:border-0"><td className="px-md py-sm font-mono font-semibold">className</td><td className="px-md py-sm font-mono text-muted-foreground">string</td><td className="px-md py-sm text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Additional CSS classes</td></tr>
             </tbody>
           </table>
@@ -18178,6 +18757,82 @@ const commandSections: TocSection[] = [
   { id: "related", label: "Related Components" },
 ]
 
+function CommandExploreBehavior() {
+  const [mode, setMode] = useState<"Inline" | "Dialog">("Inline")
+  const [showIcons, setShowIcons] = useState(true)
+  const [showShortcuts, setShowShortcuts] = useState(false)
+  const [showGroups, setShowGroups] = useState(false)
+  const [open, setOpen] = useState(false)
+
+  const group1 = [
+    { label: "Calendar", icon: <CalendarIcon className="size-md" />, shortcut: "⌘C" },
+    { label: "Search Emoji", icon: <Smile className="size-md" />, shortcut: "⌘E" },
+    { label: "Calculator", icon: <Calculator className="size-md" />, shortcut: "⌘K" },
+  ]
+  const group2 = [
+    { label: "Profile", icon: <User className="size-md" />, shortcut: "⌘P" },
+    { label: "Settings", icon: <Settings className="size-md" />, shortcut: "⌘S" },
+  ]
+
+  const renderItems = (items: typeof group1) =>
+    items.map((item) => (
+      <CommandItem key={item.label}>
+        {showIcons && item.icon}
+        {item.label}
+        {showShortcuts && <CommandShortcut>{item.shortcut}</CommandShortcut>}
+      </CommandItem>
+    ))
+
+  const commandContent = (
+    <>
+      <CommandInput placeholder="Type a command..." />
+      <CommandList>
+        <CommandEmpty>No results found.</CommandEmpty>
+        <CommandGroup heading="Suggestions">
+          {renderItems(group1)}
+        </CommandGroup>
+        {showGroups && (
+          <>
+            <CommandSeparator />
+            <CommandGroup heading="Settings">
+              {renderItems(group2)}
+            </CommandGroup>
+          </>
+        )}
+      </CommandList>
+    </>
+  )
+
+  return (
+    <div className="rounded-xl border border-border overflow-hidden bg-card">
+      <div className="p-4xl flex items-center justify-center min-h-[200px] bg-muted">
+        {mode === "Inline" ? (
+          <Command className="w-[350px]">{commandContent}</Command>
+        ) : (
+          <div className="flex flex-col items-center gap-sm">
+            <Button variant="outline" onClick={() => setOpen(true)}>Open Command Palette</Button>
+            <p className="typo-paragraph-xs text-muted-foreground">or press <kbd className="px-1 py-0.5 rounded border border-border bg-card font-mono text-[10px]">⌘J</kbd></p>
+            <CommandDialog open={open} onOpenChange={setOpen}>
+              {commandContent}
+            </CommandDialog>
+          </div>
+        )}
+      </div>
+      <div className="border-t border-border p-lg space-y-md">
+        <PropertyTabs label="Mode" value={mode} onChange={(v) => setMode(v as "Inline" | "Dialog")} options={[
+          { value: "Inline", label: "Inline" },
+          { value: "Dialog", label: "Dialog" },
+        ]} />
+        <div className="flex flex-wrap gap-lg">
+          <PropertyToggle label="Show Icons" checked={showIcons} onChange={setShowIcons} />
+          <PropertyToggle label="Show Shortcuts" checked={showShortcuts} onChange={setShowShortcuts} />
+          <PropertyToggle label="Multiple Groups" checked={showGroups} onChange={setShowGroups} />
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function CommandDocs() {
   const [open, setOpen] = useState(false)
 
@@ -18205,30 +18860,13 @@ function CommandDocs() {
       {/* ---- Explore Behavior ---- */}
       <section id="explore-behavior" className="space-y-4">
         <h2 className="font-heading font-semibold text-xl">Explore Behavior</h2>
-        <div className="rounded-xl border border-border overflow-hidden bg-card">
-          <div className="p-4xl flex items-center justify-center min-h-[200px] bg-muted">
-            <Command className="w-[350px]">
-              <CommandInput placeholder="Type a command..." />
-              <CommandList>
-                <CommandEmpty>No results found.</CommandEmpty>
-                <CommandGroup heading="Suggestions">
-                  <CommandItem><CalendarIcon className="mr-xs size-md" /> Calendar</CommandItem>
-                  <CommandItem><Smile className="mr-xs size-md" /> Search Emoji</CommandItem>
-                  <CommandItem><Calculator className="mr-xs size-md" /> Calculator</CommandItem>
-                </CommandGroup>
-              </CommandList>
-            </Command>
-          </div>
-          <div className="border-t border-border bg-muted p-lg">
-            <p className="typo-paragraph-xs text-muted-foreground">Interactive command palette. Figma (66:5046): bg-background, rounded-xl, border-border. Item selected state = bg-accent (NOT bg-muted). Search icon = size-md text-muted-foreground.</p>
-          </div>
-        </div>
+        <CommandExploreBehavior />
       </section>
 
       {/* ---- Installation ---- */}
       <InstallationSection
         deps={`pnpm add cmdk@1.1.1`}
-        importCode={`import { Command, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem } from "@/components/ui/command"`}
+        importCode={`import {\n  Command,\n  CommandDialog,\n  CommandInput,\n  CommandList,\n  CommandEmpty,\n  CommandGroup,\n  CommandItem,\n  CommandSeparator,\n  CommandShortcut,\n} from "@/components/ui/command"`}
       />
 
       <section id="examples" className="space-y-6 pt-xl border-t border-border">
@@ -18236,19 +18874,19 @@ function CommandDocs() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Example title="Inline" description="Embedded command menu with search, grouped items, and keyboard shortcuts." code={`<Command className="rounded-lg border shadow-md">\n  <CommandInput placeholder="Type a command or search..." />\n  <CommandList>\n    <CommandEmpty>No results found.</CommandEmpty>\n    <CommandGroup heading="Suggestions">\n      <CommandItem><CalendarIcon className="mr-xs size-md" /> Calendar</CommandItem>\n      <CommandItem><Smile className="mr-xs size-md" /> Search Emoji</CommandItem>\n    </CommandGroup>\n    <CommandSeparator />\n    <CommandGroup heading="Settings">\n      <CommandItem><User className="mr-xs size-md" /> Profile<CommandShortcut>⌘P</CommandShortcut></CommandItem>\n      <CommandItem><Settings className="mr-xs size-md" /> Settings<CommandShortcut>⌘S</CommandShortcut></CommandItem>\n    </CommandGroup>\n  </CommandList>\n</Command>`}>
-          <Command className="rounded-lg border shadow-md">
+          <Command className="w-[350px]">
             <CommandInput placeholder="Type a command or search..." />
             <CommandList>
               <CommandEmpty>No results found.</CommandEmpty>
               <CommandGroup heading="Suggestions">
-                <CommandItem><CalendarIcon className="mr-xs size-md" /> Calendar</CommandItem>
-                <CommandItem><Smile className="mr-xs size-md" /> Search Emoji</CommandItem>
-                <CommandItem><Calculator className="mr-xs size-md" /> Calculator</CommandItem>
+                <CommandItem><CalendarIcon className="size-md" /> Calendar</CommandItem>
+                <CommandItem><Smile className="size-md" /> Search Emoji</CommandItem>
+                <CommandItem><Calculator className="size-md" /> Calculator</CommandItem>
               </CommandGroup>
               <CommandSeparator />
               <CommandGroup heading="Settings">
-                <CommandItem><User className="mr-xs size-md" /> Profile<CommandShortcut>⌘P</CommandShortcut></CommandItem>
-                <CommandItem><Settings className="mr-xs size-md" /> Settings<CommandShortcut>⌘S</CommandShortcut></CommandItem>
+                <CommandItem><User className="size-md" /> Profile<CommandShortcut>⌘P</CommandShortcut></CommandItem>
+                <CommandItem><Settings className="size-md" /> Settings<CommandShortcut>⌘S</CommandShortcut></CommandItem>
               </CommandGroup>
             </CommandList>
           </Command>
@@ -18268,14 +18906,14 @@ function CommandDocs() {
               <CommandList>
                 <CommandEmpty>No results found.</CommandEmpty>
                 <CommandGroup heading="Suggestions">
-                  <CommandItem><CalendarIcon className="mr-xs size-md" /> Calendar</CommandItem>
-                  <CommandItem><Smile className="mr-xs size-md" /> Search Emoji</CommandItem>
-                  <CommandItem><Calculator className="mr-xs size-md" /> Calculator</CommandItem>
+                  <CommandItem><CalendarIcon className="size-md" /> Calendar</CommandItem>
+                  <CommandItem><Smile className="size-md" /> Search Emoji</CommandItem>
+                  <CommandItem><Calculator className="size-md" /> Calculator</CommandItem>
                 </CommandGroup>
                 <CommandSeparator />
                 <CommandGroup heading="Settings">
-                  <CommandItem><User className="mr-xs size-md" /> Profile</CommandItem>
-                  <CommandItem><Settings className="mr-xs size-md" /> Settings</CommandItem>
+                  <CommandItem><User className="size-md" /> Profile</CommandItem>
+                  <CommandItem><Settings className="size-md" /> Settings</CommandItem>
                 </CommandGroup>
               </CommandList>
             </CommandDialog>
@@ -19127,67 +19765,46 @@ const scrollAreaSections: TocSection[] = [
   { id: "related", label: "Related Components" },
 ]
 
+const tagItems = ["React", "TypeScript", "Tailwind CSS", "Radix UI", "Figma", "Design System", "Vite", "Node.js", "Accessibility", "Dark Mode", "Components", "Tokens"]
+const galleryItems = ["Artwork 1", "Artwork 2", "Artwork 3", "Artwork 4", "Artwork 5", "Artwork 6", "Artwork 7", "Artwork 8"]
+
 function ScrollAreaExploreBehavior() {
-  const [orientation, setOrientation] = React.useState<"vertical" | "horizontal" | "both">("vertical")
-  const [type, setType] = React.useState<"hover" | "auto" | "always" | "scroll">("hover")
+  const [orientation, setOrientation] = React.useState("vertical")
 
   return (
     <section id="explore-behavior" className="space-y-md">
       <h2 className="font-heading font-semibold text-xl">Explore Behavior</h2>
       <div className="rounded-xl border border-border overflow-hidden bg-card">
         <div className="bg-background flex items-center justify-center p-3xl min-h-[280px]">
-          {orientation === "horizontal" ? (
-            <ScrollArea className="w-96 rounded-lg border border-border whitespace-nowrap" type={type}>
-              <div className="flex gap-md p-md">
-                {Array.from({ length: 12 }, (_, i) => (
-                  <div key={i} className="shrink-0 flex items-center justify-center rounded-lg border border-border bg-muted size-3xl">
-                    <span className="typo-paragraph-sm-semibold text-muted-foreground">{i + 1}</span>
-                  </div>
+          {orientation === "vertical" ? (
+            <ScrollArea className="h-[220px] w-[260px] rounded-lg border border-border">
+              <div className="p-md flex flex-wrap gap-xs">
+                {tagItems.map((tag) => (
+                  <span key={tag} className="inline-flex items-center rounded-full border border-border px-sm py-2xs typo-paragraph-xs text-foreground whitespace-nowrap">
+                    {tag}
+                  </span>
                 ))}
               </div>
-              <ScrollBar orientation="horizontal" />
-            </ScrollArea>
-          ) : orientation === "both" ? (
-            <ScrollArea className="h-[200px] w-80 rounded-lg border border-border" type={type}>
-              <div className="p-md" style={{ width: 600 }}>
-                {Array.from({ length: 16 }, (_, i) => (
-                  <div key={i} className="flex gap-md py-2xs">
-                    {Array.from({ length: 6 }, (_, j) => (
-                      <div key={j} className="shrink-0 flex items-center justify-center rounded-md border border-border bg-muted size-2xl">
-                        <span className="typo-paragraph-xs text-muted-foreground">{i * 6 + j + 1}</span>
-                      </div>
-                    ))}
-                  </div>
-                ))}
-              </div>
-              <ScrollBar orientation="horizontal" />
-              <ScrollBar orientation="vertical" />
             </ScrollArea>
           ) : (
-            <ScrollArea className="h-[200px] w-64 rounded-lg border border-border" type={type}>
-              <div className="p-md space-y-xs">
-                {Array.from({ length: 20 }, (_, i) => (
-                  <div key={i} className="flex items-center gap-sm rounded-md border border-border px-sm py-xs">
-                    <div className="size-xs rounded-full bg-primary" />
-                    <span className="typo-paragraph-sm">Item {i + 1}</span>
+            <ScrollArea className="w-[320px] rounded-lg border border-border whitespace-nowrap">
+              <div className="flex gap-md p-md">
+                {galleryItems.map((item) => (
+                  <div key={item} className="shrink-0 flex flex-col items-center justify-center rounded-lg border border-border bg-muted w-[100px] h-[120px] gap-xs">
+                    <div className="size-2xl rounded-md bg-accent-selected" />
+                    <span className="typo-paragraph-xs text-muted-foreground">{item}</span>
                   </div>
                 ))}
               </div>
+              <ScrollBar orientation="horizontal" />
             </ScrollArea>
           )}
         </div>
         <div className="border-t border-border p-lg space-y-md">
-          <PropertyTabs label="Orientation" value={orientation} options={[
-            { value: "vertical", label: "Vertical" },
-            { value: "horizontal", label: "Horizontal" },
-            { value: "both", label: "Both" },
-          ]} onChange={(v) => setOrientation(v as "vertical" | "horizontal" | "both")} />
-          <PropertyTabs label="Type" value={type} options={[
-            { value: "hover", label: "Hover" },
-            { value: "auto", label: "Auto" },
-            { value: "always", label: "Always" },
-            { value: "scroll", label: "Scroll" },
-          ]} onChange={(v) => setType(v as "hover" | "auto" | "always" | "scroll")} />
+          <PropertyTabs label="Orientation" value={orientation} onChange={setOrientation} options={[
+            { value: "vertical", label: "Vertical — Tag List" },
+            { value: "horizontal", label: "Horizontal — Gallery" },
+          ]} />
         </div>
       </div>
     </section>
@@ -19256,8 +19873,9 @@ function ScrollAreaPropsTable() {
 
 function ScrollAreaTokensTable() {
   return <DesignTokensTable tokens={[
-    { token: "bg-border", cssVar: "--border", value: "#e9e9e7", label: "border", usage: "Scrollbar thumb + container border" },
-    { token: "ring-ring", cssVar: "--ring", value: "#e9e9e7", label: "ring", usage: "Focus ring on viewport (3px, 50%)" },
+    { token: "bg-accent-selected", cssVar: "--accent-selected", value: "#dadad7", label: "accent-selected", usage: "Scrollbar thumb fill" },
+    { token: "border-border", cssVar: "--border", value: "#e9e9e7", label: "border", usage: "Container border (applied by consumer, not component)" },
+    { token: "ring-ring", cssVar: "--ring", value: "#e9e9e7", label: "ring", usage: "Focus ring on viewport (3px, 50% opacity)" },
   ]} />
 }
 
@@ -19556,6 +20174,7 @@ function DatePickerMainTab() {
             showOutsideDays
             className="bg-transparent"
             classNames={classNamesOverride}
+            dayCellSize={size === "small" ? "sm" : "lg"}
           />
         ) : (
           <Calendar
@@ -19568,6 +20187,7 @@ function DatePickerMainTab() {
             showOutsideDays
             className="bg-transparent"
             classNames={classNamesOverride}
+            dayCellSize={size === "small" ? "sm" : "lg"}
           />
         )}
       </div>
@@ -19603,7 +20223,7 @@ function CalendarTab() {
 
   return (
     <>
-      <div className="p-4xl flex items-center justify-center min-h-[200px] bg-muted overflow-x-auto">
+      <div className="p-4xl flex items-center justify-center min-h-[200px] bg-card-subtle overflow-x-auto">
         {type === "range" ? (
           <Calendar
             mode="range"
@@ -19612,7 +20232,6 @@ function CalendarTab() {
             startMonth={new Date(2020, 0)}
             endMonth={new Date(2030, 11)}
             showOutsideDays
-            className="rounded-lg border border-border bg-card shadow"
             classNames={classNamesOverride}
           />
         ) : (
@@ -19622,7 +20241,6 @@ function CalendarTab() {
             startMonth={new Date(2020, 0)}
             endMonth={new Date(2030, 11)}
             showOutsideDays
-            className="rounded-lg border border-border bg-card shadow"
           />
         )}
       </div>
@@ -19842,13 +20460,13 @@ function TimePickerInputTab() {
           {showLabel && <label className="typo-paragraph-xs text-muted-foreground">Time</label>}
           <div
             className={cn(
-              "h-9 w-[100px] rounded-lg border border-border bg-input px-sm typo-paragraph-sm transition-colors inline-flex items-center",
+              "h-9 w-[90px] rounded-lg border border-border bg-input px-sm typo-paragraph-sm transition-colors inline-flex items-center",
               state === "focus" ? "ring-[3px] ring-ring" : "",
               state === "value" ? "text-foreground" : "text-muted-foreground"
             )}
           >
             <span className="whitespace-nowrap">
-              {state === "value" ? "10:30:00" : "00:00:00"}
+              {state === "value" ? "10:30" : "00:00"}
             </span>
           </div>
         </div>
@@ -19920,7 +20538,8 @@ function DatePickerPropsTable() {
             <tbody className="divide-y divide-border">
               <tr><td className="px-md py-sm font-mono text-primary">date</td><td className="px-md py-sm font-mono text-muted-foreground">Date</td><td className="px-md py-sm font-mono text-muted-foreground">undefined</td><td className="px-md py-sm text-muted-foreground">Controlled selected date.</td></tr>
               <tr><td className="px-md py-sm font-mono text-primary">onDateChange</td><td className="px-md py-sm font-mono text-muted-foreground">{"(date: Date | undefined) => void"}</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Callback when a date is selected or cleared.</td></tr>
-              <tr><td className="px-md py-sm font-mono text-primary">className</td><td className="px-md py-sm font-mono text-muted-foreground">string</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Additional CSS classes for the input trigger.</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">label</td><td className="px-md py-sm font-mono text-muted-foreground">string</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Label displayed above the input.</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">className</td><td className="px-md py-sm font-mono text-muted-foreground">string</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Additional CSS classes for the wrapper.</td></tr>
             </tbody>
           </table>
         </div>
@@ -19934,8 +20553,41 @@ function DatePickerPropsTable() {
             <tbody className="divide-y divide-border">
               <tr><td className="px-md py-sm font-mono text-primary">from</td><td className="px-md py-sm font-mono text-muted-foreground">Date</td><td className="px-md py-sm font-mono text-muted-foreground">undefined</td><td className="px-md py-sm text-muted-foreground">Initial start date of the range.</td></tr>
               <tr><td className="px-md py-sm font-mono text-primary">to</td><td className="px-md py-sm font-mono text-muted-foreground">Date</td><td className="px-md py-sm font-mono text-muted-foreground">undefined</td><td className="px-md py-sm text-muted-foreground">Initial end date of the range.</td></tr>
-              <tr><td className="px-md py-sm font-mono text-primary">onRangeChange</td><td className="px-md py-sm font-mono text-muted-foreground">{"(range: { from: Date | undefined; to: Date | undefined }) => void"}</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Callback when the date range changes.</td></tr>
-              <tr><td className="px-md py-sm font-mono text-primary">className</td><td className="px-md py-sm font-mono text-muted-foreground">string</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Additional CSS classes for the input trigger.</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">onRangeChange</td><td className="px-md py-sm font-mono text-muted-foreground">{"(range: { from?: Date; to?: Date }) => void"}</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Callback when the date range changes.</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">label</td><td className="px-md py-sm font-mono text-muted-foreground">string</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Label displayed above the input.</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">className</td><td className="px-md py-sm font-mono text-muted-foreground">string</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Additional CSS classes for the wrapper.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <h3 className="font-body font-semibold text-sm mb-2">DateTimePicker</h3>
+        <div className="overflow-x-auto rounded-xl border border-border bg-card">
+          <table className="w-full text-xs">
+            <thead><tr className="bg-muted border-b border-border text-left"><th className="px-md py-sm font-semibold">Prop</th><th className="px-md py-sm font-semibold">Type</th><th className="px-md py-sm font-semibold">Default</th><th className="px-md py-sm font-semibold">Description</th></tr></thead>
+            <tbody className="divide-y divide-border">
+              <tr><td className="px-md py-sm font-mono text-primary">date</td><td className="px-md py-sm font-mono text-muted-foreground">Date</td><td className="px-md py-sm font-mono text-muted-foreground">undefined</td><td className="px-md py-sm text-muted-foreground">Initial selected date.</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">onDateTimeChange</td><td className="px-md py-sm font-mono text-muted-foreground">{"(date: Date | undefined) => void"}</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Callback when date or time changes.</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">label</td><td className="px-md py-sm font-mono text-muted-foreground">string</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Label above the date trigger input.</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">timeLabel</td><td className="px-md py-sm font-mono text-muted-foreground">string</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Label above the time input (with clock icon).</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">className</td><td className="px-md py-sm font-mono text-muted-foreground">string</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Additional CSS classes for the wrapper.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <h3 className="font-body font-semibold text-sm mb-2">DateRangeTimePicker</h3>
+        <div className="overflow-x-auto rounded-xl border border-border bg-card">
+          <table className="w-full text-xs">
+            <thead><tr className="bg-muted border-b border-border text-left"><th className="px-md py-sm font-semibold">Prop</th><th className="px-md py-sm font-semibold">Type</th><th className="px-md py-sm font-semibold">Default</th><th className="px-md py-sm font-semibold">Description</th></tr></thead>
+            <tbody className="divide-y divide-border">
+              <tr><td className="px-md py-sm font-mono text-primary">from</td><td className="px-md py-sm font-mono text-muted-foreground">Date</td><td className="px-md py-sm font-mono text-muted-foreground">undefined</td><td className="px-md py-sm text-muted-foreground">Initial start date.</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">to</td><td className="px-md py-sm font-mono text-muted-foreground">Date</td><td className="px-md py-sm font-mono text-muted-foreground">undefined</td><td className="px-md py-sm text-muted-foreground">Initial end date.</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">onRangeChange</td><td className="px-md py-sm font-mono text-muted-foreground">{"(range: { from?: Date; to?: Date }) => void"}</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Callback when range changes.</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">label</td><td className="px-md py-sm font-mono text-muted-foreground">string</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Label above the date trigger input.</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">className</td><td className="px-md py-sm font-mono text-muted-foreground">string</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Additional CSS classes for the wrapper.</td></tr>
             </tbody>
           </table>
         </div>
@@ -19952,8 +20604,8 @@ function DatePickerTokensTable() {
     { token: "text-primary-foreground", cssVar: "--primary-foreground", value: "#ffffff", label: "primary-fg", usage: "Selected day text" },
     { token: "text-muted-foreground", cssVar: "--muted-foreground", value: "#6f6f6a", label: "muted-fg", usage: "Placeholder text and nav icons" },
     { token: "bg-accent", cssVar: "--accent", value: "#e9e9e7", label: "accent", usage: "Hovered day background" },
-    { token: "bg-input", cssVar: "--input", value: "#f7f7f6", label: "input", usage: "Input trigger background" },
-    { token: "ring-ring", cssVar: "--ring", value: "#5eead4", label: "ring", usage: "Focus ring on input trigger" },
+    { token: "bg-input", cssVar: "--input", value: "#ffffff", label: "input", usage: "Input trigger background" },
+    { token: "ring-ring", cssVar: "--ring", value: "#e9e9e7", label: "ring", usage: "Focus ring on input trigger" },
     { token: "w-[280px]", cssVar: "—", value: "280px", usage: "Input trigger width" },
     { token: "h-9", cssVar: "—", value: "36px", usage: "Input trigger height (default)" },
     { token: "size-md", cssVar: "--spacing-md", value: "16px", usage: "Calendar icon size" },
@@ -20187,10 +20839,96 @@ function DatePickerDocs() {
    Combobox Docs
    ================================================================ */
 
+function ComboboxExploreBehavior() {
+  const [size, setSize] = useState<"lg" | "md" | "sm">("md")
+  const [state, setState] = useState("default")
+  const [value, setValue] = useState("placeholder")
+  const [multi, setMulti] = useState(false)
+
+  const isDisabled  = state === "disabled"
+  const isError     = state === "error" || state === "error-focus"
+  const isFocus     = state === "focus" || state === "error-focus"
+  const showValue   = value === "value"
+  const showTyping  = value === "typing"
+
+  // Figma: only height + padding on container (no text styles — they cause line-height baseline issues)
+  const sizeClass: Record<string, string> = {
+    lg: "h-size-lg pl-md pr-xs",
+    md: "h-size-md pl-sm pr-xs",
+    sm: "h-size-sm pl-xs pr-xs",
+  }
+
+  const mockTags = ["React", "Vue"]
+
+  return (
+    <section id="explore-behavior" className="space-y-md">
+      <h2 className="font-heading font-semibold text-xl">Explore Behavior</h2>
+      <div className="rounded-xl border border-border overflow-hidden bg-card">
+        {/* Static face — flat flex row, all children as direct siblings */}
+        <div className="p-4xl flex items-center justify-center min-h-[200px] bg-card-subtle">
+          <div
+            className={cn(
+              "flex items-center gap-xs border border-border bg-input rounded-lg w-[280px] cursor-pointer overflow-hidden",
+              sizeClass[size],
+              isFocus && !isError && "shadow-focus-ring",
+              isError && "border-destructive-border",
+              isError && isFocus && "shadow-focus-ring-error",
+              isDisabled && "opacity-50 cursor-not-allowed",
+            )}
+          >
+            {/* Tags as direct children — centered by outer items-center */}
+            {multi && showValue && mockTags.map(t => (
+              <span key={t} className="inline-flex items-center leading-none h-5 rounded-sm border border-border bg-secondary text-foreground text-xs gap-[3px] pl-[6px] pr-1 shrink-0">
+                <span className="whitespace-nowrap">{t}</span>
+                <span className="text-muted-foreground">×</span>
+              </span>
+            ))}
+
+            {/* Flexible space / text — leading-none prevents line-height from shifting layout */}
+            {multi && showValue ? (
+              <span className="flex-1 text-foreground text-sm leading-none select-none">|</span>
+            ) : showTyping ? (
+              <span className="flex-1 text-foreground text-sm leading-none">React</span>
+            ) : showValue ? (
+              <span className="flex-1 truncate text-foreground text-sm leading-none">Item selected</span>
+            ) : (
+              <span className="flex-1 truncate text-muted-foreground text-sm leading-none">Search...</span>
+            )}
+
+            <ChevronsUpDown className="size-md shrink-0 text-muted-foreground" />
+          </div>
+        </div>
+
+        {/* Controls */}
+        <div className="border-t border-border p-lg space-y-md">
+          <PropertyTabs label="Size" value={size} onChange={(v) => setSize(v as any)} options={[
+            { value: "lg", label: "Large (40px)" },
+            { value: "md", label: "Regular (36px)" },
+            { value: "sm", label: "Small (32px)" },
+          ]} />
+          <PropertyTabs label="State" value={state} onChange={setState} options={[
+            { value: "default",     label: "Default" },
+            { value: "focus",       label: "Focus" },
+            { value: "error",       label: "Error" },
+            { value: "error-focus", label: "Error Focus" },
+            { value: "disabled",    label: "Disabled" },
+          ]} />
+          <PropertyTabs label="Value" value={value} onChange={setValue} options={[
+            { value: "placeholder", label: "Placeholder" },
+            { value: "typing",      label: "Typing" },
+            { value: "value",       label: "Value" },
+          ]} />
+          <PropertyToggle label="multi" checked={multi} onChange={setMulti} />
+        </div>
+      </div>
+    </section>
+  )
+}
+
 function ComboboxDocs() {
-  const frameworks = [
+  const options = [
     { value: "next", label: "Next.js" },
-    { value: "sveltekit", label: "SvelteKit" },
+    { value: "svelte", label: "SvelteKit" },
     { value: "nuxt", label: "Nuxt.js" },
     { value: "remix", label: "Remix" },
     { value: "astro", label: "Astro" },
@@ -20201,88 +20939,107 @@ function ComboboxDocs() {
       <header className="space-y-2xs pb-xs">
         <p className="text-xs text-muted-foreground font-mono tracking-wide uppercase">Components / Forms</p>
         <h1 className="typo-heading-2">Combobox</h1>
-        <p className="typo-paragraph-base text-muted-foreground max-w-3xl">Searchable select dropdown. Composition of Command + Popover.</p>
+        <p className="typo-paragraph-base text-muted-foreground max-w-3xl">
+          Searchable select dropdown — composition của Command + Popover. Supports single select, multi-select, và free-text typing.
+        </p>
       </header>
 
-      <Playground controls={[]} render={() => (
-        <Combobox
-          options={[
-            { value: "next", label: "Next.js" },
-            { value: "sveltekit", label: "SvelteKit" },
-            { value: "nuxt", label: "Nuxt.js" },
-            { value: "remix", label: "Remix" },
-            { value: "astro", label: "Astro" },
-          ]}
-          placeholder="Select framework..."
-          searchPlaceholder="Search framework..."
-        />
-      )} />
+      {/* ---- Explore Behavior ---- */}
+      <ComboboxExploreBehavior />
 
-      <section className="space-y-4 pt-3xl">
-        <h2 className="font-heading font-semibold text-xl">Import</h2>
-        <Example title="Import" code={`import { Combobox } from "@/components/ui/combobox"`}>
-          <p className="text-xs text-muted-foreground italic">Import statement only — see examples below.</p>
-        </Example>
-      </section>
 
-      <section className="space-y-4 pt-3xl">
+      <InstallationSection
+        deps={`pnpm add cmdk @radix-ui/react-popover`}
+        importCode={`import { Combobox, ComboboxTag } from "@/components/ui/combobox"`}
+      />
+
+      <section id="examples" className="space-y-6 pt-xl border-t border-border">
         <h2 className="font-heading font-semibold text-xl">Examples</h2>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-        <Example title="Default" code={`const frameworks = [\n  { value: "next", label: "Next.js" },\n  { value: "sveltekit", label: "SvelteKit" },\n  { value: "nuxt", label: "Nuxt.js" },\n  { value: "remix", label: "Remix" },\n  { value: "astro", label: "Astro" },\n]\n\n<Combobox\n  options={frameworks}\n  placeholder="Select framework..."\n  searchPlaceholder="Search framework..."\n/>`}>
-          <Combobox
-            options={frameworks}
-            placeholder="Select framework..."
-            searchPlaceholder="Search framework..."
-          />
-        </Example>
+          <Example title="Default — Single Select" description="Searchable list, chọn 1 option." code={`<Combobox options={options} placeholder="Select framework..." />`}>
+            <Combobox options={options} placeholder="Select framework..." />
+          </Example>
+
+          <Example title="Sizes" description="lg=40px, md=36px, sm=32px." code={`<Combobox size="lg" ... />
+<Combobox size="md" ... />
+<Combobox size="sm" ... />`}>
+            <div className="flex flex-col gap-sm w-full max-w-[240px]">
+              <Combobox size="lg" options={options} placeholder="Large (40px)" />
+              <Combobox size="md" options={options} placeholder="Regular (36px)" />
+              <Combobox size="sm" options={options} placeholder="Small (32px)" />
+            </div>
+          </Example>
+
+          <Example title="Multi-Select" description="multi=true — chọn nhiều option, hiển thị ComboboxTag." code={`<Combobox options={options} multi placeholder="Select frameworks..." />`}>
+            <div className="w-full max-w-[280px]">
+              <Combobox options={options} multi placeholder="Select frameworks..." />
+            </div>
+          </Example>
+
+          <Example title="allowTyping (value=typing)" description="Trigger là input — gõ để filter options." code={`<Combobox options={options} allowTyping placeholder="Type or select..." />`}>
+            <div className="w-full max-w-[240px]">
+              <Combobox options={options} allowTyping placeholder="Type or select..." />
+            </div>
+          </Example>
+
+          <Example title="Error state" description={`state="error" — border đỏ, focus ring đỏ.`} code={`<Combobox options={options} state="error" placeholder="Select..." />`}>
+            <div className="w-full max-w-[240px]">
+              <Combobox options={options} state="error" placeholder="Select..." />
+            </div>
+          </Example>
+
+          <Example title="Disabled state" description={`state="disabled" — opacity 50%.`} code={`<Combobox options={options} state="disabled" placeholder="Select..." />`}>
+            <div className="w-full max-w-[240px]">
+              <Combobox options={options} state="disabled" placeholder="Select..." />
+            </div>
+          </Example>
+
+          <Example title="ComboboxTag" description="Sub-component cho multi-select tags." code={`<ComboboxTag>Next.js</ComboboxTag>
+<ComboboxTag removable={false}>SvelteKit</ComboboxTag>`}>
+            <div className="flex gap-xs flex-wrap">
+              <ComboboxTag>Next.js</ComboboxTag>
+              <ComboboxTag>Nuxt.js</ComboboxTag>
+              <ComboboxTag removable={false}>SvelteKit</ComboboxTag>
+              <ComboboxTag removable={false}>Astro</ComboboxTag>
+            </div>
+          </Example>
+
+        </div>
       </section>
 
-      <section className="space-y-4 pt-3xl">
-        <h2 className="font-heading font-semibold text-xl">API Reference</h2>
-        <div className="overflow-x-auto rounded-lg border border-border bg-card">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-border bg-muted">
-                <th className="text-left p-3 font-semibold">Prop</th>
-                <th className="text-left p-3 font-semibold">Type</th>
-                <th className="text-left p-3 font-semibold">Default</th>
-                <th className="text-left p-3 font-semibold">Description</th>
-              </tr>
-            </thead>
+      <section id="props" className="space-y-4 pt-3xl">
+        <h2 className="font-heading font-semibold text-xl">Props</h2>
+        <div className="overflow-x-auto rounded-xl border border-border bg-card">
+          <table className="w-full text-xs">
+            <thead><tr className="bg-muted border-b border-border text-left"><th className="px-md py-sm font-semibold">Prop</th><th className="px-md py-sm font-semibold">Type</th><th className="px-md py-sm font-semibold">Default</th><th className="px-md py-sm font-semibold">Description</th></tr></thead>
             <tbody className="divide-y divide-border">
-              <tr><td className="p-3 font-mono text-xs">options</td><td className="p-3 font-mono text-xs">ComboboxOption[]</td><td className="p-3 font-mono text-xs">—</td><td className="p-3">Array of {`{ value, label }`} objects.</td></tr>
-              <tr><td className="p-3 font-mono text-xs">value</td><td className="p-3 font-mono text-xs">string</td><td className="p-3 font-mono text-xs">—</td><td className="p-3">Controlled selected value.</td></tr>
-              <tr><td className="p-3 font-mono text-xs">onValueChange</td><td className="p-3 font-mono text-xs">(value: string) =&gt; void</td><td className="p-3 font-mono text-xs">—</td><td className="p-3">Callback when value changes.</td></tr>
-              <tr><td className="p-3 font-mono text-xs">placeholder</td><td className="p-3 font-mono text-xs">string</td><td className="p-3 font-mono text-xs">"Select option..."</td><td className="p-3">Placeholder text.</td></tr>
-              <tr><td className="p-3 font-mono text-xs">searchPlaceholder</td><td className="p-3 font-mono text-xs">string</td><td className="p-3 font-mono text-xs">"Search..."</td><td className="p-3">Search input placeholder.</td></tr>
-              <tr><td className="p-3 font-mono text-xs">emptyText</td><td className="p-3 font-mono text-xs">string</td><td className="p-3 font-mono text-xs">"No results found."</td><td className="p-3">Text when no results match.</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">size</td><td className="px-md py-sm font-mono text-muted-foreground">{`"lg" | "md" | "sm"`}</td><td className="px-md py-sm font-mono text-muted-foreground">"md"</td><td className="px-md py-sm text-muted-foreground">lg=40px, md=36px, sm=32px.</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">state</td><td className="px-md py-sm font-mono text-muted-foreground">{`"default" | "error" | "error-focus" | "disabled"`}</td><td className="px-md py-sm font-mono text-muted-foreground">"default"</td><td className="px-md py-sm text-muted-foreground">Visual state.</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">multi</td><td className="px-md py-sm font-mono text-muted-foreground">boolean</td><td className="px-md py-sm font-mono text-muted-foreground">false</td><td className="px-md py-sm text-muted-foreground">Multi-select mode. Dùng values/onValuesChange.</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">allowTyping</td><td className="px-md py-sm font-mono text-muted-foreground">boolean</td><td className="px-md py-sm font-mono text-muted-foreground">false</td><td className="px-md py-sm text-muted-foreground">Trigger là input (Figma value=typing).</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">options</td><td className="px-md py-sm font-mono text-muted-foreground">ComboboxOption[]</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Danh sách options.</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">value</td><td className="px-md py-sm font-mono text-muted-foreground">string</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Controlled (single select).</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">values</td><td className="px-md py-sm font-mono text-muted-foreground">string[]</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Controlled (multi select).</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">onValueChange</td><td className="px-md py-sm font-mono text-muted-foreground">(v: string) =&gt; void</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Single select callback.</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">onValuesChange</td><td className="px-md py-sm font-mono text-muted-foreground">(v: string[]) =&gt; void</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Multi select callback.</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">placeholder</td><td className="px-md py-sm font-mono text-muted-foreground">string</td><td className="px-md py-sm font-mono text-muted-foreground">"Select option..."</td><td className="px-md py-sm text-muted-foreground">Placeholder text.</td></tr>
             </tbody>
           </table>
         </div>
       </section>
 
-      <section className="space-y-4 pt-3xl">
-        <h2 className="font-heading font-semibold text-xl">Best Practices</h2>
-        <div className="grid grid-cols-2 gap-6">
-          <DoItem text="Use Combobox when you have more than 7 options to search through." />
-          <DontItem text="Don't use Combobox for less than 5 options — use Select instead." />
-        </div>
-      </section>
-
-      {/* ---- Figma Mapping ---- */}
-      <FigmaMapping rows={[
-        ["Trigger", "Outline button", "—", "Button variant=outline, w-[200px]"],
-        ["Icon", "ChevronsUpDown", "—", "ChevronsUpDown icon, size-md"],
-        ["Popover Width", "200px", "—", "w-[200px] (matches button)"],
-        ["Search", "Command input", "searchPlaceholder", "Search input inside popover"],
-        ["Selected", "Check icon", "—", "Check icon, size-md"],
-        ["Empty State", "Text", "emptyText", '"No results found."'],
-        ["Options", "Array", "options", "{ value, label }[]"],
+      <FigmaMapping id="figma-mapping" nodeId="5748:242" rows={[
+        ["Combobox (5748:242)", "size prop", "size", `"lg" | "md" | "sm"`],
+        ["Combobox (5748:242)", "state prop", "state", `"default" | "error" | "error-focus" | "disabled"`],
+        ["Combobox (5748:242)", "value=typing", "allowTyping", "trigger là input, gõ để filter"],
+        ["Combobox (5748:242)", "multi prop", "multi", "multi-select với ComboboxTag"],
+        ["ComboboxTag (5810:20)", "removable prop", "removable", "hiện X icon khi true"],
+        ["ComboboxPopover (5795:283)", "spacing variants", "—", "width auto-match trigger qua CSS var"],
       ]} />
     </div>
   )
 }
-
 /* ================================================================
    Radio Docs
    ================================================================ */
@@ -20339,14 +21096,14 @@ function RadioExploreBehavior() {
       {/* ---- Tab: Radio ---- */}
       {rdTab === "radio" && (
         <>
-          <div className="p-4xl flex items-center justify-center min-h-[200px] bg-muted">
+          <div className="p-4xl flex items-center justify-center min-h-[200px] bg-card-subtle">
             <RadioGroup value={rdChecked === "True" ? "item" : ""} disabled={rdState === "Disabled"}>
               <RadioGroupItem
                 value="item"
                 aria-invalid={rdState === "Error" || rdState === "Error Focus" || undefined}
                 className={[
-                  rdState === "Focus" ? "ring-[3px] ring-ring" : "",
-                  rdState === "Error Focus" ? "ring-[3px] ring-ring-error" : "",
+                  rdState === "Focus" ? "shadow-[0px_0px_0px_3px_var(--ring)]" : "",
+                  rdState === "Error Focus" ? "shadow-[0px_0px_0px_3px_var(--ring-error)]" : "",
                 ].filter(Boolean).join(" ")}
               />
             </RadioGroup>
@@ -20391,46 +21148,17 @@ function RadioExploreBehavior() {
       {/* ---- Tab: Rich Radio Group (Figma 843:222230) ---- */}
       {rdTab === "rich" && (
         <>
-          <div className="p-4xl flex items-center justify-center min-h-[200px] bg-muted">
-            {/* Figma: 240w, gap=8, pad=12h/8v, border=1 #e9e9e7 (--border), fill=#fff (--card), corner=10px */}
-            <div className={[
-              "flex gap-xs px-sm py-xs w-[240px] rounded-[10px] border border-border bg-card",
-              richFlipped ? "flex-row-reverse" : "",
-            ].filter(Boolean).join(" ")}>
-              {!richFlipped && (
-                <div className="shrink-0 flex items-center h-lg">
-                  <RadioGroup value={richChecked ? "item" : ""}>
-                    <RadioGroupItem value="item" />
-                  </RadioGroup>
-                </div>
-              )}
-              {richShowIcon && (
-                <div className="shrink-0 flex items-center justify-center size-[36px] rounded-full border border-border">
-                  <SquareDashed className="size-md text-muted-foreground" />
-                </div>
-              )}
-              <div className="flex-1 min-w-0 space-y-[2px]">
-                <div className="flex items-center gap-2xs">
-                  <span className="typo-paragraph-sm text-foreground flex-1 min-w-0">Label</span>
-                  {richShowBadge && !richFlipped && (
-                    <Badge variant="emphasis" level="secondary" size="sm" className="shrink-0">Best</Badge>
-                  )}
-                </div>
-                {richShowLine2 && (
-                  <p className="typo-paragraph-xs text-muted-foreground">Secondary text</p>
-                )}
-              </div>
-              {richFlipped && (
-                <div className="shrink-0 flex items-center gap-xs h-lg">
-                  {richShowBadge && (
-                    <Badge variant="emphasis" level="secondary" size="sm">Best</Badge>
-                  )}
-                  <RadioGroup value={richChecked ? "item" : ""}>
-                    <RadioGroupItem value="item" />
-                  </RadioGroup>
-                </div>
-              )}
-            </div>
+          <div className="p-4xl flex items-center justify-center min-h-[200px] bg-card-subtle">
+            <RadioGroup value={richChecked ? "item" : ""} className="w-[240px]">
+              <RichRadioGroupItem
+                value="item"
+                label="Label"
+                description={richShowLine2 ? "Secondary text" : undefined}
+                badge={richShowBadge ? "Best" : undefined}
+                icon={richShowIcon ? <SquareDashed className="size-md text-muted-foreground" /> : undefined}
+                flipped={richFlipped}
+              />
+            </RadioGroup>
           </div>
           <div className="border-t border-border bg-muted p-lg">
             <div className="flex flex-wrap gap-lg">
@@ -20447,55 +21175,34 @@ function RadioExploreBehavior() {
       {/* ---- Tab: Rich Radio Group/Advanced (Figma 2667:185) ---- */}
       {rdTab === "richAdvanced" && (
         <>
-          <div className="p-4xl flex items-center justify-center min-h-[200px] bg-muted">
+          <div className="p-4xl flex items-center justify-center min-h-[200px] bg-card-subtle">
             {raSize === "Regular" ? (
-              /* Figma Regular: 720w, flex-col, gap=12, pad=16, corner=12, stroke=1 */
-              <div className={[
-                "flex flex-col gap-sm p-md rounded-xl border w-full max-w-[720px] overflow-clip transition-all",
-                raIsSelected ? "border-border-strong" : "border-border",
-                raIsDisabled ? "bg-muted" : "bg-card",
-                raIsHover ? "shadow-[0px_0px_0px_3px_var(--ring)]" : "",
-              ].filter(Boolean).join(" ")}>
-                <div className="space-y-3xs">
-                  <div className="flex items-center gap-sm h-xl">
-                    <span className="typo-paragraph-base-semibold text-foreground flex-1">Title</span>
-                    {raRecommended && (
-                      <Badge variant="emphasis" level="secondary" size="sm" className="shrink-0">Recommended</Badge>
-                    )}
-                    <RadioGroup value={raIsSelected ? "item" : ""} disabled={raIsDisabled}>
-                      <RadioGroupItem value="item" className="shrink-0" />
-                    </RadioGroup>
-                  </div>
-                  {raDescription && (
-                    <p className="typo-paragraph-sm text-muted-foreground">Description</p>
+              <RadioGroup value={raIsSelected ? "item" : ""} disabled={raIsDisabled} className="w-full max-w-[720px]">
+                <RichRadioGroupAdvancedItem
+                  value="item"
+                  title="Title"
+                  description={raDescription ? "Description" : undefined}
+                  recommended={raRecommended}
+                  size="md"
+                  className={raIsHover ? "shadow-[0px_0px_0px_3px_var(--ring)]" : ""}
+                >
+                  {raShowBody && (
+                    <div className="flex items-center justify-center h-[48px] rounded-lg border border-dashed border-[#9747ff]">
+                      <span className="typo-paragraph-sm-semibold text-[#c89dff]">Slot</span>
+                    </div>
                   )}
-                </div>
-                {raShowBody && (
-                  <div className="flex items-center justify-center h-[48px] rounded-lg border border-dashed border-[#9747ff]">
-                    <span className="typo-paragraph-sm-semibold text-[#c89dff]">Slot</span>
-                  </div>
-                )}
-              </div>
+                </RichRadioGroupAdvancedItem>
+              </RadioGroup>
             ) : (
-              /* Figma Small: 720w, flex-row, gap=8, pad=16h/12v, corner=12, stroke=1 */
-              <div className={[
-                "flex items-start gap-xs px-md py-sm rounded-xl border w-full max-w-[720px] overflow-clip transition-all",
-                raIsSelected ? "border-border-strong" : "border-border",
-                raIsDisabled ? "bg-muted" : "bg-card",
-                raIsHover ? "shadow-[0px_0px_0px_3px_var(--ring)]" : "",
-              ].filter(Boolean).join(" ")}>
-                <div className="shrink-0 flex items-center justify-center">
-                  <Bug className="size-lg text-foreground" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-sm">
-                    <span className="typo-paragraph-sm text-foreground flex-1">Title</span>
-                    <RadioGroup value={raIsSelected ? "item" : ""} disabled={raIsDisabled}>
-                      <RadioGroupItem value="item" className="shrink-0" />
-                    </RadioGroup>
-                  </div>
-                </div>
-              </div>
+              <RadioGroup value={raIsSelected ? "item" : ""} disabled={raIsDisabled} className="w-full max-w-[720px]">
+                <RichRadioGroupAdvancedItem
+                  value="item"
+                  title="Title"
+                  size="lg"
+                  icon={<Bug className="size-lg" />}
+                  className={raIsHover ? "shadow-[0px_0px_0px_3px_var(--ring)]" : ""}
+                />
+              </RadioGroup>
             )}
           </div>
           <div className="border-t border-border p-lg space-y-md">
@@ -20540,7 +21247,8 @@ function RadioDocs() {
       {/* ---- Installation ---- */}
       <InstallationSection
         deps={`pnpm add @radix-ui/react-radio-group`}
-        importCode={`import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"`}
+        importCode={`import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { RichRadioGroupItem, RichRadioGroupAdvancedItem } from "@/components/ui/rich-radio-group"`}
       />
 
       {/* ---- Examples ---- */}
@@ -20607,6 +21315,78 @@ function RadioDocs() {
             </div>
           </RadioGroup>
         </Example>
+        </div>
+
+        {/* ---- Rich Radio Group examples ---- */}
+        <h3 className="font-heading font-semibold text-lg mt-lg">RichRadioGroupItem</h3>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Example
+            title="Basic"
+            description="Card radio with label and description."
+            code={`<RadioGroup defaultValue="a" className="w-[240px]">
+  <RichRadioGroupItem value="a" label="Option A" description="Secondary text" badge="Best" />
+  <RichRadioGroupItem value="b" label="Option B" description="Secondary text" />
+</RadioGroup>`}
+          >
+            <RadioGroup defaultValue="a" className="w-[240px] space-y-xs">
+              <RichRadioGroupItem value="a" label="Option A" description="Secondary text" badge="Best" />
+              <RichRadioGroupItem value="b" label="Option B" description="Secondary text" />
+            </RadioGroup>
+          </Example>
+
+          <Example
+            title="Flipped"
+            description="Radio indicator on the right side."
+            code={`<RadioGroup defaultValue="a" className="w-[240px]">
+  <RichRadioGroupItem value="a" label="Option A" description="Secondary text" badge="Best" flipped />
+  <RichRadioGroupItem value="b" label="Option B" description="Secondary text" flipped />
+</RadioGroup>`}
+          >
+            <RadioGroup defaultValue="a" className="w-[240px] space-y-xs">
+              <RichRadioGroupItem value="a" label="Option A" description="Secondary text" badge="Best" flipped />
+              <RichRadioGroupItem value="b" label="Option B" description="Secondary text" flipped />
+            </RadioGroup>
+          </Example>
+        </div>
+
+        {/* ---- Rich Radio Group Advanced examples ---- */}
+        <h3 className="font-heading font-semibold text-lg mt-lg">RichRadioGroupAdvancedItem</h3>
+        <div className="grid grid-cols-1 gap-6">
+          <Example
+            title="Regular (md) with slot"
+            description="Full card with title, description, recommended badge and body slot."
+            code={`<RadioGroup defaultValue="a">
+  <RichRadioGroupAdvancedItem value="a" title="Plan A" description="Best for individuals." recommended>
+    <div className="h-[48px] rounded-lg border border-dashed border-muted-foreground flex items-center justify-center">
+      <span className="typo-paragraph-sm text-muted-foreground">Slot content</span>
+    </div>
+  </RichRadioGroupAdvancedItem>
+  <RichRadioGroupAdvancedItem value="b" title="Plan B" description="Best for teams." />
+</RadioGroup>`}
+          >
+            <RadioGroup defaultValue="a" className="space-y-xs">
+              <RichRadioGroupAdvancedItem value="a" title="Plan A" description="Best for individuals." recommended>
+                <div className="h-[48px] rounded-lg border border-dashed border-muted-foreground flex items-center justify-center">
+                  <span className="typo-paragraph-sm text-muted-foreground">Slot content</span>
+                </div>
+              </RichRadioGroupAdvancedItem>
+              <RichRadioGroupAdvancedItem value="b" title="Plan B" description="Best for teams." />
+            </RadioGroup>
+          </Example>
+
+          <Example
+            title="Small (lg) with icon"
+            description="Compact row layout with icon on the left."
+            code={`<RadioGroup defaultValue="a">
+  <RichRadioGroupAdvancedItem value="a" title="Option A" size="lg" icon={<Bug className="size-lg" />} />
+  <RichRadioGroupAdvancedItem value="b" title="Option B" size="lg" icon={<Bug className="size-lg" />} />
+</RadioGroup>`}
+          >
+            <RadioGroup defaultValue="a" className="space-y-xs">
+              <RichRadioGroupAdvancedItem value="a" title="Option A" size="lg" icon={<Bug className="size-lg" />} />
+              <RichRadioGroupAdvancedItem value="b" title="Option B" size="lg" icon={<Bug className="size-lg" />} />
+            </RadioGroup>
+          </Example>
         </div>
       </section>
 
@@ -20678,6 +21458,59 @@ function RadioDocs() {
                 <td className="px-md py-sm font-mono text-muted-foreground">false</td>
                 <td className="px-md py-sm text-muted-foreground">Disables this specific item.</td>
               </tr>
+              <tr>
+                <td className="px-md py-sm font-mono text-primary">aria-invalid</td>
+                <td className="px-md py-sm font-mono text-muted-foreground">boolean</td>
+                <td className="px-md py-sm font-mono text-muted-foreground">false</td>
+                <td className="px-md py-sm text-muted-foreground">Marks item as invalid — shows error border and error focus ring.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 className="font-heading font-semibold text-lg mt-6">RichRadioGroupItem</h3>
+        <div className="overflow-x-auto rounded-xl border border-border bg-card">
+          <table className="w-full text-xs">
+            <thead>
+              <tr className="bg-muted border-b border-border text-left">
+                <th className="px-md py-sm font-semibold">Prop</th>
+                <th className="px-md py-sm font-semibold">Type</th>
+                <th className="px-md py-sm font-semibold">Default</th>
+                <th className="px-md py-sm font-semibold">Description</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              <tr className="border-b border-border last:border-0"><td className="px-md py-sm font-mono font-semibold">value</td><td className="px-md py-sm font-mono text-muted-foreground">string</td><td className="px-md py-sm text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Unique value (required)</td></tr>
+              <tr className="border-b border-border last:border-0"><td className="px-md py-sm font-mono font-semibold">label</td><td className="px-md py-sm font-mono text-muted-foreground">string</td><td className="px-md py-sm text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Card title text</td></tr>
+              <tr className="border-b border-border last:border-0"><td className="px-md py-sm font-mono font-semibold">description</td><td className="px-md py-sm font-mono text-muted-foreground">string | undefined</td><td className="px-md py-sm text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Secondary text below title</td></tr>
+              <tr className="border-b border-border last:border-0"><td className="px-md py-sm font-mono font-semibold">badge</td><td className="px-md py-sm font-mono text-muted-foreground">string | undefined</td><td className="px-md py-sm text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Badge text (emphasis variant)</td></tr>
+              <tr className="border-b border-border last:border-0"><td className="px-md py-sm font-mono font-semibold">icon</td><td className="px-md py-sm font-mono text-muted-foreground">ReactNode</td><td className="px-md py-sm text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Icon decoration (36px circle on right)</td></tr>
+              <tr className="border-b border-border last:border-0"><td className="px-md py-sm font-mono font-semibold">flipped</td><td className="px-md py-sm font-mono text-muted-foreground">boolean</td><td className="px-md py-sm text-muted-foreground">false</td><td className="px-md py-sm text-muted-foreground">Move radio indicator to right side</td></tr>
+              <tr className="border-b border-border last:border-0"><td className="px-md py-sm font-mono font-semibold">disabled</td><td className="px-md py-sm font-mono text-muted-foreground">boolean</td><td className="px-md py-sm text-muted-foreground">false</td><td className="px-md py-sm text-muted-foreground">Disables this card item</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 className="font-heading font-semibold text-lg mt-6">RichRadioGroupAdvancedItem</h3>
+        <div className="overflow-x-auto rounded-xl border border-border bg-card">
+          <table className="w-full text-xs">
+            <thead>
+              <tr className="bg-muted border-b border-border text-left">
+                <th className="px-md py-sm font-semibold">Prop</th>
+                <th className="px-md py-sm font-semibold">Type</th>
+                <th className="px-md py-sm font-semibold">Default</th>
+                <th className="px-md py-sm font-semibold">Description</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              <tr className="border-b border-border last:border-0"><td className="px-md py-sm font-mono font-semibold">value</td><td className="px-md py-sm font-mono text-muted-foreground">string</td><td className="px-md py-sm text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Unique value (required)</td></tr>
+              <tr className="border-b border-border last:border-0"><td className="px-md py-sm font-mono font-semibold">title</td><td className="px-md py-sm font-mono text-muted-foreground">string</td><td className="px-md py-sm text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Card title text</td></tr>
+              <tr className="border-b border-border last:border-0"><td className="px-md py-sm font-mono font-semibold">description</td><td className="px-md py-sm font-mono text-muted-foreground">string | undefined</td><td className="px-md py-sm text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Description (md size only)</td></tr>
+              <tr className="border-b border-border last:border-0"><td className="px-md py-sm font-mono font-semibold">recommended</td><td className="px-md py-sm font-mono text-muted-foreground">boolean</td><td className="px-md py-sm text-muted-foreground">false</td><td className="px-md py-sm text-muted-foreground">Show "Recommended" badge (md size only)</td></tr>
+              <tr className="border-b border-border last:border-0"><td className="px-md py-sm font-mono font-semibold">size</td><td className="px-md py-sm font-mono text-muted-foreground">"md" | "lg"</td><td className="px-md py-sm text-muted-foreground">"md"</td><td className="px-md py-sm text-muted-foreground">Card layout size</td></tr>
+              <tr className="border-b border-border last:border-0"><td className="px-md py-sm font-mono font-semibold">icon</td><td className="px-md py-sm font-mono text-muted-foreground">ReactNode</td><td className="px-md py-sm text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Icon on left (lg size only)</td></tr>
+              <tr className="border-b border-border last:border-0"><td className="px-md py-sm font-mono font-semibold">children</td><td className="px-md py-sm font-mono text-muted-foreground">ReactNode</td><td className="px-md py-sm text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Body slot content (md size only)</td></tr>
+              <tr className="border-b border-border last:border-0"><td className="px-md py-sm font-mono font-semibold">disabled</td><td className="px-md py-sm font-mono text-muted-foreground">boolean</td><td className="px-md py-sm text-muted-foreground">false</td><td className="px-md py-sm text-muted-foreground">Disables this card item</td></tr>
             </tbody>
           </table>
         </div>
@@ -20718,18 +21551,52 @@ function RadioDocs() {
       </section>
 
       {/* ---- Figma Mapping ---- */}
-      <FigmaMapping id="figma-mapping" nodeId="280:103567" rows={[
+      <FigmaMapping id="figma-mapping" nodeId="16:1796" rows={[
         ["Item Size", "16×16px", "—", "size-md"],
         ["BG", "white (--input)", "—", "bg-input"],
         ["Border", "#afafab (--border-strong)", "—", "border-border-strong"],
         ["Dot (checked)", "8×8px primary", "data-state=checked", "size-xs rounded-full bg-primary"],
         ["Dot (error)", "8×8px destructive", "aria-invalid + checked", "group-aria-invalid:bg-destructive"],
-        ["Focus", "3px ring", "focus-visible", "ring-[3px] ring-ring"],
-        ["Error border", "destructive-border", "aria-invalid", "border-destructive-border"],
-        ["Error ring", "ring-error", "aria-invalid + focus", "ring-ring-error"],
+        ["Focus", "3px ring", "focus-visible", "focus-visible:ring-[3px] focus-visible:ring-ring"],
+        ["Error border", "destructive-border", "aria-invalid", "aria-invalid:border-destructive-border"],
+        ["Error ring", "ring-error", "aria-invalid + focus", "aria-invalid:focus-visible:ring-ring-error"],
         ["Disabled unchecked", "opacity 0.5", "disabled", "disabled:opacity-50"],
         ["Disabled checked", "opacity 0.3", "disabled + checked", "disabled:data-[state=checked]:opacity-30"],
-        ["Group Gap", "sm (12px)", "—", "gap-sm"],
+        ["Group Gap", "gap-sm (12px)", "—", "gap-sm"],
+      ]} />
+
+      <h3 className="font-heading font-semibold text-base mt-lg">RadioGroup</h3>
+      <FigmaMapping nodeId="19:6048" rows={[
+        ["layout=block", "grid layout", "default", "grid gap-sm"],
+        ["layout=inline", "flex layout", "className override", 'className="flex gap-md"'],
+        ["checked=true", "item selected", "value prop on RadioGroup", "defaultValue / value"],
+        ["disabled", "all items disabled", "disabled prop", "disabled"],
+      ]} />
+
+      <h3 className="font-heading font-semibold text-base mt-lg">RichRadioGroupItem</h3>
+      <FigmaMapping nodeId="19:5987" rows={[
+        ["Card size", "240px × auto", "—", "w-full (consumer sets width)"],
+        ["Card padding", "px-sm py-xs (12/8px)", "—", "px-sm py-xs"],
+        ["Card radius", "rounded-xl (12px)", "—", "rounded-xl"],
+        ["checked=true", "border-border-strong", "data-state=checked", "data-[state=checked]:border-border-strong"],
+        ["flipped=true", "radio on right", "flipped prop", "flipped"],
+        ["showBadge", "emphasis badge", "badge prop (string)", "badge"],
+        ["showIconDecoration", "36px circle icon", "icon prop (ReactNode)", "icon"],
+        ["showLine2", "secondary text", "description prop (string)", "description"],
+        ["hover", "focus ring shadow", ":hover", "hover:shadow-[0_0_0_3px_var(--ring)]"],
+      ]} />
+
+      <h3 className="font-heading font-semibold text-base mt-lg">RichRadioGroupAdvancedItem</h3>
+      <FigmaMapping nodeId="2786:58204" rows={[
+        ["size=md", "flex-col, p-md", "size='md'", "flex flex-col gap-sm p-md"],
+        ["size=lg", "flex-row, px-md py-sm", "size='lg'", "flex gap-xs px-md py-sm"],
+        ["state=selected", "border-border-strong", "data-state=checked", "data-[state=checked]:border-border-strong"],
+        ["state=hover", "focus ring shadow", ":hover", "hover:shadow-[0_0_0_3px_var(--ring)]"],
+        ["state=disable", "bg-muted", "disabled prop", "disabled:bg-muted"],
+        ["recommended", "emphasis badge h-xl", "recommended prop", "recommended"],
+        ["description", "paragraph-sm foreground-subtle", "description prop", "typo-paragraph-sm text-foreground-subtle"],
+        ["showBody / children", "slot content", "children (ReactNode)", "children"],
+        ["icon (lg)", "size-lg icon on left", "icon prop (ReactNode)", "size-lg overflow-clip"],
       ]} />
 
       {/* ---- Accessibility ---- */}
@@ -20819,23 +21686,26 @@ const spinnerSections = [
 ]
 
 function SpinnerExploreBehavior() {
-  const [size, setSize] = useState("default")
+  const [size, setSize] = useState("md")
+  const [variant, setVariant] = useState("default")
 
   return (
     <section id="explore-behavior" className="space-y-md">
       <h2 className="font-heading font-semibold text-xl">Explore Behavior</h2>
       <div className="rounded-xl border border-border overflow-hidden bg-card">
         <div className="p-4xl flex items-center justify-center min-h-[160px] bg-card-subtle">
-          <Spinner size={size as "sm" | "default" | "lg"} />
+          <Spinner size={size as "sm" | "md" | "lg"} variant={variant as "default" | "mirrored"} />
         </div>
         <div className="border-t border-border p-lg space-y-md">
-          <div className="space-y-sm">
-            <PropertyTabs label="Size" value={size} onChange={setSize} options={[
-              { value: "sm", label: "Small" },
-              { value: "default", label: "Default" },
-              { value: "lg", label: "Large" },
-            ]} />
-          </div>
+          <PropertyTabs label="Size" value={size} onChange={setSize} options={[
+            { value: "sm", label: "Small" },
+            { value: "md", label: "Default" },
+            { value: "lg", label: "Large" },
+          ]} />
+          <PropertyTabs label="Variant" value={variant} onChange={setVariant} options={[
+            { value: "default", label: "Default" },
+            { value: "mirrored", label: "Mirrored" },
+          ]} />
         </div>
       </div>
     </section>
@@ -20857,9 +21727,15 @@ function SpinnerPropsTable() {
         <tbody className="divide-y divide-border">
           <tr>
             <td className="p-3 font-mono text-xs">size</td>
-            <td className="p-3 font-mono text-xs">{`"sm" | "default" | "lg"`}</td>
+            <td className="p-3 font-mono text-xs">{`"sm" | "md" | "lg"`}</td>
+            <td className="p-3 font-mono text-xs">{`"md"`}</td>
+            <td className="p-3">Spinner size: sm (16px), md (24px), lg (32px).</td>
+          </tr>
+          <tr>
+            <td className="p-3 font-mono text-xs">variant</td>
+            <td className="p-3 font-mono text-xs">{`"default" | "mirrored"`}</td>
             <td className="p-3 font-mono text-xs">{`"default"`}</td>
-            <td className="p-3">Spinner size: sm (16px), default (24px), lg (32px).</td>
+            <td className="p-3">Mirrored flips the arc 180° — used for paired dual-spinner UIs.</td>
           </tr>
           <tr>
             <td className="p-3 font-mono text-xs">className</td>
@@ -20891,6 +21767,7 @@ const inputOtpSections: TocSection[] = [
   { id: "explore-behavior", label: "Explore Behavior" },
   { id: "installation", label: "Installation" },
   { id: "examples", label: "Examples" },
+  { id: "input-otp-field", label: "InputOTPField" },
   { id: "props", label: "Props" },
   { id: "design-tokens", label: "Design Tokens" },
   { id: "best-practices", label: "Best Practices" },
@@ -20906,7 +21783,7 @@ const inputOtpBehaviorTabs: { value: InputOtpTabId; label: string }[] = [
 ]
 
 function InputOtpTab() {
-  const [size, setSize] = useState("default")
+  const [size, setSize] = useState("md")
   const [digits, setDigits] = useState("6")
   const [state, setState] = useState("default")
   const [otpValue, setOtpValue] = useState("")
@@ -20927,26 +21804,16 @@ function InputOtpTab() {
           onChange={setOtpValue}
         >
           <InputOTPGroup>
-            {Array.from({ length: Math.min(digitCount, 3) }, (_, i) => (
+            {Array.from({ length: digitCount }, (_, i) => (
               <InputOTPSlot key={i} index={i} />
             ))}
           </InputOTPGroup>
-          {digitCount > 3 && (
-            <>
-              <InputOTPSeparator />
-              <InputOTPGroup>
-                {Array.from({ length: digitCount - 3 }, (_, i) => (
-                  <InputOTPSlot key={i + 3} index={i + 3} />
-                ))}
-              </InputOTPGroup>
-            </>
-          )}
         </InputOTP>
       </div>
       <div className="border-t border-border p-lg space-y-md">
         <PropertyTabs label="Size" value={size} options={[
           { value: "lg", label: "Large" },
-          { value: "default", label: "Default" },
+          { value: "md", label: "Default" },
           { value: "sm", label: "Small" },
           { value: "xs", label: "Mini" },
         ]} onChange={(v) => { setSize(v); setOtpValue("") }} />
@@ -20965,31 +21832,31 @@ function InputOtpTab() {
 }
 
 function InputOtpSlotTab() {
-  const [size, setSize] = useState("default")
+  const [size, setSize] = useState("md")
   const [position, setPosition] = useState("left")
   const [state, setState] = useState("empty")
 
   const sizeMap: Record<string, string> = {
-    lg: "size-3xl",
-    default: "size-9",
-    sm: "size-2xl",
-    xs: "size-xl",
+    lg: "size-size-lg",
+    md: "size-size-md",
+    sm: "size-size-sm",
+    xs: "size-size-xxs",
   }
   const radiusMap: Record<string, Record<string, string>> = {
     lg: { left: "rounded-l-lg", right: "rounded-r-lg", middle: "" },
-    default: { left: "rounded-l-lg", right: "rounded-r-lg", middle: "" },
+    md: { left: "rounded-l-lg", right: "rounded-r-lg", middle: "" },
     sm: { left: "rounded-l-md", right: "rounded-r-md", middle: "" },
     xs: { left: "rounded-l-sm", right: "rounded-r-sm", middle: "" },
   }
   const textMap: Record<string, string> = {
     lg: "typo-paragraph-sm",
-    default: "typo-paragraph-sm",
+    md: "typo-paragraph-sm",
     sm: "typo-paragraph-sm",
     xs: "typo-paragraph-xs",
   }
   const caretMap: Record<string, string> = {
     lg: "h-md",
-    default: "h-md",
+    md: "h-md",
     sm: "h-sm",
     xs: "h-xs",
   }
@@ -21028,7 +21895,7 @@ function InputOtpSlotTab() {
       <div className="border-t border-border p-lg space-y-md">
         <PropertyTabs label="Size" value={size} options={[
           { value: "lg", label: "Large" },
-          { value: "default", label: "Default" },
+          { value: "md", label: "Default" },
           { value: "sm", label: "Small" },
           { value: "xs", label: "Mini" },
         ]} onChange={setSize} />
@@ -21083,7 +21950,8 @@ function InputOtpExploreBehavior() {
 function InputOtpPropsTable() {
   const props = [
     { name: "maxLength", type: "number", default: "—", description: "Maximum number of characters (digits) the OTP input accepts." },
-    { name: "inputSize", type: '"lg" | "default" | "sm" | "xs"', default: '"default"', description: "Size of OTP slots. lg=40px, default=36px, sm=32px, xs=24px." },
+    { name: "inputSize", type: '"lg" | "md" | "sm" | "xs"', default: '"md"', description: "Size of OTP slots. lg=40px, md=36px, sm=32px, xs=24px." },
+    { name: "placeholder", type: "string", default: '""', description: "Figma state=placeholder — ký tự gợi ý hiển thị mờ (text-muted-foreground) khi slot chưa nhập." },
     { name: "value", type: "string", default: "—", description: "Controlled value of the OTP input." },
     { name: "onChange", type: "(value: string) => void", default: "—", description: "Callback fired when the OTP value changes." },
     { name: "disabled", type: "boolean", default: "false", description: "Disables all OTP slots." },
@@ -21119,14 +21987,14 @@ function InputOtpPropsTable() {
 
 function InputOtpTokensTable() {
   return <DesignTokensTable tokens={[
-    { token: "size-3xl", cssVar: "--spacing-3xl", value: "40px", usage: "Slot size — Large" },
-    { token: "size-9", cssVar: "—", value: "36px", usage: "Slot size — Default" },
-    { token: "size-2xl", cssVar: "--spacing-2xl", value: "32px", usage: "Slot size — Small" },
-    { token: "size-xl", cssVar: "--spacing-xl", value: "24px", usage: "Slot size — Mini" },
+    { token: "size-size-lg", cssVar: "--spacing-size-lg", value: "40px", usage: "Slot size — Large" },
+    { token: "size-size-md", cssVar: "--spacing-size-md", value: "36px", usage: "Slot size — Default" },
+    { token: "size-size-sm", cssVar: "--spacing-size-sm", value: "32px", usage: "Slot size — Small" },
+    { token: "size-size-xxs", cssVar: "--spacing-size-xxs", value: "24px", usage: "Slot size — Mini" },
     { token: "rounded-lg", cssVar: "--radius-lg", value: "8px", usage: "Border radius — Large/Default" },
     { token: "rounded-md", cssVar: "--radius-md", value: "6px", usage: "Border radius — Small" },
     { token: "rounded-sm", cssVar: "--radius-sm", value: "4px", usage: "Border radius — Mini" },
-    { token: "gap-xs", cssVar: "--spacing-xs", value: "8px", usage: "Gap between groups" },
+    { token: "gap-xs", cssVar: "--spacing-xs", value: "8px", usage: "Gap between groups / separator" },
     { token: "bg-input", cssVar: "--input", value: "#ffffff", label: "input", usage: "Slot background" },
     { token: "border-border", cssVar: "--border", value: "#e9e9e7", label: "border", usage: "Default border" },
     { token: "border-border-strong", cssVar: "--border-strong", value: "#afafab", label: "border-strong", usage: "Focus border" },
@@ -21170,25 +22038,23 @@ function InputOTPDocs() {
       {/* ---- Installation ---- */}
       <InstallationSection
         deps={`pnpm add input-otp`}
-        importCode={`import { InputOTP, InputOTPGroup, InputOTPSlot, InputOTPSeparator } from "@/components/ui/input-otp"`}
+        importCode={`import { InputOTP, InputOTPGroup, InputOTPSlot, InputOTPSeparator } from "@/components/ui/input-otp"
+import { InputOTPField } from "@/components/ui/input-otp-field"`}
       />
 
       {/* ---- Examples ---- */}
       <section className="space-y-6 pt-xl border-t border-border">
         <h2 className="font-heading font-semibold text-xl">Examples</h2>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* 6-digit with separator */}
+          {/* 6-digit */}
           <Example
-            title="6-digit with separator"
-            description="Standard 6-digit OTP with a separator between groups of 3."
+            title="6-digit"
+            description="Standard 6-digit OTP."
             code={`<InputOTP maxLength={6}>
   <InputOTPGroup>
     <InputOTPSlot index={0} />
     <InputOTPSlot index={1} />
     <InputOTPSlot index={2} />
-  </InputOTPGroup>
-  <InputOTPSeparator />
-  <InputOTPGroup>
     <InputOTPSlot index={3} />
     <InputOTPSlot index={4} />
     <InputOTPSlot index={5} />
@@ -21200,9 +22066,33 @@ function InputOTPDocs() {
                 <InputOTPSlot index={0} />
                 <InputOTPSlot index={1} />
                 <InputOTPSlot index={2} />
+                <InputOTPSlot index={3} />
+                <InputOTPSlot index={4} />
+                <InputOTPSlot index={5} />
               </InputOTPGroup>
-              <InputOTPSeparator />
+            </InputOTP>
+          </Example>
+
+          {/* Placeholder state */}
+          <Example
+            title="Placeholder (Figma state=placeholder)"
+            description="placeholder prop — ký tự gợi ý mờ khi slot chưa nhập."
+            code={`<InputOTP maxLength={6} placeholder="0">
+  <InputOTPGroup>
+    <InputOTPSlot index={0} />
+    <InputOTPSlot index={1} />
+    <InputOTPSlot index={2} />
+    <InputOTPSlot index={3} />
+    <InputOTPSlot index={4} />
+    <InputOTPSlot index={5} />
+  </InputOTPGroup>
+</InputOTP>`}
+          >
+            <InputOTP maxLength={6} placeholder="0">
               <InputOTPGroup>
+                <InputOTPSlot index={0} />
+                <InputOTPSlot index={1} />
+                <InputOTPSlot index={2} />
                 <InputOTPSlot index={3} />
                 <InputOTPSlot index={4} />
                 <InputOTPSlot index={5} />
@@ -21238,12 +22128,12 @@ function InputOTPDocs() {
             title="Sizes"
             description="All 4 sizes: Large (40px), Default (36px), Small (32px), Mini (24px)."
             code={`<InputOTP maxLength={4} inputSize="lg">...</InputOTP>
-<InputOTP maxLength={4} inputSize="default">...</InputOTP>
+<InputOTP maxLength={4} inputSize="md">...</InputOTP>
 <InputOTP maxLength={4} inputSize="sm">...</InputOTP>
 <InputOTP maxLength={4} inputSize="xs">...</InputOTP>`}
           >
             <div className="space-y-md">
-              {(["lg", "default", "sm", "xs"] as const).map(s => (
+              {(["lg", "md", "sm", "xs"] as const).map(s => (
                 <InputOTP key={s} maxLength={4} inputSize={s}>
                   <InputOTPGroup>
                     <InputOTPSlot index={0} />
@@ -21265,9 +22155,6 @@ function InputOTPDocs() {
     <InputOTPSlot index={0} />
     <InputOTPSlot index={1} />
     <InputOTPSlot index={2} />
-  </InputOTPGroup>
-  <InputOTPSeparator />
-  <InputOTPGroup>
     <InputOTPSlot index={3} />
     <InputOTPSlot index={4} />
     <InputOTPSlot index={5} />
@@ -21283,9 +22170,6 @@ function InputOTPDocs() {
                   <InputOTPSlot index={0} />
                   <InputOTPSlot index={1} />
                   <InputOTPSlot index={2} />
-                </InputOTPGroup>
-                <InputOTPSeparator />
-                <InputOTPGroup>
                   <InputOTPSlot index={3} />
                   <InputOTPSlot index={4} />
                   <InputOTPSlot index={5} />
@@ -21302,7 +22186,10 @@ function InputOTPDocs() {
             code={`const [value, setValue] = useState("")
 
 <InputOTP maxLength={6} value={value} onChange={setValue}>
-  ...
+  <InputOTPGroup>
+    <InputOTPSlot index={0} />
+    ...
+  </InputOTPGroup>
 </InputOTP>
 <p>Value: {value}</p>`}
           >
@@ -21312,9 +22199,6 @@ function InputOTPDocs() {
                   <InputOTPSlot index={0} />
                   <InputOTPSlot index={1} />
                   <InputOTPSlot index={2} />
-                </InputOTPGroup>
-                <InputOTPSeparator />
-                <InputOTPGroup>
                   <InputOTPSlot index={3} />
                   <InputOTPSlot index={4} />
                   <InputOTPSlot index={5} />
@@ -21351,10 +22235,155 @@ function InputOTPDocs() {
         </div>
       </section>
 
+      {/* ---- InputOTPField ---- */}
+      <section id="input-otp-field" className="space-y-md pt-xl border-t border-border">
+        <h2 className="font-heading font-semibold text-xl">InputOTPField</h2>
+        <p className="typo-paragraph-sm text-muted-foreground max-w-3xl">
+          Higher-level composition — wraps slots with error help text, resend link, and attempt-limit alert.
+          Matches Figma node <code className="text-xs">4426:6510</code>.
+        </p>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Example
+            title="Initial (email)"
+            description="Empty slots with resend countdown."
+            code={`<InputOTPField maxLength={6} resendCountdown={60} />`}
+          >
+            <div className="w-[300px] mx-auto">
+              <InputOTPField maxLength={6} resendCountdown={60} />
+            </div>
+          </Example>
+
+          <Example
+            title="Filled"
+            description="All slots filled, resend still on cooldown."
+            code={`<InputOTPField maxLength={6} value="123456" resendCountdown={30} />`}
+          >
+            <div className="w-[300px] mx-auto">
+              <InputOTPField maxLength={6} value="123456" resendCountdown={30} />
+            </div>
+          </Example>
+
+          <Example
+            title="Invalid code"
+            description="Error border on slots + help text + active resend link."
+            code={`<InputOTPField
+  maxLength={6}
+  value="123456"
+  error="Incorrect code. Try again."
+  resendCountdown={0}
+  onResend={() => {}}
+/>`}
+          >
+            <div className="w-[300px] mx-auto">
+              <InputOTPField
+                maxLength={6}
+                value="123456"
+                error="Incorrect code. Try again."
+                resendCountdown={0}
+                onResend={() => {}}
+              />
+            </div>
+          </Example>
+
+          <Example
+            title="Expired code"
+            description="Expired state with different error message."
+            code={`<InputOTPField
+  maxLength={6}
+  value="123456"
+  error="Code expired"
+  resendCountdown={0}
+  onResend={() => {}}
+/>`}
+          >
+            <div className="w-[300px] mx-auto">
+              <InputOTPField
+                maxLength={6}
+                value="123456"
+                error="Code expired"
+                resendCountdown={0}
+                onResend={() => {}}
+              />
+            </div>
+          </Example>
+
+          <Example
+            title="Attempt limit exceeded"
+            description="Warning alert replaces resend row. Works for both email and app variants."
+            code={`<InputOTPField
+  maxLength={6}
+  limitMessage="Too many attempts. Try again in 1 hour."
+  limitActionLabel="Label"
+  limitSecondaryLabel="Label"
+/>`}
+          >
+            <div className="w-[300px] mx-auto">
+              <InputOTPField
+                maxLength={6}
+                limitMessage="Too many attempts. Try again in 1 hour."
+                limitActionLabel="Label"
+                limitSecondaryLabel="Label"
+              />
+            </div>
+          </Example>
+
+          <Example
+            title="App variant (no resend)"
+            description="4-digit compact, no resend link — app variant pattern."
+            code={`<InputOTPField maxLength={4} />`}
+          >
+            <div className="w-[300px] mx-auto">
+              <InputOTPField maxLength={4} />
+            </div>
+          </Example>
+        </div>
+      </section>
+
       {/* ---- Props ---- */}
       <section id="props" className="space-y-md pt-xl border-t border-border">
         <h2 className="font-heading font-semibold text-xl">Props</h2>
+        <h3 className="font-heading font-semibold text-base">InputOTP</h3>
         <InputOtpPropsTable />
+        <h3 className="font-heading font-semibold text-base mt-lg">InputOTPField</h3>
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-sm">
+            <thead>
+              <tr className="border-b border-border">
+                <th className="text-left p-3 font-medium">Prop</th>
+                <th className="text-left p-3 font-medium">Type</th>
+                <th className="text-left p-3 font-medium">Default</th>
+                <th className="text-left p-3 font-medium">Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                { name: "maxLength", type: "number", default: "6", description: "Number of OTP digits." },
+                { name: "inputSize", type: '"lg" | "md" | "sm" | "xs"', default: '"md"', description: "Size of OTP slots." },
+                { name: "value", type: "string", default: "—", description: "Controlled value." },
+                { name: "onChange", type: "(value: string) => void", default: "—", description: "Callback when value changes." },
+                { name: "disabled", type: "boolean", default: "false", description: "Disables all slots." },
+                { name: "placeholder", type: "string", default: "—", description: "Hint character shown in empty slots (muted)." },
+                { name: "withSeparator", type: "boolean", default: "false", description: "Adds a separator between the two slot halves." },
+                { name: "error", type: "string", default: "—", description: "Validation error message — shows help text with icon and error border on slots." },
+                { name: "resendCountdown", type: "number", default: "—", description: "Seconds remaining: undefined=hide, >0=disabled countdown, 0=active resend." },
+                { name: "onResend", type: "() => void", default: "—", description: "Callback for the resend action." },
+                { name: "resendPrompt", type: "string", default: '"Didn\'t get the code?"', description: "Override the resend prompt text." },
+                { name: "limitMessage", type: "string", default: "—", description: "Attempt-limit-exceeded warning — replaces resend row with an Alert banner." },
+                { name: "limitActionLabel", type: "string", default: "—", description: "Primary button label in the limit Alert." },
+                { name: "limitSecondaryLabel", type: "string", default: "—", description: "Secondary button label in the limit Alert." },
+                { name: "onLimitAction", type: "() => void", default: "—", description: "Primary button callback." },
+                { name: "onLimitSecondaryAction", type: "() => void", default: "—", description: "Secondary button callback." },
+              ].map(p => (
+                <tr key={p.name} className="border-b border-border">
+                  <td className="p-3 font-mono text-xs">{p.name}</td>
+                  <td className="p-3 font-mono text-xs">{p.type}</td>
+                  <td className="p-3 font-mono text-xs">{p.default}</td>
+                  <td className="p-3">{p.description}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
 
       {/* ---- Design Tokens ---- */}
@@ -21386,16 +22415,26 @@ function InputOTPDocs() {
       {/* ---- Figma Mapping ---- */}
       <FigmaMapping id="figma-mapping" nodeId="140:11468" rows={[
         ["Size", "Large", "inputSize", '"lg"'],
-        ["Size", "Default", "inputSize", '"default"'],
+        ["Size", "Default", "inputSize", '"md"'],
         ["Size", "Small", "inputSize", '"sm"'],
         ["Size", "Mini", "inputSize", '"xs"'],
         ["Position", "Left", "CSS", "first:rounded-l-*"],
         ["Position", "Middle", "CSS", "(no radius)"],
         ["Position", "Right", "CSS", "last:rounded-r-*"],
         ["State", "Focus", "isActive", "border-strong + ring-ring"],
-        ["State", "Error", "aria-invalid", "destructive-border"],
+        ["State", "Error", "aria-invalid → OTPInvalidContext", "destructive-border"],
         ["State", "Error Focus", "aria-invalid + isActive", "ring-ring-error"],
         ["State", "Disabled", "disabled", "opacity-50"],
+      ]} />
+      <h3 className="font-heading font-semibold text-base mt-lg">InputOTPField</h3>
+      <FigmaMapping nodeId="4426:6510" rows={[
+        ["states=initial", "resendCountdown > 0", "resendCountdown={60}", "Slots empty + resend muted"],
+        ["states=filled", "value filled + resendCountdown > 0", "value + resendCountdown={30}", "Slots filled + resend muted"],
+        ["states=invalid-code", "error + resendCountdown=0", "error='Incorrect code…' resendCountdown={0}", "Error border + help text + active resend"],
+        ["states=expired-code", "error + resendCountdown=0", "error='Code expired' resendCountdown={0}", "Error border + help text + active resend"],
+        ["states=attempt-limit-exceeded", "limitMessage", "limitMessage='Too many…'", "Warning Alert replaces resend"],
+        ["variant=email", "resendCountdown defined", "resendCountdown={N}", "Shows resend row"],
+        ["variant=app", "no resend props", "(omit resend props)", "No resend row"],
       ]} />
 
       {/* ---- Accessibility ---- */}
@@ -21432,7 +22471,7 @@ function InputOTPDocs() {
         </div>
         <h3 className="font-heading font-semibold text-base mt-md">ARIA Attributes</h3>
         <ul className="list-disc pl-lg space-y-xs typo-paragraph-sm text-muted-foreground">
-          <li><code className="text-xs">aria-invalid</code> — Set on the root InputOTP to indicate validation error. Propagates to all slots via CSS.</li>
+          <li><code className="text-xs">aria-invalid</code> — Set on the root InputOTP to indicate validation error. Propagates to all slots via React context (<code className="text-xs">OTPInvalidContext</code>).</li>
           <li><code className="text-xs">role="separator"</code> — InputOTPSeparator uses separator role for screen readers.</li>
           <li><code className="text-xs">data-active</code> — Applied to the currently focused slot.</li>
         </ul>
@@ -21442,9 +22481,130 @@ function InputOTPDocs() {
       <section id="related" className="space-y-md pt-xl border-t border-border">
         <h2 className="font-heading font-semibold text-xl">Related Components</h2>
         <ul className="list-disc pl-lg space-y-xs typo-paragraph-sm text-muted-foreground">
+          <li><strong>InputOTPField</strong> — Higher-level composition with error text, resend link, and attempt-limit alert (Figma node 4426:6510).</li>
+          <li><strong>Alert</strong> — Used internally by InputOTPField for the attempt-limit-exceeded state.</li>
           <li><strong>Input</strong> — Standard single-line text input for general text entry.</li>
           <li><strong>Label</strong> — Pair with InputOTP for accessible form labeling.</li>
           <li><strong>Button</strong> — Submit/verify button after OTP entry.</li>
+        </ul>
+      </section>
+    </div>
+  )
+}
+
+function CalendarSingleExample() {
+  const [date, setDate] = React.useState<Date | undefined>()
+  return <Calendar mode="single" selected={date} onSelect={setDate} />
+}
+
+function CalendarRangeExample() {
+  const [range, setRange] = React.useState<{ from: Date | undefined; to?: Date | undefined } | undefined>()
+  return <Calendar mode="range" selected={range} onSelect={setRange as any} numberOfMonths={2} />
+}
+
+const calendarSections: TocSection[] = [
+  { id: "explore-behavior", label: "Explore Behavior" },
+  { id: "installation", label: "Installation" },
+  { id: "examples", label: "Examples" },
+  { id: "props", label: "Props" },
+  { id: "figma-mapping", label: "Figma Mapping" },
+  { id: "related", label: "Related Components" },
+]
+
+function CalendarDocs() {
+  return (
+    <div className="space-y-xl">
+      <TableOfContents sections={calendarSections} />
+      <header className="space-y-2xs pb-xs">
+        <p className="text-xs text-muted-foreground font-mono tracking-wide uppercase">Components / Forms</p>
+        <h1 className="typo-heading-2">Calendar</h1>
+        <p className="typo-paragraph-base text-muted-foreground max-w-3xl">
+          Standalone date and date-range picker built on react-day-picker. Renders as an inline card. Use inside DatePicker for popover-based form fields.
+        </p>
+      </header>
+
+      <section id="explore-behavior" className="space-y-md">
+        <h2 className="font-heading font-semibold text-xl">Explore Behavior</h2>
+        <CalendarTab />
+      </section>
+
+      <InstallationSection
+        deps="# Included via DatePicker — no separate install needed"
+        importCode={`import { Calendar } from "@/components/ui/calendar"`}
+      />
+
+      <section id="examples" className="space-y-6 pt-xl border-t border-border">
+        <h2 className="font-heading font-semibold text-xl">Examples</h2>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Example
+            title="Single date"
+            description="Basic calendar for single date selection."
+            code={`const [date, setDate] = React.useState<Date>()\n\n<Calendar\n  mode="single"\n  selected={date}\n  onSelect={setDate}\n/>`}
+          >
+            <CalendarSingleExample />
+          </Example>
+
+          <Example
+            title="Date range"
+            description="Range selection across two dates."
+            code={`const [range, setRange] = React.useState<DateRange | undefined>()\n\n<Calendar\n  mode="range"\n  selected={range}\n  onSelect={setRange}\n  numberOfMonths={2}\n/>`}
+          >
+            <CalendarRangeExample />
+          </Example>
+        </div>
+      </section>
+
+      <section id="props" className="space-y-4 pt-xl border-t border-border">
+        <h2 className="font-heading font-semibold text-xl">Props</h2>
+        <div className="overflow-x-auto rounded-xl border border-border bg-card">
+          <table className="w-full text-xs">
+            <thead>
+              <tr className="bg-muted border-b border-border text-left">
+                <th className="px-md py-sm font-semibold">Prop</th>
+                <th className="px-md py-sm font-semibold">Type</th>
+                <th className="px-md py-sm font-semibold">Default</th>
+                <th className="px-md py-sm font-semibold">Description</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {[
+                { name: "mode", type: '"single" | "range" | "multiple"', def: '"single"', desc: "Selection mode." },
+                { name: "selected", type: "Date | DateRange | Date[]", def: "—", desc: "Selected value (controlled)." },
+                { name: "onSelect", type: "(date) => void", def: "—", desc: "Callback when selection changes." },
+                { name: "dayCellSize", type: '"sm" | "lg"', def: '"sm"', desc: "Day cell size: sm=32px, lg=48px." },
+                { name: "showOutsideDays", type: "boolean", def: "true", desc: "Show days from adjacent months." },
+                { name: "captionLayout", type: '"label" | "dropdown" | "dropdown-months" | "dropdown-years"', def: '"label"', desc: "Header caption layout." },
+                { name: "numberOfMonths", type: "number", def: "1", desc: "Number of months to display." },
+                { name: "disabled", type: "Matcher | Matcher[]", def: "—", desc: "Dates to disable." },
+                { name: "className", type: "string", def: "—", desc: "Override card wrapper styles (e.g. border-0 shadow-none when inside PopoverContent)." },
+              ].map(p => (
+                <tr key={p.name}>
+                  <td className="px-md py-sm font-mono">{p.name}</td>
+                  <td className="px-md py-sm font-mono text-muted-foreground">{p.type}</td>
+                  <td className="px-md py-sm font-mono text-muted-foreground">{p.def}</td>
+                  <td className="px-md py-sm text-muted-foreground">{p.desc}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <FigmaMapping id="figma-mapping" nodeId="4820:5638" rows={[
+        ["Card wrapper", "bg-card border border-border rounded-lg shadow-sm", "—", "auto-applied"],
+        ["Padding", "p-md (16px)", "—", "p-md"],
+        ["variant=basic", "Single month", "mode='single'", "mode"],
+        ["variant=range", "Range selection", "mode='range'", "mode"],
+        ["DayCell size=sm", "32×32px", "dayCellSize='sm'", "default"],
+        ["DayCell size=lg", "48×48px", "dayCellSize='lg'", "dayCellSize"],
+        ["Header nav", "IconButton outline 32×32", "—", "button_previous / button_next"],
+      ]} />
+
+      <section id="related" className="space-y-4 pt-xl border-t border-border">
+        <h2 className="font-heading font-semibold text-xl">Related Components</h2>
+        <ul className="list-disc pl-lg space-y-xs typo-paragraph-sm text-muted-foreground">
+          <li><strong>DatePicker</strong> — Wraps Calendar in a Popover for form field usage.</li>
+          <li><strong>DateRangePicker</strong> — 2-month range variant with DatePicker pattern.</li>
         </ul>
       </section>
     </div>
@@ -21459,7 +22619,7 @@ function SpinnerDocs() {
         <p className="text-xs text-muted-foreground font-mono tracking-wide uppercase">Components / Data Display</p>
         <h1 className="typo-heading-2">Spinner</h1>
         <p className="typo-paragraph-base text-muted-foreground max-w-3xl">
-          Animated loading indicator with continuous rotation. Available in three sizes: sm (16px), default (24px), and lg (32px).
+          Animated loading indicator with continuous rotation. Available in three sizes: sm (16px), md (24px), and lg (32px). Supports default and mirrored arc variants.
         </p>
       </header>
 
@@ -21476,12 +22636,23 @@ function SpinnerDocs() {
           <Example
             title="Sizes"
             description="All three spinner sizes side by side."
-            code={`<div className="flex items-center gap-lg">\n  <Spinner size="sm" />\n  <Spinner />\n  <Spinner size="lg" />\n</div>`}
+            code={`<div className="flex items-center gap-lg">\n  <Spinner size="sm" />\n  <Spinner size="md" />\n  <Spinner size="lg" />\n</div>`}
           >
             <div className="flex items-center gap-lg">
               <Spinner size="sm" />
-              <Spinner />
+              <Spinner size="md" />
               <Spinner size="lg" />
+            </div>
+          </Example>
+
+          <Example
+            title="Mirrored variant"
+            description="Arc flipped 180° — for paired dual-spinner UIs (Figma variant=mirrored)."
+            code={`<div className="flex items-center gap-lg">\n  <Spinner size="md" />\n  <Spinner size="md" variant="mirrored" />\n</div>`}
+          >
+            <div className="flex items-center gap-lg">
+              <Spinner size="md" />
+              <Spinner size="md" variant="mirrored" />
             </div>
           </Example>
 
@@ -21542,13 +22713,15 @@ function SpinnerDocs() {
       </section>
 
       <FigmaMapping id="figma-mapping" nodeId="757:154511" rows={[
-        ["Type", "Default", "—", "Default arc direction"],
-        ["Type", "Mirrored", "—", "Mirrored arc direction"],
-        ["Size", "Small (16px)", "size", '"sm" — size-md'],
-        ["Size", "Default (24px)", "size", '"default" — size-xl'],
-        ["Size", "Large (32px)", "size", '"lg" — size-2xl'],
-        ["Color", "Foreground", "—", "text-foreground (#252522)"],
-        ["Animation", "Spin", "—", "animate-spin"],
+        ["variant=default", "Arc clockwise from 12 o'clock", "variant", '"default" (default)'],
+        ["variant=mirrored", "Arc flipped 180° (-scale-y-100 rotate-180)", "variant", '"mirrored"'],
+        ["size=sm", "16×16px", "size", '"sm" — size-md'],
+        ["size=md", "24×24px", "size", '"md" — size-xl (default)'],
+        ["size=lg", "32×32px", "size", '"lg" — size-2xl'],
+        ["Track", "Full circle, opacity 25%", "—", "circle opacity-25"],
+        ["Arc", "131.4°, opacity 75%, rounded ends", "—", "circle strokeDasharray opacity-75"],
+        ["Color", "currentColor (text-foreground)", "className", "text-* to override"],
+        ["Animation", "Continuous rotation", "—", "animate-spin"],
       ]} />
 
       <section id="accessibility" className="space-y-md pt-3xl">
@@ -21679,25 +22852,59 @@ function HoverCardTokensTable() {
  *   Static preview shows hover card content face directly (Rule #34).
  */
 function HoverCardExploreBehavior() {
+  const [variant, setVariant] = useState("profile")
+
   return (
     <div className="rounded-xl border border-border overflow-hidden bg-card">
       <div className="p-4xl flex items-center justify-center min-h-[200px] bg-muted">
-        {/* Uses hoverCardClassNames from hover-card.tsx — single source of truth */}
-        <div className={cn(hoverCardClassNames.content, "pointer-events-none")}>
-          <div className="flex gap-md">
-            <div className="size-10 shrink-0 rounded-full bg-muted border border-border flex items-center justify-center">
-              <span className="typo-paragraph-sm-semibold text-muted-foreground">N</span>
-            </div>
-            <div className="flex flex-col gap-3xs">
-              <p className="typo-paragraph-sm-semibold text-foreground">@nextjs</p>
-              <p className="typo-paragraph-sm text-foreground">The React Framework – created and maintained by @vercel.</p>
-              <p className="typo-paragraph-xs text-muted-foreground">Joined December 2021</p>
-            </div>
-          </div>
-        </div>
+        <HoverCard openDelay={100}>
+          <HoverCardTrigger asChild>
+            {variant === "profile" ? (
+              <a href="#" className="typo-paragraph-sm-semibold underline" onClick={(e) => e.preventDefault()}>@nextjs</a>
+            ) : variant === "simple" ? (
+              <a href="#" className="typo-paragraph-sm-semibold underline" onClick={(e) => e.preventDefault()}>@sproux</a>
+            ) : (
+              <Button variant="ghost">@designer</Button>
+            )}
+          </HoverCardTrigger>
+          <HoverCardContent>
+            {variant === "profile" && (
+              <div className="flex gap-md">
+                <div className="size-10 shrink-0 rounded-full bg-muted border border-border flex items-center justify-center">
+                  <span className="typo-paragraph-sm-semibold text-muted-foreground">N</span>
+                </div>
+                <div className="flex flex-col gap-3xs">
+                  <p className="typo-paragraph-sm-semibold text-foreground">@nextjs</p>
+                  <p className="typo-paragraph-sm text-foreground">The React Framework – created and maintained by @vercel.</p>
+                  <p className="typo-paragraph-xs text-muted-foreground">Joined December 2021</p>
+                </div>
+              </div>
+            )}
+            {variant === "simple" && (
+              <div className="space-y-2xs">
+                <h4 className="typo-paragraph-sm-semibold">SprouX Design System</h4>
+                <p className="typo-paragraph-xs text-muted-foreground">A comprehensive design system built with React, Tailwind CSS v4, and Radix UI.</p>
+              </div>
+            )}
+            {variant === "avatar" && (
+              <div className="flex gap-md">
+                <div className="size-10 shrink-0 rounded-full bg-primary flex items-center justify-center text-primary-foreground typo-paragraph-sm-semibold">D</div>
+                <div className="flex flex-col gap-3xs">
+                  <p className="typo-paragraph-sm-semibold text-foreground">Designer</p>
+                  <p className="typo-paragraph-sm text-muted-foreground">Design system engineer. Building components one token at a time.</p>
+                </div>
+              </div>
+            )}
+          </HoverCardContent>
+        </HoverCard>
       </div>
-      <div className="border-t border-border bg-muted p-lg">
-        <p className="typo-paragraph-xs text-muted-foreground">Figma (303:246487): No variant properties. Content r=8 (rounded-lg), p=8 (p-xs), border, bg-card, shadow. Inner content gap=16 (gap-md), text stack gap=4 (gap-3xs).</p>
+      <div className="border-t border-border p-lg space-y-md">
+        <PropertyTabs label="Content" value={variant} onChange={setVariant} options={[
+          { value: "profile", label: "Profile" },
+          { value: "simple", label: "Simple" },
+          { value: "avatar", label: "With Avatar" },
+        ]} />
+        <p className="typo-paragraph-xs text-muted-foreground">Hover the trigger to open the card.</p>
       </div>
     </div>
   )
@@ -21749,7 +22956,7 @@ function HoverCardDocs() {
     </div>
   </HoverCardContent>
 </HoverCard>`}>
-            <div className="w-64 rounded-lg border border-border bg-card p-xs shadow pointer-events-none">
+            <div className="w-[360px] rounded-lg border border-border bg-card p-xs shadow-sm pointer-events-none">
               <div className="space-y-2">
                 <h4 className="text-sm font-semibold">SprouX Design System</h4>
                 <p className="text-xs text-muted-foreground">
@@ -21773,7 +22980,7 @@ function HoverCardDocs() {
     </div>
   </HoverCardContent>
 </HoverCard>`}>
-            <div className="w-72 rounded-lg border border-border bg-card p-xs shadow pointer-events-none">
+            <div className="w-72 rounded-lg border border-border bg-card p-xs shadow-sm pointer-events-none">
               <div className="flex gap-md">
                 <div className="size-10 shrink-0 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-sm font-semibold">D</div>
                 <div className="flex flex-col gap-3xs">
@@ -21790,7 +22997,7 @@ function HoverCardDocs() {
   </HoverCardTrigger>
   <HoverCardContent className="w-80">
     <div className="flex gap-md">
-      <Avatar className="size-10">
+      <Avatar size="md">
         <AvatarFallback>N</AvatarFallback>
       </Avatar>
       <div className="flex flex-col gap-3xs">
@@ -21801,7 +23008,7 @@ function HoverCardDocs() {
     </div>
   </HoverCardContent>
 </HoverCard>`}>
-            <div className="w-80 rounded-lg border border-border bg-card p-xs shadow pointer-events-none">
+            <div className="w-80 rounded-lg border border-border bg-card p-xs shadow-sm pointer-events-none">
               <div className="flex gap-md">
                 <div className="size-10 shrink-0 rounded-full bg-muted border border-border flex items-center justify-center">
                   <span className="typo-paragraph-sm-semibold text-muted-foreground">N</span>
@@ -21987,10 +23194,9 @@ function AspectRatioPropsTable() {
           <table className="w-full text-xs">
             <thead><tr className="bg-muted border-b border-border text-left"><th className="px-md py-sm font-semibold">Prop</th><th className="px-md py-sm font-semibold">Type</th><th className="px-md py-sm font-semibold">Default</th><th className="px-md py-sm font-semibold">Description</th></tr></thead>
             <tbody className="divide-y divide-border">
-              <tr><td className="px-md py-sm font-mono text-primary">ratio</td><td className="px-md py-sm font-mono text-muted-foreground">number</td><td className="px-md py-sm font-mono text-muted-foreground">1</td><td className="px-md py-sm text-muted-foreground">The desired width-to-height ratio (e.g., 16/9, 4/3, 1).</td></tr>
-              <tr><td className="px-md py-sm font-mono text-primary">children</td><td className="px-md py-sm font-mono text-muted-foreground">ReactNode</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Content to render inside the aspect ratio container.</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">ratio</td><td className="px-md py-sm font-mono text-muted-foreground">{`"16:9" | "4:3" | "1:1" | "3:4" | "9:16" | number`}</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Aspect ratio — Figma string preset or custom number (e.g. 16/9).</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">children</td><td className="px-md py-sm font-mono text-muted-foreground">ReactNode</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Media content (img, video). Container applies overflow-hidden + object-cover.</td></tr>
               <tr><td className="px-md py-sm font-mono text-primary">className</td><td className="px-md py-sm font-mono text-muted-foreground">string</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Additional CSS classes applied to the container.</td></tr>
-              <tr><td className="px-md py-sm font-mono text-primary">asChild</td><td className="px-md py-sm font-mono text-muted-foreground">boolean</td><td className="px-md py-sm font-mono text-muted-foreground">false</td><td className="px-md py-sm text-muted-foreground">Merge props onto the child element instead of rendering a wrapper div.</td></tr>
             </tbody>
           </table>
         </div>
@@ -22000,42 +23206,39 @@ function AspectRatioPropsTable() {
 }
 
 function AspectRatioExploreBehavior() {
-  const [ratio, setRatio] = useState("16 / 9")
+  // Figma presets: "16:9" | "4:3" | "1:1" | "3:4" | "9:16"
+  const [ratio, setRatio] = useState<"16:9" | "4:3" | "1:1" | "3:4" | "9:16">("16:9")
 
-  const ratioMap: Record<string, number> = {
-    "16 / 9": 16 / 9,
-    "4 / 3": 4 / 3,
-    "1 / 1": 1,
-    "21 / 9": 21 / 9,
-    "3 / 4": 3 / 4,
-    "9 / 16": 9 / 16,
-  }
-
-  const ratioLabel: Record<string, string> = {
-    "16 / 9": "16:9",
-    "4 / 3": "4:3",
-    "1 / 1": "1:1",
-    "21 / 9": "21:9",
-    "3 / 4": "3:4",
-    "9 / 16": "9:16",
+  const ratioValue: Record<string, number> = {
+    "16:9": 16 / 9,
+    "4:3":  4 / 3,
+    "1:1":  1,
+    "3:4":  3 / 4,
+    "9:16": 9 / 16,
   }
 
   return (
     <div className="rounded-xl border border-border overflow-hidden bg-card">
-      <div className="p-xl flex items-center justify-center min-h-[300px] bg-muted">
+      <div className="p-xl flex items-center justify-center min-h-[300px] bg-card-subtle">
         <div className="w-[320px]">
-          <AspectRatio ratio={ratioMap[ratio]} className="bg-muted rounded-lg flex items-center justify-center border border-border">
+          <AspectRatio ratio={ratio} className="bg-card rounded-lg flex items-center justify-center border border-border">
             <div className="text-center">
-              <p className="typo-paragraph-base-semibold text-foreground">{ratioLabel[ratio]}</p>
+              <p className="typo-paragraph-base-semibold text-foreground">{ratio}</p>
               <p className="typo-paragraph-sm text-muted-foreground">
-                {Math.round(320)}×{Math.round(320 / ratioMap[ratio])}px
+                320×{Math.round(320 / ratioValue[ratio])}px
               </p>
             </div>
           </AspectRatio>
         </div>
       </div>
       <div className="border-t border-border p-lg space-y-md">
-        <PropertyTabs label="Ratio" value={ratio} onChange={setRatio} options={Object.keys(ratioMap).map(r => [r, `${ratioLabel[r]} (${r})`])} />
+        <PropertyTabs label="ratio" value={ratio} onChange={(v) => setRatio(v as typeof ratio)} options={[
+          { value: "16:9", label: "16:9" },
+          { value: "4:3",  label: "4:3" },
+          { value: "1:1",  label: "1:1" },
+          { value: "3:4",  label: "3:4" },
+          { value: "9:16", label: "9:16" },
+        ]} />
       </div>
     </div>
   )
@@ -22087,10 +23290,10 @@ function AspectRatioDocs() {
         <Example
           title="16:9 Widescreen"
           description="Standard widescreen ratio for videos and hero images."
-          code={`<div className="w-[300px]">\n  <AspectRatio ratio={16 / 9}>\n    <div className="flex size-full items-center justify-center rounded-md bg-muted text-sm text-muted-foreground">\n      16:9\n    </div>\n  </AspectRatio>\n</div>`}
+          code={`<div className="w-[300px]">\n  <AspectRatio ratio="16:9">\n    <div className="flex size-full items-center justify-center rounded-md bg-muted text-sm text-muted-foreground">\n      16:9\n    </div>\n  </AspectRatio>\n</div>`}
         >
           <div className="w-[300px]">
-            <AspectRatio ratio={16 / 9}>
+            <AspectRatio ratio="16:9">
               <div className="flex size-full items-center justify-center rounded-md bg-muted text-sm text-muted-foreground">
                 16:9
               </div>
@@ -22101,10 +23304,10 @@ function AspectRatioDocs() {
         <Example
           title="1:1 Square"
           description="Perfect square for avatars, thumbnails, or profile images."
-          code={`<div className="w-[150px]">\n  <AspectRatio ratio={1}>\n    <div className="flex size-full items-center justify-center rounded-md bg-primary text-primary-foreground text-sm">\n      1:1\n    </div>\n  </AspectRatio>\n</div>`}
+          code={`<div className="w-[150px]">\n  <AspectRatio ratio="1:1">\n    <div className="flex size-full items-center justify-center rounded-md bg-primary text-primary-foreground text-sm">\n      1:1\n    </div>\n  </AspectRatio>\n</div>`}
         >
           <div className="w-[150px]">
-            <AspectRatio ratio={1}>
+            <AspectRatio ratio="1:1">
               <div className="flex size-full items-center justify-center rounded-md bg-primary text-primary-foreground text-sm">
                 1:1
               </div>
@@ -22115,10 +23318,10 @@ function AspectRatioDocs() {
         <Example
           title="4:3 Classic"
           description="Classic photo and older video format ratio."
-          code={`<div className="w-[250px]">\n  <AspectRatio ratio={4 / 3}>\n    <div className="flex size-full items-center justify-center rounded-md bg-muted text-sm text-muted-foreground">\n      4:3\n    </div>\n  </AspectRatio>\n</div>`}
+          code={`<div className="w-[250px]">\n  <AspectRatio ratio="4:3">\n    <div className="flex size-full items-center justify-center rounded-md bg-muted text-sm text-muted-foreground">\n      4:3\n    </div>\n  </AspectRatio>\n</div>`}
         >
           <div className="w-[250px]">
-            <AspectRatio ratio={4 / 3}>
+            <AspectRatio ratio="4:3">
               <div className="flex size-full items-center justify-center rounded-md bg-muted text-sm text-muted-foreground">
                 4:3
               </div>
@@ -22127,16 +23330,44 @@ function AspectRatioDocs() {
         </Example>
 
         <Example
+          title="3:4 Portrait"
+          description="Portrait ratio for mobile-first content and story formats."
+          code={`<div className="w-[150px]">\n  <AspectRatio ratio="3:4">\n    <div className="flex size-full items-center justify-center rounded-md bg-muted text-sm text-muted-foreground">\n      3:4\n    </div>\n  </AspectRatio>\n</div>`}
+        >
+          <div className="w-[150px]">
+            <AspectRatio ratio="3:4">
+              <div className="flex size-full items-center justify-center rounded-md bg-muted text-sm text-muted-foreground">
+                3:4
+              </div>
+            </AspectRatio>
+          </div>
+        </Example>
+
+        <Example
+          title="9:16 Vertical"
+          description="Full vertical ratio for stories, reels, and mobile video."
+          code={`<div className="w-[100px]">\n  <AspectRatio ratio="9:16">\n    <div className="flex size-full items-center justify-center rounded-md bg-muted text-sm text-muted-foreground">\n      9:16\n    </div>\n  </AspectRatio>\n</div>`}
+        >
+          <div className="w-[100px]">
+            <AspectRatio ratio="9:16">
+              <div className="flex size-full items-center justify-center rounded-md bg-muted text-sm text-muted-foreground">
+                9:16
+              </div>
+            </AspectRatio>
+          </div>
+        </Example>
+
+        <Example
           title="With Image"
           description="Image fills the aspect ratio container using object-cover."
-          code={`<div className="w-[300px]">\n  <AspectRatio ratio={16 / 9}>\n    <img\n      src="https://images.unsplash.com/photo-1588345921523-c2dcdb7f1dcd?w=800&dpr=2&q=80"\n      alt="Photo by Drew Beamer"\n      className="size-full rounded-md object-cover"\n    />\n  </AspectRatio>\n</div>`}
+          code={`<div className="w-[300px]">\n  <AspectRatio ratio="16:9">\n    <img\n      src="..."\n      alt="Photo"\n      className="size-full object-cover"\n    />\n  </AspectRatio>\n</div>`}
         >
           <div className="w-[300px]">
-            <AspectRatio ratio={16 / 9}>
+            <AspectRatio ratio="16:9">
               <img
                 src="https://images.unsplash.com/photo-1588345921523-c2dcdb7f1dcd?w=800&dpr=2&q=80"
                 alt="Photo by Drew Beamer"
-                className="size-full rounded-md object-cover"
+                className="size-full object-cover"
               />
             </AspectRatio>
           </div>
@@ -22192,11 +23423,12 @@ function AspectRatioDocs() {
       </section>
 
       {/* ---- Figma Mapping ---- */}
-      <FigmaMapping id="figma-mapping" nodeId="842:52053" rows={[
-        ["Ratio", "16:9 (Widescreen)", "ratio", "{16 / 9}"],
-        ["Ratio", "4:3 (Classic)", "ratio", "{4 / 3}"],
-        ["Ratio", "1:1 (Square)", "ratio", "{1}"],
-        ["Ratio", "21:9 (Ultrawide)", "ratio", "{21 / 9}"],
+      <FigmaMapping id="figma-mapping" nodeId="4796:36660" rows={[
+        ["Ratio", "9:16 (Vertical)", "ratio", `"9:16"`],
+        ["Ratio", "16:9 (Widescreen)", "ratio", `"16:9"`],
+        ["Ratio", "1:1 (Square)", "ratio", `"1:1"`],
+        ["Ratio", "3:4 (Portrait)", "ratio", `"3:4"`],
+        ["Ratio", "4:3 (Classic)", "ratio", `"4:3"`],
         ["Container", "Radix primitive", "AspectRatio", "Constrains child to width/height ratio"],
         ["Child Content", "Image / Video / Placeholder", "children", "size-full object-cover for images"],
       ]} />
@@ -22298,6 +23530,8 @@ function ContextMenuDocs() {
   const [showBookmarks, setShowBookmarks] = useState(true)
   const [showUrls, setShowUrls] = useState(false)
   const [person, setPerson] = useState("pedro")
+  const [showShortcuts, setShowShortcuts] = useState(true)
+  const [showSubmenu, setShowSubmenu] = useState(true)
 
   return (
     <div className="space-y-xl">
@@ -22321,24 +23555,37 @@ function ContextMenuDocs() {
                 Right click here
               </ContextMenuTrigger>
               <ContextMenuContent className="w-56">
-                <ContextMenuItem>Back <ContextMenuShortcut>⌘[</ContextMenuShortcut></ContextMenuItem>
-                <ContextMenuItem>Forward <ContextMenuShortcut>⌘]</ContextMenuShortcut></ContextMenuItem>
-                <ContextMenuItem>Reload <ContextMenuShortcut>⌘R</ContextMenuShortcut></ContextMenuItem>
-                <ContextMenuSeparator />
-                <ContextMenuSub>
-                  <ContextMenuSubTrigger>More Tools</ContextMenuSubTrigger>
-                  <ContextMenuSubContent className="w-48">
-                    <ContextMenuItem>Save Page As…</ContextMenuItem>
-                    <ContextMenuItem>Create Shortcut…</ContextMenuItem>
-                  </ContextMenuSubContent>
-                </ContextMenuSub>
+                <ContextMenuItem>
+                  Back {showShortcuts && <ContextMenuShortcut>⌘[</ContextMenuShortcut>}
+                </ContextMenuItem>
+                <ContextMenuItem>
+                  Forward {showShortcuts && <ContextMenuShortcut>⌘]</ContextMenuShortcut>}
+                </ContextMenuItem>
+                <ContextMenuItem>
+                  Reload {showShortcuts && <ContextMenuShortcut>⌘R</ContextMenuShortcut>}
+                </ContextMenuItem>
+                {showSubmenu && (
+                  <>
+                    <ContextMenuSeparator />
+                    <ContextMenuSub>
+                      <ContextMenuSubTrigger>More Tools</ContextMenuSubTrigger>
+                      <ContextMenuSubContent className="w-48">
+                        <ContextMenuItem>Save Page As…</ContextMenuItem>
+                        <ContextMenuItem>Create Shortcut…</ContextMenuItem>
+                      </ContextMenuSubContent>
+                    </ContextMenuSub>
+                  </>
+                )}
                 <ContextMenuSeparator />
                 <ContextMenuItem>Inspect</ContextMenuItem>
               </ContextMenuContent>
             </ContextMenu>
           </div>
-          <div className="border-t border-border bg-muted p-lg">
-            <p className="typo-paragraph-xs text-muted-foreground">Right-click the dashed area to open. Figma: bg-card, border-border, rounded-md, shadow-md. Items: rounded-md, focus:bg-accent, gap-xs.</p>
+          <div className="border-t border-border p-lg space-y-md">
+            <div className="flex flex-wrap gap-lg">
+              <PropertyToggle label="Show Shortcuts" checked={showShortcuts} onChange={setShowShortcuts} />
+              <PropertyToggle label="Show Submenu" checked={showSubmenu} onChange={setShowSubmenu} />
+            </div>
           </div>
         </div>
       </section>
@@ -22558,6 +23805,75 @@ const navigationMenuSections: TocSection[] = [
   { id: "related", label: "Related Components" },
 ]
 
+function NavigationMenuExploreBehavior() {
+  const [showRichCard, setShowRichCard] = useState(true)
+
+  return (
+    <div className="rounded-xl border border-border bg-card overflow-visible">
+      <div className="p-4xl pb-lg flex items-start justify-center min-h-[160px] overflow-visible">
+        <NavigationMenu>
+          <NavigationMenuList>
+            <NavigationMenuItem>
+              <NavigationMenuTrigger>Getting started</NavigationMenuTrigger>
+              <NavigationMenuContent>
+                <ul className={cn("grid gap-xs p-xs", showRichCard ? "md:w-[400px] lg:w-[500px] lg:grid-cols-[.75fr_1fr]" : "w-[300px]")}>
+                  {showRichCard && (
+                    <li className="row-span-3">
+                      <NavigationMenuLink asChild>
+                        <a className="flex h-full w-full select-none flex-col justify-end rounded-lg bg-gradient-to-b from-muted/50 to-muted p-xl no-underline outline-none focus:shadow-md" href="#" onClick={(e) => e.preventDefault()}>
+                          <div className="mb-xs mt-md typo-paragraph-base-semibold">SprouX DS</div>
+                          <p className="typo-paragraph-xs text-muted-foreground">Beautifully designed components built with Radix UI and Tailwind CSS.</p>
+                        </a>
+                      </NavigationMenuLink>
+                    </li>
+                  )}
+                  <li>
+                    <NavigationMenuLink href="#" onClick={(e) => e.preventDefault()}>
+                      <NavigationMenuLinkTitle>Introduction</NavigationMenuLinkTitle>
+                      <NavigationMenuLinkDescription>Re-usable components built using Radix UI and Tailwind CSS.</NavigationMenuLinkDescription>
+                    </NavigationMenuLink>
+                  </li>
+                  <li>
+                    <NavigationMenuLink href="#" onClick={(e) => e.preventDefault()}>
+                      <NavigationMenuLinkTitle>Installation</NavigationMenuLinkTitle>
+                      <NavigationMenuLinkDescription>How to install dependencies and structure your app.</NavigationMenuLinkDescription>
+                    </NavigationMenuLink>
+                  </li>
+                </ul>
+              </NavigationMenuContent>
+            </NavigationMenuItem>
+            <NavigationMenuItem>
+              <NavigationMenuTrigger>Components</NavigationMenuTrigger>
+              <NavigationMenuContent>
+                <ul className="grid w-[400px] gap-sm p-md md:w-[500px] md:grid-cols-2">
+                  {[
+                    { title: "Alert Dialog", desc: "A modal dialog that interrupts the user." },
+                    { title: "Hover Card", desc: "For sighted users to preview content." },
+                    { title: "Progress", desc: "Displays an indicator of completion." },
+                    { title: "Tabs", desc: "Organize content into tabbed panels." },
+                  ].map(({ title, desc }) => (
+                    <li key={title}>
+                      <NavigationMenuLink href="#" onClick={(e) => e.preventDefault()}>
+                        <NavigationMenuLinkTitle>{title}</NavigationMenuLinkTitle>
+                        <NavigationMenuLinkDescription>{desc}</NavigationMenuLinkDescription>
+                      </NavigationMenuLink>
+                    </li>
+                  ))}
+                </ul>
+              </NavigationMenuContent>
+            </NavigationMenuItem>
+          </NavigationMenuList>
+        </NavigationMenu>
+      </div>
+      <div className="border-t border-border p-lg space-y-md">
+        <div className="flex flex-wrap gap-lg">
+          <PropertyToggle label="Rich Card Panel" checked={showRichCard} onChange={setShowRichCard} />
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function NavigationMenuDocs() {
   return (
     <div className="space-y-xl">
@@ -22575,81 +23891,13 @@ function NavigationMenuDocs() {
       {/* ---- Explore Behavior ---- */}
       <section id="explore-behavior" className="space-y-4">
         <h2 className="font-heading font-semibold text-xl">Explore Behavior</h2>
-        <div className="rounded-xl border border-border bg-background overflow-visible">
-          <div className="p-4xl pb-lg flex items-start justify-center min-h-[160px] overflow-visible">
-            <NavigationMenu>
-              <NavigationMenuList>
-                <NavigationMenuItem>
-                  <NavigationMenuTrigger>Getting started</NavigationMenuTrigger>
-                  <NavigationMenuContent>
-                    <ul className="grid gap-sm p-md md:w-[400px] lg:w-[500px] lg:grid-cols-[.75fr_1fr]">
-                      <li className="row-span-3">
-                        <NavigationMenuLink asChild>
-                          <a className="flex h-full w-full select-none flex-col justify-end rounded-lg bg-gradient-to-b from-muted/50 to-muted p-xl no-underline outline-none focus:shadow-md" href="#">
-                            <div className="mb-xs mt-md typo-paragraph-base-semibold">SprouX DS</div>
-                            <p className="typo-paragraph-xs text-muted-foreground">Beautifully designed components built with Radix UI and Tailwind CSS.</p>
-                          </a>
-                        </NavigationMenuLink>
-                      </li>
-                      <li>
-                        <NavigationMenuLink asChild>
-                          <a className="block select-none space-y-3xs rounded-md p-sm leading-none no-underline outline-none transition-colors hover:bg-accent focus:bg-accent" href="#">
-                            <div className="typo-paragraph-sm-semibold">Introduction</div>
-                            <p className="typo-paragraph-xs text-muted-foreground">Re-usable components built using Radix UI and Tailwind CSS.</p>
-                          </a>
-                        </NavigationMenuLink>
-                      </li>
-                      <li>
-                        <NavigationMenuLink asChild>
-                          <a className="block select-none space-y-3xs rounded-md p-sm leading-none no-underline outline-none transition-colors hover:bg-accent focus:bg-accent" href="#">
-                            <div className="typo-paragraph-sm-semibold">Installation</div>
-                            <p className="typo-paragraph-xs text-muted-foreground">How to install dependencies and structure your app.</p>
-                          </a>
-                        </NavigationMenuLink>
-                      </li>
-                    </ul>
-                  </NavigationMenuContent>
-                </NavigationMenuItem>
-                <NavigationMenuItem>
-                  <NavigationMenuTrigger>Components</NavigationMenuTrigger>
-                  <NavigationMenuContent>
-                    <ul className="grid w-[400px] gap-sm p-md md:w-[500px] md:grid-cols-2">
-                      {[
-                        { title: "Alert Dialog", desc: "A modal dialog that interrupts the user." },
-                        { title: "Hover Card", desc: "For sighted users to preview content." },
-                        { title: "Progress", desc: "Displays an indicator of completion." },
-                        { title: "Tabs", desc: "Organize content into tabbed panels." },
-                      ].map(({ title, desc }) => (
-                        <li key={title}>
-                          <NavigationMenuLink asChild>
-                            <a className="block select-none space-y-3xs rounded-md p-sm leading-none no-underline outline-none transition-colors hover:bg-accent focus:bg-accent" href="#">
-                              <div className="typo-paragraph-sm-semibold">{title}</div>
-                              <p className="typo-paragraph-xs text-muted-foreground">{desc}</p>
-                            </a>
-                          </NavigationMenuLink>
-                        </li>
-                      ))}
-                    </ul>
-                  </NavigationMenuContent>
-                </NavigationMenuItem>
-                <NavigationMenuItem>
-                  <NavigationMenuLink className={navigationMenuTriggerStyle()} href="#">
-                    Documentation
-                  </NavigationMenuLink>
-                </NavigationMenuItem>
-              </NavigationMenuList>
-            </NavigationMenu>
-          </div>
-          <div className="border-t border-border bg-muted p-lg rounded-b-xl">
-            <p className="typo-paragraph-xs text-muted-foreground">Click triggers to open dropdown content panels. Figma component (294:233298) uses Ghost Button instances with rounded-lg (8px), text-muted-foreground default, hover:bg-accent.</p>
-          </div>
-        </div>
+        <NavigationMenuExploreBehavior />
       </section>
 
       {/* ---- Installation ---- */}
       <InstallationSection
         deps={`pnpm add @radix-ui/react-navigation-menu`}
-        importCode={`import { NavigationMenu, NavigationMenuList, NavigationMenuItem, NavigationMenuTrigger, NavigationMenuContent, NavigationMenuLink } from "@/components/ui/navigation-menu"`}
+        importCode={`import {\n  NavigationMenu,\n  NavigationMenuList,\n  NavigationMenuItem,\n  NavigationMenuTrigger,\n  NavigationMenuContent,\n  NavigationMenuLink,\n  NavigationMenuLinkTitle,\n  NavigationMenuLinkDescription,\n  navigationMenuTriggerStyle,\n} from "@/components/ui/navigation-menu"`}
       />
 
       <section id="examples" className="space-y-6 pt-xl border-t border-border">
@@ -22659,20 +23907,18 @@ function NavigationMenuDocs() {
         <Example
           title="With dropdown content"
           description="Navigation items with rich dropdown panels. Click trigger to open."
-          code={`<NavigationMenu viewport={false}>\n  <NavigationMenuList>\n    <NavigationMenuItem>\n      <NavigationMenuTrigger>Getting started</NavigationMenuTrigger>\n      <NavigationMenuContent>\n        <ul className="grid gap-sm p-md w-[400px]">\n          <li>\n            <NavigationMenuLink asChild>\n              <a href="/docs">Introduction</a>\n            </NavigationMenuLink>\n          </li>\n        </ul>\n      </NavigationMenuContent>\n    </NavigationMenuItem>\n  </NavigationMenuList>\n</NavigationMenu>`}
+          code={`<NavigationMenu viewport={false}>\n  <NavigationMenuList>\n    <NavigationMenuItem>\n      <NavigationMenuTrigger>Getting started</NavigationMenuTrigger>\n      <NavigationMenuContent>\n        <ul className="grid gap-xs p-xs w-[400px]">\n          <li>\n            <NavigationMenuLink asChild>\n              <a href="/docs">Introduction</a>\n            </NavigationMenuLink>\n          </li>\n        </ul>\n      </NavigationMenuContent>\n    </NavigationMenuItem>\n  </NavigationMenuList>\n</NavigationMenu>`}
         >
           <NavigationMenu viewport={false}>
             <NavigationMenuList>
               <NavigationMenuItem>
                 <NavigationMenuTrigger>Getting started</NavigationMenuTrigger>
                 <NavigationMenuContent>
-                  <ul className="grid gap-sm p-md w-[350px]">
+                  <ul className="grid gap-xs p-xs w-[350px]">
                     <li>
-                      <NavigationMenuLink asChild>
-                        <a className="block select-none space-y-3xs rounded-md p-sm leading-none no-underline outline-none transition-colors hover:bg-accent focus:bg-accent" href="#">
-                          <div className="typo-paragraph-sm-semibold">Introduction</div>
-                          <p className="typo-paragraph-xs text-muted-foreground">Re-usable components for your applications.</p>
-                        </a>
+                      <NavigationMenuLink href="#">
+                        <NavigationMenuLinkTitle>Introduction</NavigationMenuLinkTitle>
+                        <NavigationMenuLinkDescription>Re-usable components for your applications.</NavigationMenuLinkDescription>
                       </NavigationMenuLink>
                     </li>
                   </ul>
@@ -22935,8 +24181,12 @@ function MenubarDocs() {
               </MenubarMenu>
             </Menubar>
           </div>
-          <div className="border-t border-border bg-muted p-lg">
-            <p className="typo-paragraph-xs text-muted-foreground">Click on File, Edit, View, or Profiles to open dropdown menus. No Figma variant properties — code-only component following DropdownMenu/ContextMenu pattern.</p>
+          <div className="border-t border-border p-lg space-y-md">
+            <div className="flex flex-wrap gap-lg">
+              <PropertyToggle label="Show Bookmarks" checked={showBookmarks} onChange={setShowBookmarks} />
+              <PropertyToggle label="Show Full URLs" checked={showFullUrls} onChange={setShowFullUrls} />
+            </div>
+            <p className="typo-paragraph-xs text-muted-foreground">Toggles sync with checkboxes in the View menu.</p>
           </div>
         </div>
       </section>
@@ -23517,6 +24767,197 @@ const sidebarSections: TocSection[] = [
   { id: "related", label: "Related Components" },
 ]
 
+const sidebarBehaviorTabs = [
+  { value: "items", label: "Sidebar Items" },
+  { value: "sub-items", label: "2nd Level Items" },
+  { value: "sidebar", label: "Full Sidebar" },
+]
+
+function SidebarItemsTab() {
+  const [state, setState] = useState<"default" | "hover" | "active" | "active-hover" | "focus" | "active-focus">("default")
+  const [variant, setVariant] = useState<"base" | "badge" | "dropdown" | "expanded" | "collapsed">("base")
+
+  const isActive = state === "active" || state === "active-focus"
+  const isActiveHover = state === "active-hover"
+  const isHover = state === "hover"
+  const isFocus = state === "focus" || state === "active-focus"
+  const isCollapsed = variant === "collapsed"
+
+  const focusRing = "ring-[3px] ring-sidebar-ring outline-none"
+
+  const itemCls = cn(
+    "flex items-center rounded-md typo-paragraph-sm text-sidebar-foreground",
+    isCollapsed ? "size-[36px] justify-center" : "gap-xs px-sm h-[32px] w-full",
+    isActive ? "bg-sidebar-accent font-semibold" : isActiveHover ? "bg-sidebar-accent-hover font-semibold" : isHover ? "bg-sidebar-accent-hover" : "",
+    isFocus && focusRing,
+  )
+
+  return (
+    <>
+      <div className="p-4xl flex items-center justify-center min-h-[160px] bg-muted">
+        {isCollapsed ? (
+          /* Collapsed: just the icon-only button, centered */
+          <div className={itemCls}>
+            <div className="size-[20px] rounded-md bg-sidebar-accent-hover" />
+          </div>
+        ) : (
+          /* Expanded: full-width item in 200px container */
+          <div className="w-[200px]">
+            <div className={itemCls}>
+              <div className="flex items-center gap-xs flex-1 min-w-0">
+                <div className="size-[20px] rounded-md bg-sidebar-accent-hover shrink-0" />
+                <span className="truncate">Dashboard</span>
+              </div>
+              {variant === "badge" && state !== "default" && (
+                <div className="flex items-center justify-center shrink-0 min-h-[24px] px-xs py-[3px] rounded-lg">
+                  <span className="font-semibold text-sidebar-foreground text-[12px] leading-[16px]">12</span>
+                </div>
+              )}
+              {variant === "dropdown" && <ChevronDown className="size-sm text-sidebar-foreground shrink-0" />}
+              {variant === "expanded" && <ChevronDown className="size-sm text-sidebar-foreground shrink-0 rotate-180" />}
+            </div>
+          </div>
+        )}
+      </div>
+      <div className="border-t border-border p-lg space-y-md">
+        <PropertyTabs label="State" value={state} onChange={(v) => setState(v as typeof state)} options={[
+          { value: "default", label: "Default" },
+          { value: "hover", label: "Hover" },
+          { value: "active", label: "Active" },
+          { value: "active-hover", label: "Active Hover" },
+          { value: "focus", label: "Focus" },
+          { value: "active-focus", label: "Active Focus" },
+        ]} />
+        <PropertyTabs label="Variant" value={variant} onChange={(v) => setVariant(v as typeof variant)} options={[
+          { value: "base", label: "Base" },
+          { value: "badge", label: "Badge" },
+          { value: "dropdown", label: "Dropdown" },
+          { value: "expanded", label: "Expanded" },
+          { value: "collapsed", label: "Collapsed" },
+        ]} />
+      </div>
+    </>
+  )
+}
+
+function SidebarSubItemsTab() {
+  const [state, setState] = useState<"default" | "active">("default")
+  const isActive = state === "active"
+
+  return (
+    <>
+      <div className="p-4xl flex items-center justify-center min-h-[200px] bg-muted">
+        <div className="w-[200px] flex flex-col">
+          {/* Parent item (1st level) — for context */}
+          <div className="flex items-center gap-xs rounded-md px-sm py-2xs typo-paragraph-sm text-sidebar-foreground bg-sidebar-accent font-semibold mb-2xs">
+            <div className="size-[20px] rounded-md bg-sidebar-accent-hover shrink-0" />
+            Getting Started
+          </div>
+          {/* 2nd level sub-items */}
+          <SidebarMenuSub className="group-data-[collapsible=icon]:flex">
+            {["Introduction", "Installation", "Configuration"].map((item, i) => (
+              <SidebarMenuSubItem key={item}>
+                <SidebarMenuSubButton isActive={isActive && i === 0}>
+                  {item}
+                </SidebarMenuSubButton>
+              </SidebarMenuSubItem>
+            ))}
+          </SidebarMenuSub>
+        </div>
+      </div>
+      <div className="border-t border-border p-lg space-y-md">
+        <PropertyTabs label="State" value={state} onChange={(v) => setState(v as typeof state)} options={[
+          { value: "default", label: "Default" },
+          { value: "active", label: "Active" },
+        ]} />
+        <p className="typo-paragraph-xs text-muted-foreground">Vertical line connector = <code>border-l border-sidebar-border</code> trên container. Active state highlight item đầu tiên.</p>
+      </div>
+    </>
+  )
+}
+
+function SidebarFullTab() {
+  const [activeItem, setActiveItem] = useState("Dashboard")
+  const [collapsed, setCollapsed] = useState(false)
+
+  const items = ["Dashboard", "Analytics", "Settings", "Profile"]
+
+  return (
+    <>
+      <div className="p-4xl flex items-start justify-center min-h-[280px] bg-muted">
+        <div className={cn(
+          "flex flex-col bg-sidebar border border-sidebar-border shadow rounded-lg overflow-hidden transition-all duration-200",
+          collapsed ? "w-[48px]" : "w-[240px]"
+        )}>
+          {/* Header */}
+          <div className={cn(
+            "flex items-center border-b border-sidebar-border shrink-0",
+            collapsed ? "justify-center p-xs" : "gap-xs px-sm py-xs"
+          )}>
+            {!collapsed && <p className="typo-paragraph-sm-semibold text-sidebar-foreground flex-1">My App</p>}
+            <button type="button" onClick={() => setCollapsed(!collapsed)}
+              className="size-[28px] flex items-center justify-center rounded-md hover:bg-sidebar-accent-hover text-sidebar-foreground shrink-0">
+              <PanelLeft className="size-md" />
+            </button>
+          </div>
+          {/* Menu */}
+          <div className="flex flex-col gap-[2px] p-xs flex-1">
+            {!collapsed && <p className="typo-paragraph-xs text-[#afafab] px-sm py-[7px]">Navigation</p>}
+            {items.map((item) => (
+              <button key={item} type="button" onClick={() => setActiveItem(item)}
+                className={cn(
+                  "flex items-center rounded-md typo-paragraph-sm text-sidebar-foreground transition-colors",
+                  collapsed
+                    ? "size-[32px] justify-center"
+                    : "gap-xs px-sm py-2xs w-full text-left",
+                  activeItem === item ? "bg-sidebar-accent font-semibold" : "hover:bg-sidebar-accent-hover"
+                )}>
+                <div className="size-[20px] rounded-md bg-sidebar-accent-hover shrink-0" />
+                {!collapsed && item}
+              </button>
+            ))}
+          </div>
+          {!collapsed && (
+            <div className="border-t border-sidebar-border px-sm py-xs">
+              <p className="typo-paragraph-xs text-muted-foreground">v1.0.0</p>
+            </div>
+          )}
+        </div>
+      </div>
+      <div className="border-t border-border p-lg space-y-md">
+        <div className="flex flex-wrap gap-lg">
+          <PropertyToggle label="Collapsed (icon-only)" checked={collapsed} onChange={setCollapsed} />
+        </div>
+      </div>
+    </>
+  )
+}
+
+function SidebarExploreBehavior() {
+  const [tab, setTab] = useState("items")
+
+  return (
+    <div className="rounded-xl border border-border overflow-hidden bg-card">
+      <div className="flex border-b border-border">
+        {sidebarBehaviorTabs.map((t) => (
+          <button key={t.value} onClick={() => setTab(t.value)}
+            className={cn(
+              "px-md py-sm typo-paragraph-sm-medium transition-colors",
+              tab === t.value
+                ? "text-foreground border-b-2 border-primary"
+                : "text-muted-foreground hover:text-foreground"
+            )}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+      {tab === "items" && <SidebarItemsTab />}
+      {tab === "sub-items" && <SidebarSubItemsTab />}
+      {tab === "sidebar" && <SidebarFullTab />}
+    </div>
+  )
+}
+
 function SidebarDocs() {
   return (
     <div className="space-y-xl">
@@ -23531,25 +24972,11 @@ function SidebarDocs() {
         </p>
       </header>
 
-      <Playground
-        controls={[
-          { type: "select", label: "Side", prop: "side", defaultValue: "left", options: [
-            { label: "Left", value: "left" },
-            { label: "Right", value: "right" },
-          ]},
-          { type: "select", label: "Variant", prop: "variant", defaultValue: "sidebar", options: [
-            { label: "Sidebar", value: "sidebar" },
-            { label: "Floating", value: "floating" },
-            { label: "Inset", value: "inset" },
-          ]},
-        ]}
-        render={(p) => (
-          <div className="text-sm text-muted-foreground italic">
-            Sidebar preview requires full page context. See examples below.
-            <br />Current: side={p.side}, variant={p.variant}
-          </div>
-        )}
-      />
+      {/* ---- Explore Behavior ---- */}
+      <section id="explore-behavior" className="space-y-4">
+        <h2 className="font-heading font-semibold text-xl">Explore Behavior</h2>
+        <SidebarExploreBehavior />
+      </section>
 
       {/* ---- Installation ---- */}
       <InstallationSection
@@ -23565,44 +24992,35 @@ function SidebarDocs() {
           description="A simple sidebar with grouped menu items. Toggle with the button or ⌘B."
           code={`<SidebarProvider>\n  <Sidebar>\n    <SidebarHeader>\n      <h3 className="text-sm font-semibold px-2">My App</h3>\n    </SidebarHeader>\n    <SidebarContent>\n      <SidebarGroup>\n        <SidebarGroupLabel>Navigation</SidebarGroupLabel>\n        <SidebarGroupContent>\n          <SidebarMenu>\n            <SidebarMenuItem>\n              <SidebarMenuButton>Dashboard</SidebarMenuButton>\n            </SidebarMenuItem>\n            <SidebarMenuItem>\n              <SidebarMenuButton>Settings</SidebarMenuButton>\n            </SidebarMenuItem>\n          </SidebarMenu>\n        </SidebarGroupContent>\n      </SidebarGroup>\n    </SidebarContent>\n  </Sidebar>\n  <SidebarInset>\n    <header className="flex items-center gap-2 p-4 border-b">\n      <SidebarTrigger />\n      <span className="text-sm">Page Content</span>\n    </header>\n  </SidebarInset>\n</SidebarProvider>`}
         >
-          <div className="w-full border rounded-lg overflow-hidden h-[300px]">
-            <SidebarProvider>
-              <SidebarComponent>
-                <SidebarComponentHeader>
-                  <h3 className="text-sm font-semibold px-2">My App</h3>
-                </SidebarComponentHeader>
-                <SidebarComponentContent>
-                  <SidebarGroup>
-                    <SidebarGroupLabel>Navigation</SidebarGroupLabel>
-                    <SidebarGroupContent>
-                      <SidebarMenu>
-                        <SidebarMenuItem>
-                          <SidebarMenuButton>Dashboard</SidebarMenuButton>
-                        </SidebarMenuItem>
-                        <SidebarMenuItem>
-                          <SidebarMenuButton>Settings</SidebarMenuButton>
-                        </SidebarMenuItem>
-                        <SidebarMenuItem>
-                          <SidebarMenuButton>Profile</SidebarMenuButton>
-                        </SidebarMenuItem>
-                      </SidebarMenu>
-                    </SidebarGroupContent>
-                  </SidebarGroup>
-                </SidebarComponentContent>
-                <SidebarComponentFooter>
-                  <p className="text-xs text-muted-foreground px-2">v1.0.0</p>
-                </SidebarComponentFooter>
-              </SidebarComponent>
-              <SidebarInset>
-                <header className="flex items-center gap-2 p-4 border-b border-border">
-                  <SidebarTrigger />
-                  <span className="text-sm">Page Content</span>
-                </header>
-                <div className="p-4 text-sm text-muted-foreground">
-                  Main content area. Toggle sidebar with the button or ⌘B.
-                </div>
-              </SidebarInset>
-            </SidebarProvider>
+          <div className="w-full border border-border rounded-lg overflow-hidden h-[300px] flex">
+            {/* Static sidebar preview — avoids position:fixed overflow issues */}
+            <div className="flex flex-col bg-sidebar border-r border-sidebar-border w-[240px] shrink-0 h-full">
+              <div className="flex items-center gap-xs px-sm py-xs border-b border-sidebar-border">
+                <h3 className="typo-paragraph-sm-semibold text-sidebar-foreground flex-1">My App</h3>
+                <PanelLeft className="size-md text-sidebar-foreground opacity-50 shrink-0" />
+              </div>
+              <div className="flex flex-col gap-[2px] p-xs flex-1 overflow-y-auto">
+                <p className="typo-paragraph-xs text-[#afafab] px-sm py-[7px]">Navigation</p>
+                {["Dashboard", "Settings", "Profile"].map((item, i) => (
+                  <div key={item} className={cn(
+                    "flex items-center gap-xs rounded-md px-sm py-2xs typo-paragraph-sm text-sidebar-foreground",
+                    i === 0 && "bg-sidebar-accent font-semibold"
+                  )}>{item}</div>
+                ))}
+              </div>
+              <div className="border-t border-sidebar-border px-sm py-xs">
+                <p className="typo-paragraph-xs text-muted-foreground">v1.0.0</p>
+              </div>
+            </div>
+            <div className="flex-1 flex flex-col min-w-0">
+              <header className="flex items-center gap-xs p-md border-b border-border">
+                <PanelLeft className="size-md text-muted-foreground" />
+                <span className="typo-paragraph-sm text-muted-foreground">Page Content</span>
+              </header>
+              <div className="p-md typo-paragraph-sm text-muted-foreground">
+                Main content area. Toggle sidebar with the button or ⌘B.
+              </div>
+            </div>
           </div>
         </Example>
       </section>
@@ -23621,6 +25039,53 @@ function SidebarDocs() {
       </section>
 
 
+      {/* ---- Props ---- */}
+      <section id="props" className="space-y-4 pt-xl border-t border-border">
+        <h2 className="font-heading font-semibold text-xl">Props</h2>
+        {[
+          { component: "Sidebar", props: [
+            { name: "side", type: '"left" | "right"', default: '"left"', desc: "Which side the sidebar appears on." },
+            { name: "variant", type: '"sidebar" | "floating" | "inset"', default: '"sidebar"', desc: "Visual style of the sidebar." },
+            { name: "collapsible", type: '"offcanvas" | "icon" | "none"', default: '"offcanvas"', desc: "How the sidebar collapses." },
+          ]},
+          { component: "SidebarProvider", props: [
+            { name: "defaultOpen", type: "boolean", default: "true", desc: "Initial open state (uncontrolled)." },
+            { name: "open", type: "boolean", default: "—", desc: "Controlled open state." },
+            { name: "onOpenChange", type: "(open: boolean) => void", default: "—", desc: "Callback when open state changes." },
+          ]},
+          { component: "SidebarMenuButton", props: [
+            { name: "isActive", type: "boolean", default: "false", desc: "Marks the item as active (current route)." },
+            { name: "variant", type: '"default" | "outline"', default: '"default"', desc: "Visual variant of the menu button." },
+            { name: "asChild", type: "boolean", default: "false", desc: "Render as child element (e.g. Link)." },
+            { name: "tooltip", type: "string | React.ReactNode", default: "—", desc: "Tooltip shown when sidebar is icon-only." },
+          ]},
+        ].map(({ component, props }) => (
+          <div key={component}>
+            <h3 className="typo-paragraph-sm-semibold text-foreground mb-xs">{component}</h3>
+            <div className="overflow-x-auto rounded-xl border border-border bg-card">
+              <table className="w-full text-xs">
+                <thead><tr className="bg-muted border-b border-border text-left">
+                  <th className="px-md py-sm font-semibold">Prop</th>
+                  <th className="px-md py-sm font-semibold">Type</th>
+                  <th className="px-md py-sm font-semibold">Default</th>
+                  <th className="px-md py-sm font-semibold">Description</th>
+                </tr></thead>
+                <tbody className="divide-y divide-border">
+                  {props.map(p => (
+                    <tr key={p.name}>
+                      <td className="px-md py-sm font-mono text-primary">{p.name}</td>
+                      <td className="px-md py-sm font-mono text-muted-foreground">{p.type}</td>
+                      <td className="px-md py-sm font-mono text-muted-foreground">{p.default}</td>
+                      <td className="px-md py-sm text-muted-foreground">{p.desc}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ))}
+      </section>
+
       {/* ---- Design Tokens ---- */}
       <section id="design-tokens" className="space-y-4 pt-3xl">
         <h2 className="font-heading font-semibold text-xl">Design Tokens</h2>
@@ -23629,10 +25094,12 @@ function SidebarDocs() {
         </p>
         <DesignTokensTable tokens={[
           { token: "bg-sidebar", cssVar: "--sidebar", value: "var(--background)", usage: "Sidebar background" },
-          { token: "text-sidebar-foreground", cssVar: "--sidebar-foreground", value: "var(--foreground)", usage: "Sidebar text" },
-          { token: "border-sidebar-border", cssVar: "--sidebar-border", value: "var(--border)", usage: "Sidebar border" },
-          { token: "ring-sidebar-ring", cssVar: "--sidebar-ring", value: "var(--ring)", usage: "Focus ring" },
-          { token: "bg-sidebar-muted", cssVar: "--sidebar-muted", value: "var(--muted)", usage: "Hover background" },
+          { token: "text-sidebar-foreground", cssVar: "--sidebar-foreground", value: "#252522", usage: "Sidebar text color" },
+          { token: "bg-sidebar-accent-hover", cssVar: "--sidebar-accent-hover", value: "#f7f7f6", usage: "Item hover background" },
+          { token: "bg-sidebar-accent", cssVar: "--sidebar-accent", value: "#f3f3f2", usage: "Item active background" },
+          { token: "text-sidebar-accent-foreground", cssVar: "--sidebar-accent-foreground", value: "#6f6f6a", usage: "Item hover/active text" },
+          { token: "border-sidebar-border", cssVar: "--sidebar-border", value: "#e9e9e7", usage: "Sidebar border" },
+          { token: "ring-sidebar-ring", cssVar: "--sidebar-ring", value: "#e9e9e7", usage: "Focus ring" },
         ]} />
       </section>
 
@@ -23654,7 +25121,7 @@ function SidebarDocs() {
 
                   {/* ---- Figma Mapping ---- */}
       <FigmaMapping id="figma-mapping" rows={[
-        ["Width", "Expanded", "—", "16rem (256px)"],
+        ["Width", "Expanded", "—", "15rem (240px)"],
         ["Width", "Icon only", "—", "3rem (48px)"],
         ["Width", "Mobile", "—", "18rem (288px)"],
         ["Side", "Left (default)", "side", '"left"'],
@@ -23787,7 +25254,7 @@ function TitleSectionTab() {
           description={showDescription ? "Optional description for this section." : undefined}
           badge={showBadge ? <Badge variant="secondary">3</Badge> : undefined}
           tooltip={showTooltip ? <Info className="size-md text-muted-foreground" /> : undefined}
-          decoration={showDecoration ? <TextButton variant="primary" size="default">View all</TextButton> : undefined}
+          decoration={showDecoration ? <TextButton variant="primary" size="md">View all</TextButton> : undefined}
           className="w-full max-w-lg"
         />
       </div>
@@ -23870,7 +25337,7 @@ function TitleCardTab() {
 
 function TitleInputTab() {
   const [type, setType] = useState<"required" | "optional">("required")
-  const [size, setSize] = useState<"normal" | "small">("normal")
+  const [size, setSize] = useState<"md" | "sm">("md")
   const [showDecoration, setShowDecoration] = useState(true)
 
   return (
@@ -23887,7 +25354,7 @@ function TitleInputTab() {
       <div className="border-t border-border p-lg space-y-md">
         <div className="space-y-sm">
           <PropertyTabs label="Type" value={type} options={[{ value: "required", label: "Required" }, { value: "optional", label: "Optional" }]} onChange={v => setType(v as "required" | "optional")} />
-          <PropertyTabs label="Size" value={size} options={[{ value: "normal", label: "Normal" }, { value: "small", label: "Small" }]} onChange={v => setSize(v as "normal" | "small")} />
+          <PropertyTabs label="Size" value={size} options={[{ value: "md", label: "Regular (md)" }, { value: "sm", label: "Small (sm)" }]} onChange={v => setSize(v as "md" | "sm")} />
         </div>
         <div className="flex flex-wrap items-center gap-lg">
           <div className="space-y-xs">
@@ -24016,7 +25483,7 @@ function RightDecorationTab() {
       case "text-select": return <><span className="typo-paragraph-sm text-foreground-subtle">Label</span><div className="bg-input border border-border flex gap-[6px] items-center h-2xl overflow-clip px-xs rounded-lg w-[96px]"><span className="flex-1 typo-paragraph-sm text-foreground truncate">Value</span><ChevronRight className="size-md text-muted-foreground rotate-90" /></div></>
       case "count-character": return <><span>0/{`{number}`}</span><span>characters</span></>
       case "count-word": return <><span>0/{`{number}`}</span><span>words</span></>
-      case "payment-card": return <><div className="bg-card border border-border h-[14px] w-[20px] rounded-[2px] overflow-clip flex items-center justify-center"><span className="text-[6px] font-bold text-destructive">MC</span></div><div className="bg-card border border-border h-[14px] w-[20px] rounded-[2px] overflow-clip flex items-center justify-center"><span className="text-[6px] font-bold text-primary">V</span></div></>
+      case "payment-card": return <><IconMastercard /><IconVisa /></>
       case "icon-button": return <Button size="icon" variant="outline" className="size-2xl"><MoreHorizontal className="size-[18px]" /></Button>
       case "filter": return <><Chip selected>All status</Chip><Chip>Funding</Chip><Chip>Delivering</Chip><Chip>Completed</Chip></>
       default: return <Settings className="size-md" />
@@ -24186,7 +25653,7 @@ function TitlePropsTable() {
             <tbody className="divide-y divide-border">
               <tr><td className="px-md py-sm font-mono text-primary">label</td><td className="px-md py-sm font-mono text-muted-foreground">string (required)</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Input label text</td></tr>
               <tr><td className="px-md py-sm font-mono text-primary">type</td><td className="px-md py-sm font-mono text-muted-foreground">"required" | "optional"</td><td className="px-md py-sm font-mono text-muted-foreground">"required"</td><td className="px-md py-sm text-muted-foreground">Shows (Optional) suffix</td></tr>
-              <tr><td className="px-md py-sm font-mono text-primary">size</td><td className="px-md py-sm font-mono text-muted-foreground">"normal" | "small"</td><td className="px-md py-sm font-mono text-muted-foreground">"normal"</td><td className="px-md py-sm text-muted-foreground">Label text size</td></tr>
+              <tr><td className="px-md py-sm font-mono text-primary">size</td><td className="px-md py-sm font-mono text-muted-foreground">"md" | "sm"</td><td className="px-md py-sm font-mono text-muted-foreground">"md"</td><td className="px-md py-sm text-muted-foreground">Label text size</td></tr>
               <tr><td className="px-md py-sm font-mono text-primary">decoration</td><td className="px-md py-sm font-mono text-muted-foreground">ReactNode</td><td className="px-md py-sm font-mono text-muted-foreground">—</td><td className="px-md py-sm text-muted-foreground">Right decoration (e.g. character count)</td></tr>
             </tbody>
           </table>
@@ -24272,8 +25739,8 @@ function TitleTokensTable() {
     { component: "TitleCard", property: "Title font", token: "typo-paragraph-sm-semibold", value: "Geist 600 14/20" },
     { component: "TitleCard", property: "Title color", token: "text-foreground-subtle", value: "#6f6f6a / slate-700" },
     { component: "TitleCard", property: "Back icon", token: "size-md", value: "16px" },
-    { component: "TitleInput", property: "Label (Normal)", token: "typo-paragraph-sm-medium", value: "Geist 500 14/20" },
-    { component: "TitleInput", property: "Label (Small)", token: "typo-paragraph-xs-medium", value: "Geist 500 12/16" },
+    { component: "TitleInput", property: "Label (md)", token: "typo-paragraph-sm-medium", value: "Geist 500 14/20" },
+    { component: "TitleInput", property: "Label (sm)", token: "typo-paragraph-xs-medium", value: "Geist 500 12/16" },
     { component: "TitleInput", property: "Label color", token: "text-foreground", value: "#252522" },
     { component: "TitleInformation", property: "Large font", token: "typo-paragraph-base-semibold", value: "Geist 600 16/24" },
     { component: "TitleInformation", property: "Default font", token: "typo-paragraph-sm", value: "Geist 400 14/20" },
@@ -24367,7 +25834,7 @@ function TitleSystemDocs() {
   badge={<Badge>12</Badge>}
   decoration={<TextButton>View all</TextButton>}
 />`}>
-            <TitleSection title="Recent Orders" badge={<Badge variant="secondary">12</Badge>} decoration={<TextButton variant="primary" size="default">View all</TextButton>} />
+            <TitleSection title="Recent Orders" badge={<Badge variant="secondary">12</Badge>} decoration={<TextButton variant="primary" size="md">View all</TextButton>} />
           </Example>
 
           <Example title="Card Title" code={`<TitleCard
@@ -24378,7 +25845,7 @@ function TitleSystemDocs() {
             <TitleCard title="Payment Method" showBack onBack={() => {}} badge={<Badge variant="outline">Default</Badge>} />
           </Example>
 
-          <Example title="Input Label" code={`<TitleInput label="Email" type="optional" decoration="0/100 characters" />`}>
+          <Example title="Input Label" code={`<TitleInput label="Email" type="optional" size="md" decoration="0/100 characters" />`}>
             <TitleInput label="Email" type="optional" decoration="0/100 characters" className="w-full" />
           </Example>
 
@@ -24480,8 +25947,10 @@ const componentGroups = [
   { group: "Forms", items: [
     { id: "button", label: "Button" },
     { id: "button-group", label: "Button Group" },
+    { id: "text-button", label: "Text Button" },
     { id: "checkbox", label: "Checkbox" },
     { id: "combobox", label: "Combobox" },
+    { id: "calendar", label: "Calendar" },
     { id: "date-picker", label: "Date Picker" },
     { id: "input", label: "Input" },
     { id: "input-otp", label: "Input OTP" },
@@ -24738,6 +26207,7 @@ function App() {
           {active === "illustrations" && <IllustrationsDocs />}
           {active === "button" && <ButtonDocs />}
           {active === "button-group" && <ButtonGroupDocs />}
+          {active === "text-button" && <TextButtonDocs />}
           {active === "input" && <InputDocs />}
           {active === "textarea" && <TextareaDocs />}
           {active === "select" && <SelectDocs />}
@@ -24774,6 +26244,7 @@ function App() {
           {active === "collapsible" && <CollapsibleDocs />}
           {active === "scroll-area" && <ScrollAreaDocs />}
           {active === "date-picker" && <DatePickerDocs />}
+          {active === "calendar" && <CalendarDocs />}
           {active === "combobox" && <ComboboxDocs />}
           {active === "input-otp" && <InputOTPDocs />}
           {active === "spinner" && <SpinnerDocs />}

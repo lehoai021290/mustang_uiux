@@ -69,14 +69,16 @@ function PaginationLink({
 
 function PaginationPrevious({
   className,
+  disabled,
   ...props
-}: React.ComponentProps<typeof PaginationLink>) {
+}: React.ComponentProps<typeof PaginationLink> & { disabled?: boolean }) {
   return (
     <PaginationLink
       data-slot="pagination-previous"
       aria-label="Go to previous page"
-      size="default"
-      className={cn("gap-xs", className)}
+      aria-disabled={disabled || undefined}
+      size="md"
+      className={cn("gap-xs", disabled && "opacity-50 pointer-events-none", className)}
       {...props}
     >
       <ChevronLeft className="size-md" />
@@ -87,14 +89,16 @@ function PaginationPrevious({
 
 function PaginationNext({
   className,
+  disabled,
   ...props
-}: React.ComponentProps<typeof PaginationLink>) {
+}: React.ComponentProps<typeof PaginationLink> & { disabled?: boolean }) {
   return (
     <PaginationLink
       data-slot="pagination-next"
       aria-label="Go to next page"
-      size="default"
-      className={cn("gap-xs", className)}
+      aria-disabled={disabled || undefined}
+      size="md"
+      className={cn("gap-xs", disabled && "opacity-50 pointer-events-none", className)}
       {...props}
     >
       <span>Next</span>

@@ -1,6 +1,6 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
-import { X } from "lucide-react"
+import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -56,17 +56,27 @@ function Alert({
   className,
   variant,
   inCard,
-  icon: Icon,
+  icon,
   children,
   ...props
 }: React.ComponentProps<"div"> &
   VariantProps<typeof alertVariants> & {
     /** Use when Alert sits inside a Card — removes border, tightens padding */
     inCard?: boolean
-    /** Lucide icon component (e.g., CircleAlert, Info). Renders in left icon slot. */
-    icon?: React.ComponentType<{ className?: string }>
+    /** Override the default icon. Pass null to suppress icon entirely. */
+    icon?: React.ComponentType<{ className?: string }> | null
   }) {
   const isDefault = !variant || variant === "default"
+
+  // Default icons per Figma spec — can be overridden via `icon` prop
+  const defaultIcons: Record<string, React.ComponentType<{ className?: string }>> = {
+    default:     Info,
+    destructive: CircleAlert,
+    success:     CircleCheck,
+    warning:     TriangleAlert,
+    emphasis:    Info,
+  }
+  const ResolvedIcon = icon === null ? null : (icon ?? defaultIcons[variant ?? "default"])
 
   return (
     <div
@@ -83,12 +93,13 @@ function Alert({
       {...props}
     >
       {/* Flex row: icon + content — matches Figma AL depth 1 */}
-      <div className="flex gap-sm w-full">
-        {Icon && (
+      <div className="flex gap-sm w-full items-start">
+        {ResolvedIcon && (
           <div className="shrink-0 mt-[2px]">
-            <Icon className="size-md" />
+            <ResolvedIcon className="size-md" />
           </div>
         )}
+
         {/* Content column — gap-0 between title/desc, mt-xs on action via data-slot */}
         <div className={cn(
           "flex flex-1 flex-col gap-0 min-w-0",
