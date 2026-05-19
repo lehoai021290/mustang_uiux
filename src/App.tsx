@@ -29512,9 +29512,9 @@ function ScreenMainTab() {
               <TitlePage title="Your Concept is Ready! 🎉" subtitle="First, where does your audience spend time?" />
             </div>
             <SlotSection variant="creator" column="1" row="1">
-              <div className="min-h-[120px] rounded-lg border border-dashed border-border bg-muted/30 flex items-center justify-center">
+              <Card className="w-full h-[180px] flex items-center justify-center border-dashed">
                 <span className="typo-paragraph-xs text-muted-foreground">Page Section</span>
-              </div>
+              </Card>
             </SlotSection>
           </ScreenMain>
         </div>
@@ -29552,9 +29552,9 @@ function ScreenDiscoveryTab() {
             </div>
             <SlotSection variant="discovery" column="2" row="1">
               {Array.from({ length: 2 }).map((_, i) => (
-                <div key={i} className="min-h-[80px] rounded-lg border border-dashed border-border bg-muted/30 flex items-center justify-center">
+                <Card key={i} className="w-full h-[180px] flex items-center justify-center border-dashed">
                   <span className="typo-paragraph-xs text-muted-foreground">Card {i + 1}</span>
-                </div>
+                </Card>
               ))}
             </SlotSection>
             <div className="px-2xl pt-md">
@@ -29562,9 +29562,9 @@ function ScreenDiscoveryTab() {
             </div>
             <SlotSection variant="discovery" column="4" row="2">
               {Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="min-h-[100px] rounded-lg border border-dashed border-border bg-muted/30 flex items-center justify-center">
+                <Card key={i} className="w-full h-[368px] flex items-center justify-center border-dashed">
                   <span className="typo-paragraph-xs text-muted-foreground">Card {i + 1}</span>
-                </div>
+                </Card>
               ))}
             </SlotSection>
           </ScreenDiscovery>
@@ -29599,9 +29599,9 @@ function ScreenSetupTab() {
                 <TitlePage title="Your Concept is Ready! 🎉" subtitle="First, where does your audience spend time?" />
               </div>
               <SlotSection variant="creator" column="1" row="1">
-                <div className="min-h-[80px] rounded-lg border border-dashed border-border bg-muted/30 flex items-center justify-center">
+                <Card className="w-full h-[180px] flex items-center justify-center border-dashed">
                   <span className="typo-paragraph-xs text-muted-foreground">Setup form area</span>
-                </div>
+                </Card>
               </SlotSection>
             </div>
             <div className="flex justify-between items-center px-2xl py-md">
@@ -29640,11 +29640,11 @@ function ScreenAuthorizationTab() {
           <ScreenAuthorization breakpoint={breakpoint} className="!min-h-[400px]">
             {/* Figma "Main Content Area" body: SlotSection (authorization variant) — 64px vertical padding, centered card width fixed 488px */}
             <SlotSection variant="authorization" column="1" row="1">
-              <div className="w-full max-w-[488px] mx-auto rounded-lg border border-border p-xl bg-card flex flex-col gap-md">
+              <Card className="w-full max-w-[488px] mx-auto p-xl flex flex-col gap-md">
                 <h3 className="typo-heading-3 text-foreground">Sign in to SprouX</h3>
                 <p className="typo-paragraph-sm text-muted-foreground">Centered authentication card — Figma slot width fixed 488px.</p>
                 <Button variant="default" size="md">Continue</Button>
-              </div>
+              </Card>
             </SlotSection>
           </ScreenAuthorization>
         </div>
