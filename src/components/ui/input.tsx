@@ -26,36 +26,36 @@ const inputVariants = cva(
     variants: {
       size: {
         lg: "h-size-lg rounded-lg typo-paragraph-sm",
-        default: "h-size-md rounded-lg typo-paragraph-sm",
+        md: "h-size-md rounded-lg typo-paragraph-sm",
         sm: "h-size-sm rounded-lg typo-paragraph-sm",
         xs: "h-size-xxs rounded-sm typo-paragraph-xs",
       },
     },
     defaultVariants: {
-      size: "default",
+      size: "md",
     },
   }
 )
 
 /** Gap between decorations and text content, per size (Figma spec) */
 const gapBySize = {
-  lg: "gap-sm",       // 12px
-  default: "gap-xs",  // 8px
-  sm: "gap-2xs",      // 6px
-  xs: "gap-3xs",      // 4px
+  lg: "gap-sm",    // 12px
+  md: "gap-xs",    // 8px
+  sm: "gap-2xs",   // 6px
+  xs: "gap-3xs",   // 4px
 } as const
 
 /** Horizontal padding per size (Figma spec) */
 const pxBySize = {
-  lg: "px-md",        // 16px
-  default: "px-sm",   // 12px
-  sm: "px-xs",        // 8px
-  xs: "px-2xs",       // 6px
+  lg: "px-md",     // 16px
+  md: "px-sm",     // 12px
+  sm: "px-xs",     // 8px
+  xs: "px-2xs",    // 6px
 } as const
 
 /* Focus & error styles — shared between plain input and wrapper modes */
 const focusClasses =
-  "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+  "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:not-placeholder-shown:border-border-strong"
 const errorClasses =
   "aria-invalid:border-destructive-border aria-invalid:focus-visible:ring-ring-error"
 /* Wrapper uses focus-within instead of focus-visible */
@@ -78,7 +78,7 @@ function Input({
   decorationRight,
   ...props
 }: InputProps) {
-  const sizeKey = size ?? "default"
+  const sizeKey = size ?? "md"
   const hasDecoration = !!decorationLeft || !!decorationRight
 
   /* ── Plain mode: no decorations → bare <input> (backwards compatible) ── */

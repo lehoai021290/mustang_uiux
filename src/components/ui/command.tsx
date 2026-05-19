@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Command as CommandPrimitive } from "cmdk"
-import { Search } from "lucide-react"
+import { Search, X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import {
@@ -18,7 +18,7 @@ import {
  * Command palette / searchable menu. Built on cmdk.
  *
  * Figma specs:
- *   Container: r=12 (rounded-xl), border=--border, bg=--background, py=8 (py-xs)
+ *   Container: r=12 (rounded-xl), border=--border, bg=--card, py=8 (py-xs)
  *   Input wrapper: border-b, px=8, pt=2 pb=6 (Spacer h=40). Input: h=32 (h-2xl), bg=transparent
  *   Search icon: size-md, --muted-foreground
  *   Separator: 1px --border
@@ -35,7 +35,7 @@ function Command({
     <CommandPrimitive
       data-slot="command"
       className={cn(
-        "flex h-full w-full flex-col overflow-hidden rounded-xl border border-border bg-background py-xs text-foreground",
+        "flex h-full w-full flex-col overflow-hidden rounded-xl border border-border bg-card py-xs shadow-sm text-foreground",
         className
       )}
       {...props}
@@ -61,19 +61,51 @@ function CommandDialog({
 
 function CommandInput({
   className,
+  value,
+  onValueChange,
   ...props
 }: React.ComponentProps<typeof CommandPrimitive.Input>) {
+  const [internalValue, setInternalValue] = React.useState<string>(
+    typeof value === "string" ? value : ""
+  )
+  const inputRef = React.useRef<HTMLInputElement>(null)
+
+  const currentValue = value !== undefined ? (value as string) : internalValue
+
+  const handleValueChange = (v: string) => {
+    setInternalValue(v)
+    onValueChange?.(v)
+  }
+
+  const handleClear = () => {
+    handleValueChange("")
+    inputRef.current?.focus()
+  }
+
   return (
     <div data-slot="command-input-wrapper" className="flex items-center border-b border-border px-xs pt-[2px] pb-[6px]" cmdk-input-wrapper="">
       <Search className="mr-xs size-md shrink-0 text-muted-foreground" />
       <CommandPrimitive.Input
+        ref={inputRef}
         data-slot="command-input"
+        value={currentValue}
+        onValueChange={handleValueChange}
         className={cn(
           "flex h-size-sm w-full rounded-lg bg-transparent typo-paragraph-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
           className
         )}
         {...props}
       />
+      {currentValue && (
+        <button
+          type="button"
+          onClick={handleClear}
+          aria-label="Clear search"
+          className="ml-xs shrink-0 text-muted-foreground hover:text-foreground transition-colors"
+        >
+          <X className="size-md" />
+        </button>
+      )}
     </div>
   )
 }
@@ -111,7 +143,7 @@ function CommandGroup({
     <CommandPrimitive.Group
       data-slot="command-group"
       className={cn(
-        "overflow-hidden px-[4px] py-0 text-foreground [&_[cmdk-group-heading]]:px-xs [&_[cmdk-group-heading]]:py-xs [&_[cmdk-group-heading]]:typo-paragraph-xs [&_[cmdk-group-heading]]:text-muted-foreground",
+        "overflow-hidden px-[4px] py-0 text-foreground [&_[cmdk-group-heading]]:px-xs [&_[cmdk-group-heading]]:py-xs [&_[cmdk-group-heading]]:min-h-[32px] [&_[cmdk-group-heading]]:flex [&_[cmdk-group-heading]]:items-center [&_[cmdk-group-heading]]:typo-paragraph-xs [&_[cmdk-group-heading]]:text-muted-foreground",
         className
       )}
       {...props}
@@ -126,7 +158,7 @@ function CommandSeparator({
   return (
     <CommandPrimitive.Separator
       data-slot="command-separator"
-      className={cn("-mx-1 h-px bg-border", className)}
+      className={cn("-mx-1 h-px bg-border my-3xs", className)}
       {...props}
     />
   )

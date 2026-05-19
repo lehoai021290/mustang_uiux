@@ -38,7 +38,7 @@ const toastIcons = {
   info: <Info className="size-xl text-emphasis shrink-0" />,
   warning: <TriangleAlert className="size-xl text-warning shrink-0" />,
   error: <OctagonX className="size-xl text-destructive shrink-0" />,
-  loading: <Spinner size="default" className="text-muted-foreground shrink-0" />,
+  loading: <Spinner size="md" className="text-muted-foreground shrink-0" />,
 }
 
 function Toaster(props: React.ComponentProps<typeof Sonner>) {

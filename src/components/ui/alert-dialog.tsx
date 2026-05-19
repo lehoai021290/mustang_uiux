@@ -53,7 +53,7 @@ function AlertDialogOverlay({
     <AlertDialogPrimitive.Overlay
       data-slot="alert-dialog-overlay"
       className={cn(
-        "fixed inset-0 z-50 bg-black/50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+        "fixed inset-0 z-50 bg-backdrop data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
         className
       )}
       {...props}
@@ -71,7 +71,7 @@ function AlertDialogContent({
       <AlertDialogPrimitive.Content
         data-slot="alert-dialog-content"
         className={cn(
-          "fixed left-[50%] top-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-lg border border-border bg-card p-xl shadow duration-200 sm:max-w-lg sm:rounded-xl data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
+          "fixed left-[50%] top-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-lg border border-border bg-card p-md sm:p-xl shadow-sm rounded-xl duration-200 sm:max-w-[480px] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
           className
         )}
         {...props}
@@ -87,7 +87,28 @@ function AlertDialogHeader({
   return (
     <div
       data-slot="alert-dialog-header"
-      className={cn("flex flex-col gap-xs text-center sm:text-left", className)}
+      className={cn("flex flex-col gap-xs text-left", className)}
+      {...props}
+    />
+  )
+}
+
+/**
+ * Icon container for AlertDialog — 36×36px circle with border.
+ * Figma: size-[36px] rounded-full border border-border
+ * Place inside AlertDialogHeader before AlertDialogTitle.
+ */
+function AlertDialogIcon({
+  className,
+  ...props
+}: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="alert-dialog-icon"
+      className={cn(
+        "size-[36px] rounded-full border border-border flex items-center justify-center shrink-0",
+        className
+      )}
       {...props}
     />
   )
@@ -101,7 +122,7 @@ function AlertDialogFooter({
     <div
       data-slot="alert-dialog-footer"
       className={cn(
-        "flex flex-col-reverse gap-xs sm:flex-row sm:justify-end",
+        "flex flex-col-reverse gap-xs sm:flex-row sm:justify-end [&>*]:w-full sm:[&>*]:w-auto",
         className
       )}
       {...props}
@@ -129,7 +150,7 @@ function AlertDialogDescription({
   return (
     <AlertDialogPrimitive.Description
       data-slot="alert-dialog-description"
-      className={cn("typo-paragraph-sm text-muted-foreground", className)}
+      className={cn("typo-paragraph-sm text-foreground", className)}
       {...props}
     />
   )
@@ -178,6 +199,7 @@ export {
   AlertDialogTrigger,
   AlertDialogContent,
   AlertDialogHeader,
+  AlertDialogIcon,
   AlertDialogFooter,
   AlertDialogTitle,
   AlertDialogDescription,

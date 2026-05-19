@@ -8,23 +8,18 @@ import { cn } from "@/lib/utils"
  *
  * Figma: [SprouX - DS] Foundation & Component (node 757:154511)
  *
- * Loading indicator with animated rotation. Values match Figma 1:1.
- *
- * Figma Variant Properties:
- *   variant: default | mirrored
- *   size:    sm (16px) | md (24px) | lg (32px)
- *
- * Visual: faded full-circle track (opacity 25%) + spinning arc (opacity 75%),
- * both using currentColor so the spinner inherits the parent's text color.
+ * Loading indicator with animated rotation.
+ * Sizes:    sm (16px) | md (24px) | lg (32px)
+ * Variants: default | mirrored (arc rotated 180° — used for paired dual-spinner UIs)
  */
 const spinnerVariants = cva(
   "animate-spin text-foreground",
   {
     variants: {
       size: {
-        sm: "size-md",   // 16px
-        md: "size-xl",   // 24px
-        lg: "size-2xl",  // 32px
+        sm: "size-md",
+        md: "size-xl",
+        lg: "size-2xl",
       },
     },
     defaultVariants: {
@@ -36,8 +31,11 @@ const spinnerVariants = cva(
 function Spinner({
   className,
   size,
+  variant = "default",
   ...props
-}: React.ComponentProps<"svg"> & VariantProps<typeof spinnerVariants>) {
+}: React.ComponentProps<"svg"> & VariantProps<typeof spinnerVariants> & {
+  variant?: "default" | "mirrored"
+}) {
   return (
     <svg
       data-slot="spinner"
@@ -46,21 +44,27 @@ function Spinner({
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
       viewBox="0 0 24 24"
-      className={cn(spinnerVariants({ size }), className)}
+      className={cn(
+        spinnerVariants({ size }),
+        variant === "mirrored" && "rotate-180 -scale-y-100",
+        className
+      )}
       {...props}
     >
+      {/* Track: full circle, 25% opacity — innerRadius/outerRadius = 8/12 = 0.667 */}
       <circle
         className="opacity-25"
-        cx="12"
-        cy="12"
-        r="10"
-        stroke="currentColor"
-        strokeWidth="4"
+        cx="12" cy="12" r="10"
+        stroke="currentColor" strokeWidth="4"
       />
-      <path
+      {/* Arc: 131.4° span, 75% opacity, starts at 12 o'clock */}
+      <circle
         className="opacity-75"
-        fill="currentColor"
-        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+        cx="12" cy="12" r="10"
+        stroke="currentColor" strokeWidth="4"
+        strokeDasharray="22.92 39.91"
+        strokeDashoffset="15.71"
+        strokeLinecap="round"
       />
     </svg>
   )

@@ -53,7 +53,7 @@ function DialogOverlay({
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 z-50 bg-black/50 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+        "fixed inset-0 z-50 bg-backdrop data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
         className
       )}
       {...props}
@@ -75,7 +75,7 @@ function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          "fixed left-[50%] top-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-xs border border-border bg-card p-md shadow duration-200 sm:max-w-lg sm:rounded-xl data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%]",
+          "group/dialog fixed left-[50%] top-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-xs border border-border bg-card p-md shadow-sm rounded-xl duration-200 sm:max-w-lg data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%]",
           className
         )}
         {...props}
@@ -84,7 +84,7 @@ function DialogContent({
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
-            className="absolute right-md top-md rounded-md opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0"
+            className="absolute right-md top-md group-[:not(:has([data-slot=dialog-title]))]/dialog:right-xs group-[:not(:has([data-slot=dialog-title]))]/dialog:top-xs size-[24px] flex items-center justify-center p-3xs rounded-sm opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0"
           >
             <X className="size-md" />
             <span className="sr-only">Close</span>
@@ -99,7 +99,7 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-header"
-      className={cn("flex flex-col gap-xs text-center sm:text-left", className)}
+      className={cn("flex flex-col gap-xs text-left", className)}
       {...props}
     />
   )
@@ -146,9 +146,9 @@ function DialogDescription({
 
 /** Shared class config — single source of truth for component + docs preview */
 const dialogClassNames = {
-  content: "grid w-full gap-xs border border-border bg-card p-md shadow sm:max-w-lg sm:rounded-xl",
-  close: "absolute right-md top-md rounded-md opacity-70",
-  header: "flex flex-col gap-xs text-center sm:text-left",
+  content: "grid w-full gap-xs border border-border bg-card p-md shadow-sm rounded-xl sm:max-w-lg",
+  close: "absolute right-md top-md group-[:not(:has([data-slot=dialog-title]))]/dialog:right-xs group-[:not(:has([data-slot=dialog-title]))]/dialog:top-xs size-[24px] flex items-center justify-center p-3xs rounded-sm opacity-70",
+  header: "flex flex-col gap-xs text-left",
   footer: "flex flex-col-reverse gap-xs sm:flex-row sm:justify-end",
   title: "typo-heading-4 text-foreground",
   description: "typo-paragraph-sm text-muted-foreground",

@@ -54,10 +54,10 @@ function Chip({
       aria-pressed={selected}
       type="button"
       className={cn(
-        "inline-flex items-center gap-[4px] rounded-full border typo-paragraph-sm-semibold transition-colors",
+        "inline-flex items-center gap-3xs rounded-full border typo-paragraph-sm-semibold transition-colors",
         size === "sm" ? "h-size-xxs" : "h-size-sm",
         selected
-          ? "border-primary text-foreground"
+          ? "border-brand-border text-foreground"
           : "border-border text-muted-foreground hover:bg-accent",
         paddingClass,
         "[&_svg]:size-md [&_svg]:shrink-0",
@@ -65,21 +65,27 @@ function Chip({
       )}
       {...props}
     >
-      {icon && <span className="text-muted-foreground">{icon}</span>}
+      {icon && <span>{icon}</span>}
       <span>{children}</span>
       {closable && (
-        <button
-          type="button"
+        <span
+          role="button"
           tabIndex={0}
           className="text-muted-foreground hover:text-foreground cursor-pointer"
           onClick={(e) => {
             e.stopPropagation()
             onClose?.()
           }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.stopPropagation()
+              onClose?.()
+            }
+          }}
           aria-label="Remove"
         >
           <X className="size-md" />
-        </button>
+        </span>
       )}
     </button>
   )

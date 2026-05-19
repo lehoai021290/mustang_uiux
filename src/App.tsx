@@ -35,7 +35,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Alert, AlertTitle, AlertDescription, AlertAction, AlertDismiss } from "@/components/ui/alert"
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
 import { Badge, BadgeRound, BadgeDot } from "@/components/ui/badge"
-import { Card, CardInner, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card"
+import { Card, CardInner, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, CardTitleSection } from "@/components/ui/card"
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from "@/components/ui/carousel"
 import { Chip } from "@/components/ui/chip"
 import { Progress } from "@/components/ui/progress"
@@ -161,7 +161,8 @@ import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
 import { Calendar } from "@/components/ui/calendar"
 import { DatePicker, DateRangePicker, DateTimePicker, DateRangeTimePicker } from "@/components/ui/date-picker"
 import { Combobox } from "@/components/ui/combobox"
-import { InputOTP, InputOTPRoot, InputOTPGroup, InputOTPSlot, InputOTPSeparator } from "@/components/ui/input-otp"
+import { InputOTP, InputOTPGroup, InputOTPSlot, InputOTPSeparator } from "@/components/ui/input-otp"
+import { InputOTPField } from "@/components/ui/input-otp-field"
 import { Spinner } from "@/components/ui/spinner"
 import { InputFile } from "@/components/ui/input-file"
 import { MediaUpload, MediaThumb } from "@/components/ui/input-media"
@@ -277,7 +278,6 @@ import { Switch } from "@/components/ui/switch"
 import {
   TitlePage,
   TitleSection,
-  TitleCard,
   TitleInput,
   TitleInformation,
   InformationText,
@@ -4072,13 +4072,13 @@ function ButtonGroupExploreBehavior() {
           <>
             <div className="p-4xl flex items-center justify-center min-h-[200px] bg-muted">
               <ButtonGroup variant={variantMap[ibSkin] as any} size={sizeMap[ibSize] as any}>
-                <ButtonGroupItem size="icon-md" disabled={ibState === "disabled"} aria-label="Align left">
+                <ButtonGroupItem size="icon" disabled={ibState === "disabled"} aria-label="Align left">
                   {IbIconComp ? <IbIconComp className="size-4" /> : <AlignLeft className="size-4" />}
                 </ButtonGroupItem>
-                <ButtonGroupItem size="icon-md" disabled={ibState === "disabled"} aria-label="Align center">
+                <ButtonGroupItem size="icon" disabled={ibState === "disabled"} aria-label="Align center">
                   <AlignCenter className="size-4" />
                 </ButtonGroupItem>
-                <ButtonGroupItem size="icon-md" disabled={ibState === "disabled"} aria-label="Align right">
+                <ButtonGroupItem size="icon" disabled={ibState === "disabled"} aria-label="Align right">
                   <AlignRight className="size-4" />
                 </ButtonGroupItem>
               </ButtonGroup>
@@ -4167,12 +4167,12 @@ function ButtonGroupDocs() {
           <Example
             title="Icon buttons"
             description="Icon-only buttons for toolbar actions like text alignment."
-            code={`<ButtonGroup variant="outline">\n  <ButtonGroupItem size="icon-md" aria-label="Align left"><AlignLeft /></ButtonGroupItem>\n  <ButtonGroupItem size="icon-md" aria-label="Align center"><AlignCenter /></ButtonGroupItem>\n  <ButtonGroupItem size="icon-md" aria-label="Align right"><AlignRight /></ButtonGroupItem>\n</ButtonGroup>`}
+            code={`<ButtonGroup variant="outline">\n  <ButtonGroupItem size="icon" aria-label="Align left"><AlignLeft /></ButtonGroupItem>\n  <ButtonGroupItem size="icon" aria-label="Align center"><AlignCenter /></ButtonGroupItem>\n  <ButtonGroupItem size="icon" aria-label="Align right"><AlignRight /></ButtonGroupItem>\n</ButtonGroup>`}
           >
             <ButtonGroup variant="outline">
-              <ButtonGroupItem size="icon-md" aria-label="Align left"><AlignLeft className="size-4" /></ButtonGroupItem>
-              <ButtonGroupItem size="icon-md" aria-label="Align center"><AlignCenter className="size-4" /></ButtonGroupItem>
-              <ButtonGroupItem size="icon-md" aria-label="Align right"><AlignRight className="size-4" /></ButtonGroupItem>
+              <ButtonGroupItem size="icon" aria-label="Align left"><AlignLeft className="size-4" /></ButtonGroupItem>
+              <ButtonGroupItem size="icon" aria-label="Align center"><AlignCenter className="size-4" /></ButtonGroupItem>
+              <ButtonGroupItem size="icon" aria-label="Align right"><AlignRight className="size-4" /></ButtonGroupItem>
             </ButtonGroup>
           </Example>
 
@@ -4761,13 +4761,13 @@ function InputDocs() {
           title="Size"
           description="Inputs come in 4 sizes to match the context: Large (40px), Regular (36px), Small (32px), and Mini (24px). Mini uses a smaller border radius (4px vs 8px)."
           code={`<Input size="lg" placeholder="Large (40px)" />
-<Input size="default" placeholder="Regular (36px)" />
+<Input size="md" placeholder="Regular (36px)" />
 <Input size="sm" placeholder="Small (32px)" />
 <Input size="xs" placeholder="Mini (24px)" />`}
         >
           <div className="w-full max-w-sm space-y-3">
             <Input size="lg" placeholder="Large (40px)" />
-            <Input size="default" placeholder="Regular (36px)" />
+            <Input size="md" placeholder="Regular (36px)" />
             <Input size="sm" placeholder="Small (32px)" />
             <Input size="xs" placeholder="Mini (24px)" />
           </div>
@@ -6424,7 +6424,7 @@ function SelectExploreBehavior() {
         <div className="p-4xl flex items-center justify-center min-h-[200px] bg-muted">
           <div
             className={cn(
-              selectTriggerVariants({ size: size as "lg" | "default" | "sm" | "xs" }),
+              selectTriggerVariants({ size: size as "lg" | "md" | "sm" | "xs" }),
               "w-[280px]",
               is2Lines && "h-auto py-xs [&>span]:line-clamp-none",
               isFocus && "ring-[3px]",
@@ -6579,7 +6579,7 @@ function SelectDocs() {
 </Select>
 
 <Select>
-  <SelectTrigger size="default">
+  <SelectTrigger size="md">
     <SelectValue placeholder="Regular (36px)" />
   </SelectTrigger>
   <SelectContent>...</SelectContent>
@@ -6610,7 +6610,7 @@ function SelectDocs() {
               </SelectContent>
             </Select>
             <Select>
-              <SelectTrigger size="default">
+              <SelectTrigger size="md">
                 <SelectValue placeholder="Regular (36px)" />
               </SelectTrigger>
               <SelectContent>
@@ -9103,7 +9103,7 @@ const labelSections: TocSection[] = [
 ]
 
 function LabelExploreBehavior() {
-  const [size, setSize] = React.useState<"sm" | "default">("sm")
+  const [size, setSize] = React.useState<"sm" | "md">("sm")
   const [layout, setLayout] = React.useState<"block" | "inline">("block")
 
   const toggleBtn = (active: boolean) =>
@@ -9138,7 +9138,7 @@ function LabelExploreBehavior() {
             <label className="text-xs text-muted-foreground">Size</label>
             <div className="flex flex-wrap gap-xs">
               <button type="button" className={toggleBtn(size === "sm")} onClick={() => setSize("sm")}>Small (14px)</button>
-              <button type="button" className={toggleBtn(size === "default")} onClick={() => setSize("default")}>Regular (16px)</button>
+              <button type="button" className={toggleBtn(size === "md")} onClick={() => setSize("md")}>Regular (16px)</button>
             </div>
           </div>
           <div className="space-y-xs">
@@ -9248,9 +9248,9 @@ function LabelDocs() {
           </div>
         </Example>
 
-        <Example title="Regular Size" description="Use size='default' for the larger 16/24 label." code={`<div className="space-y-xs">\n  <Label size="default" htmlFor="name">Full name</Label>\n  <Input id="name" placeholder="John Doe" />\n</div>`}>
+        <Example title="Regular Size" description="Use size='default' for the larger 16/24 label." code={`<div className="space-y-xs">\n  <Label size="md" htmlFor="name">Full name</Label>\n  <Input id="name" placeholder="John Doe" />\n</div>`}>
           <div className="space-y-xs">
-            <Label size="default" htmlFor="name-demo">Full name</Label>
+            <Label size="md" htmlFor="name-demo">Full name</Label>
             <Input id="name-demo" placeholder="John Doe" />
           </div>
         </Example>
@@ -9307,7 +9307,7 @@ function LabelDocs() {
           <div className="flex gap-4">
             <DoItem>
               <p>Use <code className="bg-muted px-1 rounded font-mono text-xs">size="sm"</code> (default) for most form fields — matches standard input height.</p>
-              <p>Use <code className="bg-muted px-1 rounded font-mono text-xs">size="default"</code> for section headings or prominent fields.</p>
+              <p>Use <code className="bg-muted px-1 rounded font-mono text-xs">size="md"</code> for section headings or prominent fields.</p>
             </DoItem>
             <DontItem>
               <p>Don't mix label sizes within the same form group — keep them consistent.</p>
@@ -9738,7 +9738,7 @@ function ToggleIconButtonTab() {
         <div className={isFocus ? "[&_[data-slot=toggle]]:ring-[3px] [&_[data-slot=toggle]]:ring-ring" : ""}>
           <Toggle
             variant={skin === "outlined" ? "outline" : "default"}
-            size={size as "default" | "sm" | "lg" | "mini"}
+            size={size as "md" | "sm" | "lg" | "xs"}
             pressed={active}
             onPressedChange={isDisabled ? undefined : setActive}
             disabled={isDisabled}
@@ -9811,7 +9811,7 @@ function ToggleButtonTab() {
         <div className={isFocus ? "[&_[data-slot=toggle]]:ring-[3px] [&_[data-slot=toggle]]:ring-ring" : ""}>
           <Toggle
             variant={skin === "outlined" ? "outline" : "default"}
-            size={size as "default" | "sm" | "lg" | "mini"}
+            size={size as "md" | "sm" | "lg" | "xs"}
             pressed={active}
             onPressedChange={isDisabled ? undefined : setActive}
             disabled={isDisabled}
@@ -9872,13 +9872,13 @@ function ToggleGroupTab() {
     <div className="space-y-md">
       <div className="p-4xl flex items-center justify-center min-h-[160px] bg-card-subtle">
         {type === "single" ? (
-          <ToggleGroup type="single" variant={skin === "outlined" ? "outline" : "default"} size={size as "default" | "sm" | "lg" | "mini"} defaultValue="center">
+          <ToggleGroup type="single" variant={skin === "outlined" ? "outline" : "default"} size={size as "md" | "sm" | "lg" | "xs"} defaultValue="center">
             <ToggleGroupItem value="left" aria-label="Align left"><AlignLeft className="size-md" /></ToggleGroupItem>
             <ToggleGroupItem value="center" aria-label="Align center"><AlignCenter className="size-md" /></ToggleGroupItem>
             <ToggleGroupItem value="right" aria-label="Align right"><AlignRight className="size-md" /></ToggleGroupItem>
           </ToggleGroup>
         ) : (
-          <ToggleGroup type="multiple" variant={skin === "outlined" ? "outline" : "default"} size={size as "default" | "sm" | "lg" | "mini"} defaultValue={["bold"]}>
+          <ToggleGroup type="multiple" variant={skin === "outlined" ? "outline" : "default"} size={size as "md" | "sm" | "lg" | "xs"} defaultValue={["bold"]}>
             <ToggleGroupItem value="bold" aria-label="Bold"><Bold className="size-md" /></ToggleGroupItem>
             <ToggleGroupItem value="italic" aria-label="Italic"><Italic className="size-md" /></ToggleGroupItem>
             <ToggleGroupItem value="underline" aria-label="Underline"><Underline className="size-md" /></ToggleGroupItem>
@@ -10150,10 +10150,10 @@ function ToggleDocs() {
           <Example
             title="All sizes"
             description="Mini (24px), Small (32px), Default (36px), Large (40px)."
-            code={`<Toggle size="mini">...</Toggle>\n<Toggle size="sm">...</Toggle>\n<Toggle>...</Toggle>\n<Toggle size="lg">...</Toggle>`}
+            code={`<Toggle size="xs">...</Toggle>\n<Toggle size="sm">...</Toggle>\n<Toggle>...</Toggle>\n<Toggle size="lg">...</Toggle>`}
           >
             <div className="flex items-center gap-xs">
-              <Toggle size="mini" aria-label="Bold"><Bold className="size-md" /></Toggle>
+              <Toggle size="xs" aria-label="Bold"><Bold className="size-md" /></Toggle>
               <Toggle size="sm" aria-label="Bold"><Bold className="size-md" /></Toggle>
               <Toggle aria-label="Bold"><Bold className="size-md" /></Toggle>
               <Toggle size="lg" aria-label="Bold"><Bold className="size-md" /></Toggle>
@@ -10218,7 +10218,7 @@ function ToggleDocs() {
             code={`<ToggleGroup type="single" size="lg" variant="outline">\n  ...\n</ToggleGroup>`}
           >
             <div className="flex flex-col gap-md items-start">
-              {(["lg", "default", "sm", "mini"] as const).map((s) => (
+              {(["lg", "md", "sm", "xs"] as const).map((s) => (
                 <div key={s} className="flex items-center gap-lg flex-wrap">
                   <ToggleGroup type="single" size={s} variant="outline" defaultValue="center">
                     <ToggleGroupItem value="left" aria-label="Left"><AlignLeft className="size-md" /></ToggleGroupItem>
@@ -10865,7 +10865,7 @@ function CardExploreBehavior() {
   const padClass = spacing === "24px" ? "p-xl" : "p-md"
   const headerPadClass = spacing === "24px" ? "p-xl pb-0" : "p-md pb-0"
 
-  const cardPreview = (Wrapper: typeof Card) => (
+  const cardPreview = (Wrapper: typeof Card | typeof CardInner) => (
     <Wrapper className="w-[320px]">
       {showTitle && (
         <CardHeader className={headerPadClass}>
@@ -10922,7 +10922,7 @@ function CardDocs() {
       {/* ---- Installation ---- */}
       <InstallationSection
         deps={`pnpm add clsx tailwind-merge`}
-        importCode={`import { Card, CardInner, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card"`}
+        importCode={`import { Card, CardInner, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, CardTitleSection } from "@/components/ui/card"`}
       />
 
       <section id="examples" className="space-y-6 pt-xl border-t border-border">
@@ -16904,7 +16904,7 @@ function TooltipDocs() {
             code={`<TooltipProvider>
   <Tooltip>
     <TooltipTrigger asChild>
-      <Button variant="outline" size="icon-md">⬆</Button>
+      <Button variant="outline" size="icon">⬆</Button>
     </TooltipTrigger>
     <TooltipContent side="top">Top</TooltipContent>
   </Tooltip>
@@ -16934,7 +16934,7 @@ function TooltipDocs() {
             code={`<TooltipProvider>
   <Tooltip>
     <TooltipTrigger asChild>
-      <Button variant="outline" size="icon-md">
+      <Button variant="outline" size="icon">
         <Bookmark className="size-md" />
       </Button>
     </TooltipTrigger>
@@ -16948,13 +16948,13 @@ function TooltipDocs() {
               <div className="flex gap-xs">
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <Button variant="outline" size="icon-md"><Plus className="size-md" /></Button>
+                    <Button variant="outline" size="icon"><Plus className="size-md" /></Button>
                   </TooltipTrigger>
                   <TooltipContent><p>Add new item</p></TooltipContent>
                 </Tooltip>
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <Button variant="outline" size="icon-md"><Settings className="size-md" /></Button>
+                    <Button variant="outline" size="icon"><Settings className="size-md" /></Button>
                   </TooltipTrigger>
                   <TooltipContent><p>Settings</p></TooltipContent>
                 </Tooltip>
@@ -21864,7 +21864,7 @@ function InputOtpTab() {
   return (
     <>
       <div className="p-4xl flex items-center justify-center min-h-[200px] bg-muted">
-        <InputOTPRoot
+        <InputOTP
           maxLength={digitCount}
           inputSize={size as any}
           disabled={isDisabled}
@@ -21887,7 +21887,7 @@ function InputOtpTab() {
               </InputOTPGroup>
             </>
           )}
-        </InputOTPRoot>
+        </InputOTP>
       </div>
       <div className="border-t border-border p-lg space-y-md">
         <PropertyTabs label="Size" value={size} options={[
@@ -22088,7 +22088,6 @@ function InputOtpTokensTable() {
 }
 
 function InputOTPDocs() {
-  const [otpValue, setOtpValue] = useState("")
 
   return (
     <div className="space-y-xl">
@@ -22103,7 +22102,7 @@ function InputOTPDocs() {
         <p className="typo-paragraph-base text-muted-foreground max-w-3xl">
           Two layers — both Figma names are <code className="text-xs">InputOTP</code>:
           <br />• <strong>Composite</strong> (Figma 4426:6510, 10 variants) — full state-aware widget exported as <code className="text-xs">InputOTP</code>. Drives error / Alert / resend composition via <code className="text-xs">state</code> + <code className="text-xs">variant</code> props.
-          <br />• <strong>Primitives</strong> (Figma 140:11468) — <code className="text-xs">InputOTPRoot</code> + <code className="text-xs">InputOTPGroup</code> + <code className="text-xs">InputOTPSlot</code> + <code className="text-xs">InputOTPSeparator</code> for custom layouts (different slot counts, separators, sizes).
+          <br />• <strong>Primitives</strong> (Figma 140:11468) — <code className="text-xs">InputOTPField</code> + <code className="text-xs">InputOTPGroup</code> + <code className="text-xs">InputOTPSlot</code> + <code className="text-xs">InputOTPSeparator</code> for custom layouts (different slot counts, separators, sizes).
         </p>
       </header>
 
@@ -22116,266 +22115,49 @@ function InputOTPDocs() {
       {/* ---- Installation ---- */}
       <InstallationSection
         deps={`pnpm add input-otp`}
-        importCode={`import { InputOTP, InputOTPRoot, InputOTPGroup, InputOTPSlot, InputOTPSeparator } from "@/components/ui/input-otp"`}
+        importCode={`import { InputOTP, InputOTPField, InputOTPGroup, InputOTPSlot, InputOTPSeparator } from "@/components/ui/input-otp"`}
       />
 
       {/* ---- Examples ---- */}
       <section className="space-y-6 pt-xl border-t border-border">
-        <h2 className="font-heading font-semibold text-xl">Examples — Composite (Figma 4426:6510)</h2>
-        <p className="typo-paragraph-sm text-muted-foreground">Use the high-level <code className="text-xs">InputOTP</code> when you need state-aware error/resend flows. Pass <code className="text-xs">state</code> + <code className="text-xs">variant</code> to match Figma 1:1.</p>
+        <h2 className="font-heading font-semibold text-xl">Examples — InputOTPField (Figma 4426:6510)</h2>
+        <p className="typo-paragraph-sm text-muted-foreground">High-level <code className="text-xs">InputOTPField</code> composite handles slots + error + resend + attempt-limit automatically. For low-level control, compose <code className="text-xs">InputOTP + InputOTPGroup + InputOTPSlot</code> manually.</p>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <Example
-            title="initial — email (countdown)"
-            description={`Empty slots, "Resend (60s)" countdown.`}
-            code={`<InputOTP state="initial" variant="email" />`}
+            title="Basic 6-digit OTP"
+            description="Default InputOTPField with resend prompt."
+            code={`<InputOTPField maxLength={6} onResend={() => {}} />`}
           >
-            <div className="rounded-lg border border-border overflow-hidden bg-card mx-auto inline-block">
-              <InputOTP state="initial" variant="email" />
+            <div className="rounded-lg border border-border overflow-hidden bg-card p-md">
+              <InputOTPField maxLength={6} onResend={() => {}} />
             </div>
           </Example>
-
           <Example
-            title="initial — app (no resend)"
-            description="Authenticator app variant — no resend flow."
-            code={`<InputOTP state="initial" variant="app" />`}
+            title="With error"
+            description="Pass error message to show invalid state."
+            code={`<InputOTPField maxLength={6} error="Code is invalid" />`}
           >
-            <div className="rounded-lg border border-border overflow-hidden bg-card mx-auto inline-block">
-              <InputOTP state="initial" variant="app" />
+            <div className="rounded-lg border border-border overflow-hidden bg-card p-md">
+              <InputOTPField maxLength={6} error="The code you entered is invalid." />
             </div>
           </Example>
-
           <Example
-            title="invalid-code"
-            description={`HelpText "Incorrect code. Try again." + immediate resend.`}
-            code={`<InputOTP state="invalid-code" variant="email" value="123456" />`}
+            title="With resend countdown"
+            description="resendCountdown > 0 shows muted countdown; 0 shows active link."
+            code={`<InputOTPField maxLength={6} resendCountdown={60} onResend={() => {}} />`}
           >
-            <div className="rounded-lg border border-border overflow-hidden bg-card mx-auto inline-block">
-              <InputOTP state="invalid-code" variant="email" value="123456" />
+            <div className="rounded-lg border border-border overflow-hidden bg-card p-md">
+              <InputOTPField maxLength={6} resendCountdown={60} onResend={() => {}} />
             </div>
           </Example>
-
           <Example
-            title="expired-code"
-            description={`HelpText "Code expired" + immediate resend.`}
-            code={`<InputOTP state="expired-code" variant="email" value="123456" />`}
+            title="Attempt limit"
+            description="Use limitMessage + limitActionLabel for attempt-limit state."
+            code={`<InputOTPField maxLength={6} limitMessage="Too many attempts" limitActionLabel="Try again later" />`}
           >
-            <div className="rounded-lg border border-border overflow-hidden bg-card mx-auto inline-block">
-              <InputOTP state="expired-code" variant="email" value="123456" />
+            <div className="rounded-lg border border-border overflow-hidden bg-card p-md">
+              <InputOTPField maxLength={6} limitMessage="Too many failed attempts." limitActionLabel="Try again later" />
             </div>
-          </Example>
-
-          <Example
-            title="attempt-limit-exceeded"
-            description={`Alert (warning) replaces HelpText. Resend hidden.`}
-            code={`<InputOTP
-  state="attempt-limit-exceeded"
-  variant="email"
-  attemptLimitActions={
-    <>
-      <Button variant="ghost" size="sm">Contact support</Button>
-      <Button variant="outline" size="sm">Try again later</Button>
-    </>
-  }
-/>`}
-          >
-            <div className="rounded-lg border border-border overflow-hidden bg-card mx-auto inline-block">
-              <InputOTP
-                state="attempt-limit-exceeded"
-                variant="email"
-                value="123456"
-                attemptLimitActions={
-                  <>
-                    <Button variant="ghost" size="sm">Contact support</Button>
-                    <Button variant="outline" size="sm">Try again later</Button>
-                  </>
-                }
-              />
-            </div>
-          </Example>
-
-          <Example
-            title="Custom error message"
-            description="Override default per-state message via errorMessage prop."
-            code={`<InputOTP state="invalid-code" errorMessage="That code doesn't match — please double-check." />`}
-          >
-            <div className="rounded-lg border border-border overflow-hidden bg-card mx-auto inline-block">
-              <InputOTP state="invalid-code" variant="email" value="123456" errorMessage="That code doesn't match — please double-check." />
-            </div>
-          </Example>
-        </div>
-
-        <h2 className="font-heading font-semibold text-xl pt-xl">Examples — Primitives (custom layout)</h2>
-        <p className="typo-paragraph-sm text-muted-foreground">Compose <code className="text-xs">InputOTPRoot</code> + <code className="text-xs">InputOTPGroup</code> + <code className="text-xs">InputOTPSlot</code> + <code className="text-xs">InputOTPSeparator</code> for layouts the composite doesn&apos;t cover (e.g. 4-digit code, mid-group separator, smaller sizes).</p>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <Example
-            title="6-digit with separator"
-            description="Standard 6-digit OTP with a separator between groups of 3."
-            code={`<InputOTPRoot maxLength={6}>
-  <InputOTPGroup>
-    <InputOTPSlot index={0} />
-    <InputOTPSlot index={1} />
-    <InputOTPSlot index={2} />
-  </InputOTPGroup>
-  <InputOTPSeparator />
-  <InputOTPGroup>
-    <InputOTPSlot index={3} />
-    <InputOTPSlot index={4} />
-    <InputOTPSlot index={5} />
-  </InputOTPGroup>
-</InputOTPRoot>`}
-          >
-            <InputOTPRoot maxLength={6}>
-              <InputOTPGroup>
-                <InputOTPSlot index={0} />
-                <InputOTPSlot index={1} />
-                <InputOTPSlot index={2} />
-              </InputOTPGroup>
-              <InputOTPSeparator />
-              <InputOTPGroup>
-                <InputOTPSlot index={3} />
-                <InputOTPSlot index={4} />
-                <InputOTPSlot index={5} />
-              </InputOTPGroup>
-            </InputOTPRoot>
-          </Example>
-
-          {/* 4-digit compact */}
-          <Example
-            title="4-digit compact"
-            description="Compact 4-digit OTP without separator."
-            code={`<InputOTPRoot maxLength={4}>
-  <InputOTPGroup>
-    <InputOTPSlot index={0} />
-    <InputOTPSlot index={1} />
-    <InputOTPSlot index={2} />
-    <InputOTPSlot index={3} />
-  </InputOTPGroup>
-</InputOTPRoot>`}
-          >
-            <InputOTPRoot maxLength={4}>
-              <InputOTPGroup>
-                <InputOTPSlot index={0} />
-                <InputOTPSlot index={1} />
-                <InputOTPSlot index={2} />
-                <InputOTPSlot index={3} />
-              </InputOTPGroup>
-            </InputOTPRoot>
-          </Example>
-
-          {/* Sizes */}
-          <Example
-            title="Sizes"
-            description="All 4 sizes: Large (40px), Default (36px), Small (32px), Mini (24px)."
-            code={`<InputOTPRoot maxLength={4} inputSize="lg">...</InputOTPRoot>
-<InputOTPRoot maxLength={4} inputSize="default">...</InputOTPRoot>
-<InputOTPRoot maxLength={4} inputSize="sm">...</InputOTPRoot>
-<InputOTPRoot maxLength={4} inputSize="xs">...</InputOTPRoot>`}
-          >
-            <div className="space-y-md">
-              {(["lg", "default", "sm", "xs"] as const).map(s => (
-                <InputOTPRoot key={s} maxLength={4} inputSize={s}>
-                  <InputOTPGroup>
-                    <InputOTPSlot index={0} />
-                    <InputOTPSlot index={1} />
-                    <InputOTPSlot index={2} />
-                    <InputOTPSlot index={3} />
-                  </InputOTPGroup>
-                </InputOTPRoot>
-              ))}
-            </div>
-          </Example>
-
-          {/* Error state */}
-          <Example
-            title="Error state"
-            description="Use aria-invalid to show error borders and focus ring."
-            code={`<InputOTPRoot maxLength={6} aria-invalid>
-  <InputOTPGroup>
-    <InputOTPSlot index={0} />
-    <InputOTPSlot index={1} />
-    <InputOTPSlot index={2} />
-  </InputOTPGroup>
-  <InputOTPSeparator />
-  <InputOTPGroup>
-    <InputOTPSlot index={3} />
-    <InputOTPSlot index={4} />
-    <InputOTPSlot index={5} />
-  </InputOTPGroup>
-</InputOTPRoot>
-<p className="text-xs text-destructive">
-  Invalid verification code.
-</p>`}
-          >
-            <div className="space-y-xs">
-              <InputOTPRoot maxLength={6} aria-invalid>
-                <InputOTPGroup>
-                  <InputOTPSlot index={0} />
-                  <InputOTPSlot index={1} />
-                  <InputOTPSlot index={2} />
-                </InputOTPGroup>
-                <InputOTPSeparator />
-                <InputOTPGroup>
-                  <InputOTPSlot index={3} />
-                  <InputOTPSlot index={4} />
-                  <InputOTPSlot index={5} />
-                </InputOTPGroup>
-              </InputOTPRoot>
-              <p className="text-xs text-destructive">Invalid verification code.</p>
-            </div>
-          </Example>
-
-          {/* Controlled */}
-          <Example
-            title="Controlled"
-            description="Use value + onChange for controlled input. Shows real-time value below."
-            code={`const [value, setValue] = useState("")
-
-<InputOTPRoot maxLength={6} value={value} onChange={setValue}>
-  ...
-</InputOTPRoot>
-<p>Value: {value}</p>`}
-          >
-            <div className="space-y-xs">
-              <InputOTPRoot maxLength={6} value={otpValue} onChange={setOtpValue}>
-                <InputOTPGroup>
-                  <InputOTPSlot index={0} />
-                  <InputOTPSlot index={1} />
-                  <InputOTPSlot index={2} />
-                </InputOTPGroup>
-                <InputOTPSeparator />
-                <InputOTPGroup>
-                  <InputOTPSlot index={3} />
-                  <InputOTPSlot index={4} />
-                  <InputOTPSlot index={5} />
-                </InputOTPGroup>
-              </InputOTPRoot>
-              <p className="typo-paragraph-xs text-muted-foreground">
-                Value: "{otpValue}" ({otpValue.length}/6)
-              </p>
-            </div>
-          </Example>
-
-          {/* Disabled */}
-          <Example
-            title="Disabled"
-            description="Disabled state with 50% opacity and not-allowed cursor."
-            code={`<InputOTPRoot maxLength={4} disabled>
-  <InputOTPGroup>
-    <InputOTPSlot index={0} />
-    <InputOTPSlot index={1} />
-    <InputOTPSlot index={2} />
-    <InputOTPSlot index={3} />
-  </InputOTPGroup>
-</InputOTPRoot>`}
-          >
-            <InputOTPRoot maxLength={4} disabled>
-              <InputOTPGroup>
-                <InputOTPSlot index={0} />
-                <InputOTPSlot index={1} />
-                <InputOTPSlot index={2} />
-                <InputOTPSlot index={3} />
-              </InputOTPGroup>
-            </InputOTPRoot>
           </Example>
         </div>
       </section>
@@ -25052,7 +24834,7 @@ function TitleSectionTab() {
           description={showDescription ? "Optional description for this section." : undefined}
           badge={showBadge ? <Badge variant="secondary">3</Badge> : undefined}
           tooltip={showTooltip ? <Info className="size-md text-muted-foreground" /> : undefined}
-          decoration={showDecorationRight ? <TextButton variant="primary" size="default">View all</TextButton> : undefined}
+          decoration={showDecorationRight ? <TextButton variant="primary" size="md">View all</TextButton> : undefined}
           className="w-full max-w-lg"
         />
       </div>
@@ -25085,7 +24867,7 @@ function TitleSectionTab() {
 }
 
 function TitleCardTab() {
-  // State names match Figma TitleCard propDefs (showBack, showBadge, showDecorationRight, showDescription, showTooltip, spacing)
+  // State names match Figma CardTitleSection propDefs (showBack, showBadge, showDecorationRight, showDescription, showTooltip, spacing)
   const [showBack, setShowBack] = useState(true)
   const [showBadge, setShowBadge] = useState(true)
   const [showTooltip, setShowTooltip] = useState(false)
@@ -25096,14 +24878,14 @@ function TitleCardTab() {
   return (
     <>
       <div className="p-4xl flex items-center justify-center min-h-[160px] bg-card-subtle">
-        <TitleCard
+        <CardTitleSection
           title="Card Title"
           showBack={showBack}
           onBack={() => {}}
           description={showDescription ? "Card description text here." : undefined}
           badge={showBadge ? <Badge variant="outline">Draft</Badge> : undefined}
-          showTooltip={showTooltip}
-          decoration={showDecorationRight ? <Button variant="ghost" size="icon-md"><Settings className="size-md" /></Button> : undefined}
+          showDecorationRight={showDecorationRight}
+          rightDecoration={showDecorationRight ? <Button variant="ghost" size="icon"><Settings className="size-md" /></Button> : undefined}
           spacing={spacing}
           className="w-full max-w-lg"
         />
@@ -25150,7 +24932,7 @@ function TitleInputTab() {
       <div className="p-4xl flex items-center justify-center min-h-[160px] bg-card-subtle">
         <TitleInput
           label="Field Label"
-          variant={variant}
+          type={variant}
           size={size}
           decoration={showDecoration ? "0/100 characters" : undefined}
           className="w-full max-w-lg"
@@ -25288,7 +25070,7 @@ function RightDecorationTab() {
       case "count-character": return <><span>0/{`{number}`}</span><span>characters</span></>
       case "count-word": return <><span>0/{`{number}`}</span><span>words</span></>
       case "payment-card": return <><div className="bg-card border border-border h-[14px] w-[20px] rounded-[2px] overflow-clip flex items-center justify-center"><span className="text-[6px] font-bold text-destructive">MC</span></div><div className="bg-card border border-border h-[14px] w-[20px] rounded-[2px] overflow-clip flex items-center justify-center"><span className="text-[6px] font-bold text-primary">V</span></div></>
-      case "icon-button": return <Button size="icon-md" variant="outline" className="size-2xl"><MoreHorizontal className="size-[18px]" /></Button>
+      case "icon-button": return <Button size="icon" variant="outline" className="size-2xl"><MoreHorizontal className="size-[18px]" /></Button>
       case "filter": return <><Chip selected>All status</Chip><Chip>Funding</Chip><Chip>Delivering</Chip><Chip>Completed</Chip></>
       default: return <Settings className="size-md" />
     }
@@ -25419,7 +25201,7 @@ function TitlePropsTable() {
       </div>
 
       <div>
-        <h3 className="font-body font-semibold text-sm mb-2">TitleCard</h3>
+        <h3 className="font-body font-semibold text-sm mb-2">CardTitleSection</h3>
         <div className="overflow-x-auto rounded-xl border border-border bg-card">
           <table className="w-full text-xs">
             <thead>
@@ -25540,9 +25322,9 @@ function TitleTokensTable() {
     { component: "TitleSection", property: "Description font", token: "typo-paragraph-sm", value: "Geist 400 14/20" },
     { component: "TitleSection", property: "Gap", token: "gap-3xs", value: "4px" },
     { component: "TitleSection", property: "Min height", token: "min-h-2xl", value: "32px" },
-    { component: "TitleCard", property: "Title font", token: "typo-paragraph-sm-semibold", value: "Geist 600 14/20" },
-    { component: "TitleCard", property: "Title color", token: "text-foreground-subtle", value: "#6f6f6a / slate-700" },
-    { component: "TitleCard", property: "Back icon", token: "size-md", value: "16px" },
+    { component: "CardTitleSection", property: "Title font", token: "typo-paragraph-sm-semibold", value: "Geist 600 14/20" },
+    { component: "CardTitleSection", property: "Title color", token: "text-foreground-subtle", value: "#6f6f6a / slate-700" },
+    { component: "CardTitleSection", property: "Back icon", token: "size-md", value: "16px" },
     { component: "TitleInput", property: "Label (Normal)", token: "typo-paragraph-sm-medium", value: "Geist 500 14/20" },
     { component: "TitleInput", property: "Label (Small)", token: "typo-paragraph-xs-medium", value: "Geist 500 12/16" },
     { component: "TitleInput", property: "Label color", token: "text-foreground", value: "#252522" },
@@ -25609,7 +25391,6 @@ function TitleSystemDocs() {
           <CodeBlock code={`import {
   TitlePage,
   TitleSection,
-  TitleCard,
   TitleInput,
   TitleInformation,
   InformationText,
@@ -25638,19 +25419,19 @@ function TitleSystemDocs() {
   badge={<Badge>12</Badge>}
   decoration={<TextButton>View all</TextButton>}
 />`}>
-            <TitleSection title="Recent Orders" badge={<Badge variant="secondary">12</Badge>} decoration={<TextButton variant="primary" size="default">View all</TextButton>} />
+            <TitleSection title="Recent Orders" badge={<Badge variant="secondary">12</Badge>} decoration={<TextButton variant="primary" size="md">View all</TextButton>} />
           </Example>
 
-          <Example title="Card Title" code={`<TitleCard
+          <Example title="Card Title" code={`<CardTitleSection
   title="Payment Method"
   showBack
   badge={<Badge variant="outline">Default</Badge>}
 />`}>
-            <TitleCard title="Payment Method" showBack onBack={() => {}} badge={<Badge variant="outline">Default</Badge>} />
+            <CardTitleSection title="Payment Method" showBack onBack={() => {}} badge={<Badge variant="outline">Default</Badge>} />
           </Example>
 
-          <Example title="Input Label" code={`<TitleInput label="Email" variant="optional" decoration="0/100 characters" />`}>
-            <TitleInput label="Email" variant="optional" decoration="0/100 characters" className="w-full" />
+          <Example title="Input Label" code={`<TitleInput label="Email" type="optional" decoration="0/100 characters" />`}>
+            <TitleInput label="Email" type="optional" decoration="0/100 characters" className="w-full" />
           </Example>
 
           <Example title="Information with Icon" code={`<TitleInformation
@@ -25691,7 +25472,7 @@ function TitleSystemDocs() {
         <DoItem>Use TitlePage for the main page heading — one per page.</DoItem>
         <DoItem>Use TitleSection to group related content within a page.</DoItem>
         <DontItem>Don't nest TitlePage inside cards or sections.</DontItem>
-        <DontItem>Don't use TitleCard for page-level headings.</DontItem>
+        <DontItem>Don't use CardTitleSection for page-level headings.</DontItem>
         <h3 className="font-body font-semibold text-sm mt-md">Structure</h3>
         <DoItem>Use TitleInput as the label for form fields — pairs with Input, Select, Textarea.</DoItem>
         <DoItem>Use RightDecoration for consistent right-side actions across all title variants.</DoItem>
@@ -25703,7 +25484,7 @@ function TitleSystemDocs() {
       <FigmaMapping id="figma-mapping" nodeId="2094:4361" rows={[
         ["Title/Page", "4290:3438", "TitlePage", "Page-level heading with back, badge, tooltip, decoration, subtitle"],
         ["Title/Section", "2715:8384", "TitleSection", "Section heading with badge, tooltip, decoration, description"],
-        ["Title/Card", "2575:5379", "TitleCard", "Card heading with back, badge, tooltip, decoration, description"],
+        ["Title/Card", "2575:5379", "CardTitleSection", "Card heading with back, badge, tooltip, decoration, description"],
         ["Title/Input", "2071:30664", "TitleInput", "Input/form label with type (required/optional), size, decoration"],
         ["Title/Information", "2718:9628", "TitleInformation", "Key-value label with level, icon, tooltip, decoration"],
         ["Information Text", "3489:962", "InformationText", "Value display with highlight (default/medium/high), align"],
@@ -25716,7 +25497,7 @@ function TitleSystemDocs() {
         <h2 className="font-heading font-semibold text-xl">Accessibility</h2>
         <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
           <li>TitlePage renders an <code className="font-mono">&lt;h1&gt;</code> — ensure one per page</li>
-          <li>TitleCard back button includes keyboard focus and click handler</li>
+          <li>CardTitleSection back button includes keyboard focus and click handler</li>
           <li>TitleInput is semantic — use as label alongside form inputs</li>
           <li>TextValue with tooltip underline provides visual hint for hoverable content</li>
         </ul>
@@ -25729,7 +25510,7 @@ function TitleSystemDocs() {
           <li>Label — Simple form label component</li>
           <li>Badge — Status indicators used inline with titles</li>
           <li>TextButton — Text-only button used in TitlePage back navigation</li>
-          <li>Card — Often pairs with TitleCard as card header</li>
+          <li>Card — Often pairs with CardTitleSection as card header</li>
         </ul>
       </section>
     </div>
@@ -26179,7 +25960,7 @@ function FieldExploreBehavior() {
     }
     return (
       <FieldLabel
-        variant={labelVariant}
+        type={labelVariant}
         size={labelSize}
         decoration={showLabelDecoration ? labelDecorationText : undefined}
       >

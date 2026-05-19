@@ -69,7 +69,7 @@ function TitlePage({
         <TextButton
           data-slot="title-back"
           variant="primary"
-          size="default"
+          size="md"
           onClick={onBack}
           className="self-start"
         >
@@ -186,8 +186,6 @@ type TitleCardProps = {
   decoration?: React.ReactNode
   showBack?: boolean
   onBack?: () => void
-  /** Inner gap between back button and title group. Figma variants: "16px" (default) | "24px" */
-  spacing?: "16px" | "24px"
   className?: string
   children?: React.ReactNode
 }
@@ -200,20 +198,13 @@ function TitleCard({
   decoration,
   showBack,
   onBack,
-  spacing = "16px",
   className,
   children,
 }: TitleCardProps) {
   return (
     <div
       data-slot="title-card"
-      data-spacing={spacing}
-      className={cn(
-        "flex gap-3xs items-start",
-        // Figma spacing variants: 16px (default) → gap-md between title row and desc, 24px → gap-lg
-        spacing === "24px" ? "[&_[data-slot=title-card-body]]:gap-3xs" : "[&_[data-slot=title-card-body]]:gap-0",
-        className,
-      )}
+      className={cn("flex gap-3xs items-start", className)}
     >
       {showBack && (
         <button
@@ -226,7 +217,7 @@ function TitleCard({
           <ChevronLeft className="size-md" />
         </button>
       )}
-      <div data-slot="title-card-body" className="flex flex-col flex-1 min-w-0">
+      <div className="flex flex-col flex-1 min-w-0">
         <div className="flex items-center gap-xs min-h-size-sm">
           <div className="flex flex-1 items-center gap-xs min-w-0">
             {title && (
@@ -255,9 +246,9 @@ function TitleCard({
 /* ----------------------------------------------------------------
    Title/Input
    Figma: 2071:30664
-   Properties: variant (required/optional), size (md/sm), showDecorationRight
-   Label:      Geist Medium 14/20 (md) → typo-paragraph-sm-medium
-               Geist Medium 12/16 (sm) → typo-paragraph-xs-medium
+   Properties: Type (Required/Optional), Size (Normal/Small), Show decoration right
+   Label:      Geist Medium 14/20 (Normal) → typo-paragraph-sm-medium
+               Geist Medium 12/16 (Small) → typo-paragraph-xs-medium
    Color:      text-foreground
    Decoration: Geist Regular 14/20 → typo-paragraph-sm, text-muted-foreground
    Layout:     flex items-baseline justify-between
@@ -265,9 +256,7 @@ function TitleCard({
 
 type TitleInputProps = {
   label: string
-  /** Figma `variant`: required (default) or optional (adds "(Optional)" suffix). */
-  variant?: "required" | "optional"
-  /** Figma `size`: md (14/20) or sm (12/16). */
+  type?: "required" | "optional"
   size?: "md" | "sm"
   decoration?: React.ReactNode
   className?: string
@@ -275,21 +264,30 @@ type TitleInputProps = {
 
 function TitleInput({
   label,
-  variant = "required",
+  type = "required",
   size = "md",
   decoration,
   className,
 }: TitleInputProps) {
-  const labelTypo = size === "md" ? "typo-paragraph-sm-medium" : "typo-paragraph-xs-medium"
   return (
     <div
       data-slot="title-input"
       className={cn("flex items-baseline justify-between", className)}
     >
       <div className="flex items-center gap-3xs">
-        <span className={cn("text-foreground", labelTypo)}>{label}</span>
-        {variant === "optional" && (
-          <span className={cn("text-foreground", labelTypo)}>(Optional)</span>
+        <span className={cn(
+          "text-foreground",
+          size === "md" ? "typo-paragraph-sm-medium" : "typo-paragraph-xs-medium"
+        )}>
+          {label}
+        </span>
+        {type === "optional" && (
+          <span className={cn(
+            "text-foreground",
+            size === "md" ? "typo-paragraph-sm-medium" : "typo-paragraph-xs-medium"
+          )}>
+            (Optional)
+          </span>
         )}
       </div>
       {decoration && (
@@ -455,51 +453,6 @@ function TextValue({
 }
 
 /* ----------------------------------------------------------------
-   Subtitle
-   Figma: 4290:4214
-   Properties: value (text/badge/button/text-button)
-   Used as the subtitle slot for TitlePage / TitleSection / etc. — passed
-   directly via the `subtitle` prop. This is a typed convenience helper to
-   match Figma's 4 pre-defined subtitle formats.
-
-   Variants:
-     text         — Plain text (Geist Regular 16/24, text-foreground-subtle)
-     badge        — Render <Badge> as subtitle slot
-     button       — Render <Button> as subtitle slot
-     text-button  — Render <TextButton> as subtitle slot
-   ---------------------------------------------------------------- */
-
-const subtitleVariants = cva("inline-flex items-center", {
-  variants: {
-    value: {
-      text: "typo-paragraph-base text-foreground-subtle",
-      badge: "",
-      button: "",
-      "text-button": "",
-    },
-  },
-  defaultVariants: { value: "text" },
-})
-
-type SubtitleProps = {
-  value?: "text" | "badge" | "button" | "text-button"
-  children: React.ReactNode
-  className?: string
-}
-
-function Subtitle({ value = "text", children, className }: SubtitleProps) {
-  return (
-    <div
-      data-slot="subtitle"
-      data-value={value}
-      className={cn(subtitleVariants({ value }), className)}
-    >
-      {children}
-    </div>
-  )
-}
-
-/* ----------------------------------------------------------------
    Right Decoration
    Figma: 18:1373
    Polymorphic decoration slot used by Title/Section, Title/Card,
@@ -540,8 +493,7 @@ const rightDecorationVariants = cva(
         "deco-icon-primary": "justify-center p-xs rounded-sm size-lg bg-primary text-primary-foreground overflow-clip",
         "deco-icon-outline": "justify-center p-xs rounded-sm size-lg border border-border",
         "avatar": "",
-        "switch-with-prefix": "gap-md flex-row-reverse",
-        "switch-with-postfix": "gap-md",
+        "switch": "gap-md",
         "text-button": "flex-col h-lg justify-center",
         "button": "flex-col justify-center",
         "button-group": "gap-xs justify-center",
@@ -570,8 +522,7 @@ type RightDecorationType =
   | "deco-icon-primary"
   | "deco-icon-outline"
   | "avatar"
-  | "switch-with-prefix"
-  | "switch-with-postfix"
+  | "switch"
   | "text-button"
   | "button"
   | "button-group"
@@ -614,10 +565,8 @@ export {
   TitleInformation,
   InformationText,
   TextValue,
-  Subtitle,
   RightDecoration,
   informationTextVariants,
-  subtitleVariants,
   rightDecorationVariants,
   type TitlePageProps,
   type TitleSectionProps,
@@ -626,7 +575,6 @@ export {
   type TitleInformationProps,
   type InformationTextProps,
   type TextValueProps,
-  type SubtitleProps,
   type RightDecorationProps,
   type RightDecorationType,
 }

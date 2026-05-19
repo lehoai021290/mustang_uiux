@@ -135,7 +135,7 @@ type FieldLabelProps = Omit<TitleInputProps, "label" | "className"> & {
 
 function FieldLabel({
   children,
-  variant = "required",
+  type = "required",
   size = "md",
   decoration,
   htmlFor,
@@ -161,7 +161,7 @@ function FieldLabel({
     >
       <TitleInput
         label={labelText}
-        variant={variant}
+        type={type}
         size={size}
         decoration={decoration}
       />

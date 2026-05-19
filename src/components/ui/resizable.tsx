@@ -1,5 +1,5 @@
 import * as React from "react"
-import { GripVertical } from "lucide-react"
+import { Grip } from "lucide-react"
 import * as ResizablePrimitive from "react-resizable-panels"
 
 import { cn } from "@/lib/utils"
@@ -52,8 +52,8 @@ function ResizableHandle({
       {...props}
     >
       {withHandle && (
-        <div className="z-10 flex h-md w-sm items-center justify-center rounded-sm border border-border bg-border">
-          <GripVertical className="size-[10px]" />
+        <div className="z-10 flex h-md w-sm items-center justify-center rounded-sm bg-accent">
+          <Grip className="size-[10px]" />
         </div>
       )}
     </ResizablePrimitive.Separator>
