@@ -1,0 +1,1681 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+/* ============================================================
+   SprouX Design System — Theme Tokens
+   Extracted from Figma: [SprouX - DS] Foundation & Component
+   ============================================================ */
+
+@theme inline {
+  /* --- Semantic Colors (Direct values — light/dark via CSS custom properties) --- */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-card-subtle: var(--card-subtle);
+  --color-card-subtle-foreground: var(--card-subtle-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent-hover: var(--sidebar-accent-hover);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  /* --- Data Visualization: Area Chart Colors --- */
+  --color-area-orange-fill: var(--area-orange-fill);
+  --color-area-orange-fill-2: var(--area-orange-fill-2);
+  --color-area-orange-stroke: var(--area-orange-stroke);
+  --color-area-orange-stroke-2: var(--area-orange-stroke-2);
+  --color-area-blue-fill: var(--area-blue-fill);
+  --color-area-blue-fill-2: var(--area-blue-fill-2);
+  --color-area-blue-stroke: var(--area-blue-stroke);
+  --color-area-blue-stroke-2: var(--area-blue-stroke-2);
+  --color-area-green-fill: var(--area-green-fill);
+  --color-area-green-fill-2: var(--area-green-fill-2);
+  --color-area-green-stroke: var(--area-green-stroke);
+  --color-area-green-stroke-2: var(--area-green-stroke-2);
+  --color-area-rose-fill: var(--area-rose-fill);
+  --color-area-rose-fill-2: var(--area-rose-fill-2);
+  --color-area-rose-stroke: var(--area-rose-stroke);
+  --color-area-rose-stroke-2: var(--area-rose-stroke-2);
+  --color-area-teal-fill: var(--area-teal-fill);
+  --color-area-teal-fill-2: var(--area-teal-fill-2);
+  --color-area-teal-stroke: var(--area-teal-stroke);
+  --color-area-teal-stroke-2: var(--area-teal-stroke-2);
+  --color-area-purple-fill: var(--area-purple-fill);
+  --color-area-purple-fill-2: var(--area-purple-fill-2);
+  --color-area-purple-stroke: var(--area-purple-stroke);
+  --color-area-purple-stroke-2: var(--area-purple-stroke-2);
+  --color-area-amber-fill: var(--area-amber-fill);
+  --color-area-amber-fill-2: var(--area-amber-fill-2);
+  --color-area-amber-stroke: var(--area-amber-stroke);
+  --color-area-amber-stroke-2: var(--area-amber-stroke-2);
+
+  /* --- Data Visualization: Static Colors (same in light/dark) --- */
+  --color-static-blue-1: var(--static-blue-1);
+  --color-static-blue-2: var(--static-blue-2);
+  --color-static-blue-3: var(--static-blue-3);
+  --color-static-blue-4: var(--static-blue-4);
+  --color-static-blue-5: var(--static-blue-5);
+  --color-static-rose-1: var(--static-rose-1);
+  --color-static-rose-2: var(--static-rose-2);
+  --color-static-rose-3: var(--static-rose-3);
+  --color-static-rose-4: var(--static-rose-4);
+  --color-static-rose-5: var(--static-rose-5);
+  --color-static-purple-1: var(--static-purple-1);
+  --color-static-purple-2: var(--static-purple-2);
+  --color-static-purple-3: var(--static-purple-3);
+  --color-static-purple-4: var(--static-purple-4);
+  --color-static-purple-5: var(--static-purple-5);
+  --color-static-orange-1: var(--static-orange-1);
+  --color-static-orange-2: var(--static-orange-2);
+  --color-static-orange-3: var(--static-orange-3);
+  --color-static-orange-4: var(--static-orange-4);
+  --color-static-orange-5: var(--static-orange-5);
+  --color-static-teal-1: var(--static-teal-1);
+  --color-static-teal-2: var(--static-teal-2);
+  --color-static-teal-3: var(--static-teal-3);
+  --color-static-teal-4: var(--static-teal-4);
+  --color-static-teal-5: var(--static-teal-5);
+  --color-static-amber-1: var(--static-amber-1);
+  --color-static-amber-2: var(--static-amber-2);
+  --color-static-amber-3: var(--static-amber-3);
+  --color-static-amber-4: var(--static-amber-4);
+  --color-static-amber-5: var(--static-amber-5);
+  --color-static-green-1: var(--static-green-1);
+  --color-static-green-2: var(--static-green-2);
+  --color-static-green-3: var(--static-green-3);
+  --color-static-green-4: var(--static-green-4);
+  --color-static-green-5: var(--static-green-5);
+
+  /* --- SprouX Figma Semantic Colors --- */
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-border-strong: var(--border-strong);
+  --color-ghost: var(--ghost);
+  --color-ghost-foreground: var(--ghost-foreground);
+  --color-ghost-hover: var(--ghost-hover);
+  --color-destructive-subtle: var(--destructive-subtle);
+  --color-destructive-subtle-foreground: var(--destructive-subtle-foreground);
+  --color-destructive-border: var(--destructive-border);
+  --color-ring-error: var(--ring-error);
+  --color-ring-brand: var(--ring-brand);
+  --color-ring-success: var(--ring-success);
+  --color-ring-warning: var(--ring-warning);
+  --color-ring-emphasis: var(--ring-emphasis);
+  --color-foreground-subtle: var(--foreground-subtle);
+  --color-accent-selected: var(--accent-selected);
+  --color-outline: var(--outline);
+  --color-outline-hover: var(--outline-hover);
+  --color-backdrop: var(--backdrop);
+  --color-border-subtle: var(--border-subtle);
+  --color-input-readonly: var(--input-readonly);
+
+  /* --- Brand colors (Teal-based brand identity) --- */
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-subtle: var(--brand-subtle);
+  --color-brand-subtle-foreground: var(--brand-subtle-foreground);
+  --color-brand-subtle-foreground-hover: var(--brand-subtle-foreground-hover);
+  --color-brand-border: var(--brand-border);
+
+  /* --- Semantic status colors (Primary/Secondary levels) --- */
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-subtle: var(--success-subtle);
+  --color-success-subtle-foreground: var(--success-subtle-foreground);
+  --color-success-border: var(--success-border);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-warning-subtle-foreground: var(--warning-subtle-foreground);
+  --color-warning-border: var(--warning-border);
+  --color-emphasis: var(--emphasis);
+  --color-emphasis-foreground: var(--emphasis-foreground);
+  --color-emphasis-subtle: var(--emphasis-subtle);
+  --color-emphasis-subtle-foreground: var(--emphasis-subtle-foreground);
+  --color-emphasis-border: var(--emphasis-border);
+
+/* --- Raw Colors (Figma collection 'Raw Colors' — 244 tokens) --- */
+  /* Synced 1:1 with Figma. Semantic colors reference these via var(). */
+  --raw-white: #ffffff;
+  --raw-black: #000000;
+  --raw-neutral-50: #fafafa;
+  --raw-neutral-100: #f5f5f5;
+  --raw-neutral-200: #e5e5e5;
+  --raw-neutral-300: #d4d4d4;
+  --raw-neutral-400: #a3a3a3;
+  --raw-neutral-500: #737373;
+  --raw-neutral-600: #525252;
+  --raw-neutral-700: #404040;
+  --raw-neutral-800: #262626;
+  --raw-neutral-900: #171717;
+  --raw-neutral-950: #0a0a0a;
+  --raw-slate-50: #f7f7f6;
+  --raw-slate-100: #f3f3f2;
+  --raw-slate-200: #e9e9e7;
+  --raw-slate-300: #dadad7;
+  --raw-slate-400: #c6c6c2;
+  --raw-slate-500: #afafab;
+  --raw-slate-600: #8f8f8a;
+  --raw-slate-700: #6f6f6a;
+  --raw-slate-800: #4f4f4a;
+  --raw-slate-900: #2f2f2b;
+  --raw-slate-950: #252522;
+  --raw-gray-50: #f9fafb;
+  --raw-gray-100: #f3f4f6;
+  --raw-gray-200: #e5e7eb;
+  --raw-gray-300: #d1d5db;
+  --raw-gray-400: #9ca3af;
+  --raw-gray-500: #6b7280;
+  --raw-gray-600: #4b5563;
+  --raw-gray-700: #374151;
+  --raw-gray-800: #1f2937;
+  --raw-gray-900: #111827;
+  --raw-gray-950: #030712;
+  --raw-zinc-50: #fafafa;
+  --raw-zinc-100: #f4f4f5;
+  --raw-zinc-200: #e4e4e7;
+  --raw-zinc-300: #d4d4d8;
+  --raw-zinc-400: #a1a1aa;
+  --raw-zinc-500: #71717a;
+  --raw-zinc-600: #52525b;
+  --raw-zinc-700: #3f3f46;
+  --raw-zinc-800: #27272a;
+  --raw-zinc-900: #18181b;
+  --raw-zinc-950: #09090b;
+  --raw-stone-50: #fafaf9;
+  --raw-stone-100: #f5f5f4;
+  --raw-stone-200: #e7e5e4;
+  --raw-stone-300: #d6d3d1;
+  --raw-stone-400: #a8a29e;
+  --raw-stone-500: #78716c;
+  --raw-stone-600: #57534e;
+  --raw-stone-700: #44403c;
+  --raw-stone-800: #292524;
+  --raw-stone-900: #1c1917;
+  --raw-stone-950: #0c0a09;
+  --raw-red-50: #fef2f2;
+  --raw-red-100: #ffe2e2;
+  --raw-red-200: #fecaca;
+  --raw-red-300: #fca5a5;
+  --raw-red-400: #f87171;
+  --raw-red-500: #ef4444;
+  --raw-red-600: #dc2626;
+  --raw-red-700: #b91c1c;
+  --raw-red-800: #991b1b;
+  --raw-red-900: #7f1d1d;
+  --raw-red-950: #450a0a;
+  --raw-orange-50: #fff7ed;
+  --raw-orange-100: #ffedd5;
+  --raw-orange-200: #fed7aa;
+  --raw-orange-300: #fdba74;
+  --raw-orange-400: #fb923c;
+  --raw-orange-500: #f97316;
+  --raw-orange-600: #ea580c;
+  --raw-orange-700: #c2410c;
+  --raw-orange-800: #9a3412;
+  --raw-orange-900: #7c2d12;
+  --raw-orange-950: #431407;
+  --raw-amber-50: #fffbeb;
+  --raw-amber-100: #fef3c7;
+  --raw-amber-200: #fde68a;
+  --raw-amber-300: #fcd34d;
+  --raw-amber-400: #fbbf24;
+  --raw-amber-500: #f59e0b;
+  --raw-amber-600: #d97706;
+  --raw-amber-700: #b45309;
+  --raw-amber-800: #92400e;
+  --raw-amber-900: #78350f;
+  --raw-amber-950: #451a03;
+  --raw-yellow-50: #fefce8;
+  --raw-yellow-100: #fef9c3;
+  --raw-yellow-200: #fef08a;
+  --raw-yellow-300: #fde047;
+  --raw-yellow-400: #facc15;
+  --raw-yellow-500: #eab308;
+  --raw-yellow-600: #ca8a04;
+  --raw-yellow-700: #a16207;
+  --raw-yellow-800: #854d0e;
+  --raw-yellow-900: #713f12;
+  --raw-yellow-950: #422006;
+  --raw-lime-50: #f7fee7;
+  --raw-lime-100: #ecfccb;
+  --raw-lime-200: #d9f99d;
+  --raw-lime-300: #bef264;
+  --raw-lime-400: #a3e635;
+  --raw-lime-500: #84cc16;
+  --raw-lime-600: #65a30d;
+  --raw-lime-700: #4d7c0f;
+  --raw-lime-800: #3f6212;
+  --raw-lime-900: #365314;
+  --raw-lime-950: #1a2e05;
+  --raw-green-50: #f0fdf4;
+  --raw-green-100: #dcfce7;
+  --raw-green-200: #bbf7d0;
+  --raw-green-300: #86efac;
+  --raw-green-400: #4ade80;
+  --raw-green-500: #22c55e;
+  --raw-green-600: #16a34a;
+  --raw-green-700: #15803d;
+  --raw-green-800: #166534;
+  --raw-green-900: #14532d;
+  --raw-green-950: #052e16;
+  --raw-emerald-50: #ecfdf5;
+  --raw-emerald-100: #d1fae5;
+  --raw-emerald-200: #a7f3d0;
+  --raw-emerald-300: #6ee7b7;
+  --raw-emerald-400: #34d399;
+  --raw-emerald-500: #10b981;
+  --raw-emerald-600: #059669;
+  --raw-emerald-700: #047857;
+  --raw-emerald-800: #065f46;
+  --raw-emerald-900: #064e3b;
+  --raw-emerald-950: #022c22;
+  --raw-teal-50: #f0fdfa;
+  --raw-teal-100: #ccfbf1;
+  --raw-teal-200: #99f6e4;
+  --raw-teal-300: #5eead4;
+  --raw-teal-400: #2dd4bf;
+  --raw-teal-500: #14b8a6;
+  --raw-teal-600: #0d9488;
+  --raw-teal-700: #0f766e;
+  --raw-teal-800: #115e59;
+  --raw-teal-900: #134e4a;
+  --raw-teal-950: #042f2e;
+  --raw-cyan-50: #ecfeff;
+  --raw-cyan-100: #cffafe;
+  --raw-cyan-200: #a5f3fc;
+  --raw-cyan-300: #67e8f9;
+  --raw-cyan-400: #22d3ee;
+  --raw-cyan-500: #06b6d4;
+  --raw-cyan-600: #0891b2;
+  --raw-cyan-700: #0e7490;
+  --raw-cyan-800: #155e75;
+  --raw-cyan-900: #164e63;
+  --raw-cyan-950: #083344;
+  --raw-sky-50: #f0f9ff;
+  --raw-sky-100: #e0f2fe;
+  --raw-sky-200: #bae6fd;
+  --raw-sky-300: #7dd3fc;
+  --raw-sky-400: #38bdf8;
+  --raw-sky-500: #0ea5e9;
+  --raw-sky-600: #0284c7;
+  --raw-sky-700: #0369a1;
+  --raw-sky-800: #075985;
+  --raw-sky-900: #0c4a6e;
+  --raw-sky-950: #082f49;
+  --raw-blue-50: #eff6ff;
+  --raw-blue-100: #dbeafe;
+  --raw-blue-200: #bfdbfe;
+  --raw-blue-300: #93c5fd;
+  --raw-blue-400: #60a5fa;
+  --raw-blue-500: #3b82f6;
+  --raw-blue-600: #2563eb;
+  --raw-blue-700: #1d4ed8;
+  --raw-blue-800: #1e40af;
+  --raw-blue-900: #1e3a8a;
+  --raw-blue-950: #172554;
+  --raw-indigo-50: #eef2ff;
+  --raw-indigo-100: #e0e7ff;
+  --raw-indigo-200: #c7d2fe;
+  --raw-indigo-300: #a5b4fc;
+  --raw-indigo-400: #818cf8;
+  --raw-indigo-500: #6366f1;
+  --raw-indigo-600: #4f46e5;
+  --raw-indigo-700: #4338ca;
+  --raw-indigo-800: #3730a3;
+  --raw-indigo-900: #312e81;
+  --raw-indigo-950: #1e1b4b;
+  --raw-violet-50: #f5f3ff;
+  --raw-violet-100: #ede9fe;
+  --raw-violet-200: #ddd6fe;
+  --raw-violet-300: #c4b5fd;
+  --raw-violet-400: #a78bfa;
+  --raw-violet-500: #8b5cf6;
+  --raw-violet-600: #7c3aed;
+  --raw-violet-700: #6d28d9;
+  --raw-violet-800: #5b21b6;
+  --raw-violet-900: #4c1d95;
+  --raw-violet-950: #2e1065;
+  --raw-purple-50: #faf5ff;
+  --raw-purple-100: #f3e8ff;
+  --raw-purple-200: #e9d5ff;
+  --raw-purple-300: #d8b4fe;
+  --raw-purple-400: #c084fc;
+  --raw-purple-500: #a855f7;
+  --raw-purple-600: #9333ea;
+  --raw-purple-700: #7e22ce;
+  --raw-purple-800: #6b21a8;
+  --raw-purple-900: #581c87;
+  --raw-purple-950: #3b0764;
+  --raw-fuchsia-50: #fdf4ff;
+  --raw-fuchsia-100: #fae8ff;
+  --raw-fuchsia-200: #f5d0fe;
+  --raw-fuchsia-300: #f0abfc;
+  --raw-fuchsia-400: #e879f9;
+  --raw-fuchsia-500: #d946ef;
+  --raw-fuchsia-600: #c026d3;
+  --raw-fuchsia-700: #a21caf;
+  --raw-fuchsia-800: #86198f;
+  --raw-fuchsia-900: #701a75;
+  --raw-fuchsia-950: #4a044e;
+  --raw-pink-50: #fdf2f8;
+  --raw-pink-100: #fce7f3;
+  --raw-pink-200: #fbcfe8;
+  --raw-pink-300: #f9a8d4;
+  --raw-pink-400: #f472b6;
+  --raw-pink-500: #ec4899;
+  --raw-pink-600: #db2777;
+  --raw-pink-700: #be185d;
+  --raw-pink-800: #9d174d;
+  --raw-pink-900: #831843;
+  --raw-pink-950: #500724;
+  --raw-rose-50: #fff1f2;
+  --raw-rose-100: #ffe4e6;
+  --raw-rose-200: #fecdd3;
+  --raw-rose-300: #fda4af;
+  --raw-rose-400: #fb7185;
+  --raw-rose-500: #f43f5e;
+  --raw-rose-600: #e11d48;
+  --raw-rose-700: #be123c;
+  --raw-rose-800: #9f1239;
+  --raw-rose-900: #881337;
+  --raw-rose-950: #4c0519;
+
+    /* --- SprouX Spacing: Semantic (Figma semantic → var absolute) --- */
+  --spacing-0: var(--spacing-abs-0);        /* semantic/0 → absolute/0 */
+  --spacing-4xs: var(--spacing-abs-0_5);    /* semantic/4xs → absolute/0,5 */
+  --spacing-3xs: var(--spacing-abs-1);      /* semantic/3xs → absolute/1 */
+  --spacing-2xs: var(--spacing-abs-1_5);    /* semantic/2xs → absolute/1,5 */
+  --spacing-xs: var(--spacing-abs-2);       /* semantic/xs → absolute/2 */
+  --spacing-sm: var(--spacing-abs-3);       /* semantic/sm → absolute/3 */
+  --spacing-md: var(--spacing-abs-4);       /* semantic/md → absolute/4 */
+  --spacing-lg: var(--spacing-abs-5);       /* semantic/lg → absolute/5 */
+  --spacing-xl: var(--spacing-abs-6);       /* semantic/xl → absolute/6 */
+  --spacing-2xl: var(--spacing-abs-8);      /* semantic/2xl → absolute/8 */
+  --spacing-3xl: var(--spacing-abs-10);     /* semantic/3xl → absolute/10 */
+  --spacing-4xl: var(--spacing-abs-12);     /* semantic/4xl → absolute/12 */
+  --spacing-5xl: var(--spacing-abs-16);     /* semantic/5xl → absolute/16 */
+
+  /* --- Absolute Spacing (from Figma "Spacing/Absolute Basic" collection) ---
+   * 1:1 with Tailwind's default spacing scale in px units.
+   * Semantic tokens (--spacing-xs..5xl) are preferred for component styling.
+   * Absolute tokens exist for Figma alignment and layout composition.
+   */
+  --spacing-abs-0: 0px;
+  --spacing-abs-0_5: 2px;
+  --spacing-abs-1: 4px;
+  --spacing-abs-1_5: 6px;
+  --spacing-abs-2: 8px;
+  --spacing-abs-2_5: 10px;
+  --spacing-abs-3: 12px;
+  --spacing-abs-3_5: 14px;
+  --spacing-abs-4: 16px;
+  --spacing-abs-5: 20px;
+  --spacing-abs-6: 24px;
+  --spacing-abs-7: 28px;
+  --spacing-abs-8: 32px;
+  --spacing-abs-9: 36px;
+  --spacing-abs-10: 40px;
+  --spacing-abs-11: 44px;
+  --spacing-abs-12: 48px;
+  --spacing-abs-14: 56px;
+  --spacing-abs-16: 64px;
+  --spacing-abs-20: 80px;
+  --spacing-abs-24: 96px;
+  --spacing-abs-28: 112px;
+  --spacing-abs-32: 128px;
+  --spacing-abs-36: 144px;
+  --spacing-abs-40: 160px;
+  --spacing-abs-44: 176px;
+  --spacing-abs-48: 192px;
+  --spacing-abs-52: 208px;
+  --spacing-abs-56: 224px;
+  --spacing-abs-60: 240px;
+  --spacing-abs-64: 256px;
+  --spacing-abs-72: 288px;
+  --spacing-abs-80: 320px;
+  --spacing-abs-96: 384px;
+  --spacing-abs-infinite: 9999px;
+
+  /* --- Component Size (height/width tokens for consistent component sizing) ---
+   * Figma collection: "spacing/size" — ensures components align when placed side by side.
+   * 9 sizes synced 1:1 with Figma (May 8, 2026):
+   *   size-xxxs=20, size-xxs=24 (Mini), size-xs=28, size-sm=32 (Small),
+   *   size-md=36 (Default), size-lg=40 (Large), size-xl=48 (Extra Large),
+   *   size-xxl=64, size-xxxl=76
+   */
+  --spacing-size-xxxs: 20px;
+  --spacing-size-xxs: 24px;
+  --spacing-size-xs: 28px;
+  --spacing-size-sm: 32px;
+  --spacing-size-md: 36px;
+  --spacing-size-lg: 40px;
+  --spacing-size-xl: 48px;
+  --spacing-size-xxl: 64px;
+  --spacing-size-xxxl: 76px;
+
+
+  /* --- Container Scale (CSS vars only — actual max-w-* utilities are
+   *     overridden via @utility directives at the bottom of this file
+   *     because Tailwind v4 sources max-w-{name} from --spacing-{name}
+   *     instead of --container-{name}, conflicting with our semantic
+   *     spacing t-shirt scale.)
+   */
+  --container-3xs: 16rem;   /* 256px */
+  --container-2xs: 18rem;   /* 288px */
+  --container-xs:  20rem;   /* 320px */
+  --container-sm:  24rem;   /* 384px */
+  --container-md:  28rem;   /* 448px */
+  --container-lg:  32rem;   /* 512px */
+  --container-xl:  36rem;   /* 576px */
+  --container-2xl: 42rem;   /* 672px */
+  --container-3xl: 48rem;   /* 768px */
+  --container-4xl: 56rem;   /* 896px */
+  --container-5xl: 64rem;   /* 1024px */
+  --container-6xl: 72rem;   /* 1152px */
+  --container-7xl: 80rem;   /* 1280px */
+
+
+  /* --- Border Radius (from Figma "border radius" collection) ---
+   * Figma architecture: absolute (giá trị gốc) → semantic (var reference)
+   * Figma collection: Border Radius
+   *   absolute/Radius {2,4,6,8,10,12,16,24,32,infinite}
+   *   semantic/Rounded {none,xs,sm,md,lg,xl,2xl,3xl,full}
+   * Note: 10px và 32px chỉ có trong absolute, không có semantic equivalent
+   */
+
+  /* --- Border Radius: Absolute (Figma absolute/Radius *) --- */
+  --radius-abs-0: 0px;
+  --radius-abs-2: 2px;
+  --radius-abs-4: 4px;
+  --radius-abs-6: 6px;
+  --radius-abs-8: 8px;
+  --radius-abs-10: 10px;
+  --radius-abs-12: 12px;
+  --radius-abs-16: 16px;
+  --radius-abs-24: 24px;
+  --radius-abs-32: 32px;
+  --radius-abs-infinite: 9999px;
+
+  /* --- Border Radius: Semantic (Figma semantic/Rounded * → var absolute) --- */
+  --radius-none: var(--radius-abs-0);          /* semantic/Rounded none → absolute/Radius 0 */
+  --radius-xs: var(--radius-abs-2);            /* semantic/Rounded xs → absolute/Radius 2 */
+  --radius-sm: var(--radius-abs-4);            /* semantic/Rounded sm → absolute/Radius 4 */
+  --radius-md: var(--radius-abs-6);            /* semantic/Rounded md → absolute/Radius 6 */
+  --radius-lg: var(--radius-abs-8);            /* semantic/Rounded lg → absolute/Radius 8 */
+  --radius-xl: var(--radius-abs-12);           /* semantic/Rounded xl → absolute/Radius 12 */
+  --radius-2xl: var(--radius-abs-16);          /* semantic/Rounded 2xl → absolute/Radius 16 */
+  --radius-3xl: var(--radius-abs-24);          /* semantic/Rounded 3xl → absolute/Radius 24 */
+  --radius-full: var(--radius-abs-infinite);   /* semantic/Rounded full → absolute/Radius infinite */
+
+
+  /* --- Typography Variables (from Figma 'Typography' collection) --- */
+  --typo-heading-1-font-size: 48px;
+  --typo-heading-1-line-height: 48px;
+  --typo-heading-1-letter-spacing: -1.5px;
+  --typo-heading-1-spacing: 48px;
+  --typo-heading-1-weight: 600;
+  --typo-heading-2-font-size: 30px;
+  --typo-heading-2-line-height: 32px;
+  --typo-heading-2-letter-spacing: -1px;
+  --typo-heading-2-spacing: 30px;
+  --typo-heading-2-weight: 600;
+  --typo-heading-3-font-size: 24px;
+  --typo-heading-3-line-height: 28.8px;
+  --typo-heading-3-letter-spacing: -1px;
+  --typo-heading-3-spacing: 20px;
+  --typo-heading-3-weight: 600;
+  --typo-heading-4-font-size: 20px;
+  --typo-heading-4-line-height: 24px;
+  --typo-heading-4-letter-spacing: 0px;
+  --typo-heading-4-spacing: 20px;
+  --typo-heading-4-weight: 600;
+  --typo-paragraph-xl-font-size: 30px;
+  --typo-paragraph-xl-line-height: 32px;
+  --typo-paragraph-xl-letter-spacing: -1px;
+  --typo-paragraph-xl-spacing: 30px;
+  --typo-paragraph-lg-font-size: 20px;
+  --typo-paragraph-lg-line-height: 24px;
+  --typo-paragraph-lg-letter-spacing: -1px;
+  --typo-paragraph-lg-spacing: 20px;
+  --typo-paragraph-base-font-size: 16px;
+  --typo-paragraph-base-line-height: 24px;
+  --typo-paragraph-base-letter-spacing: 0px;
+  --typo-paragraph-base-spacing: 2px;
+  --typo-paragraph-sm-font-size: 14px;
+  --typo-paragraph-sm-line-height: 20px;
+  --typo-paragraph-sm-letter-spacing: 0.07px;
+  --typo-paragraph-sm-spacing: 2px;
+  --typo-paragraph-xs-font-size: 12px;
+  --typo-paragraph-xs-line-height: 16px;
+  --typo-paragraph-xs-letter-spacing: 0.18px;
+  --typo-paragraph-xs-spacing: 12px;
+  --typo-paragraph-2xs-font-size: 10px;
+  --typo-paragraph-2xs-line-height: 12px;
+  --typo-paragraph-2xs-letter-spacing: 0.15px;
+  --typo-paragraph-2xs-spacing: 10px;
+  --typo-monospaced-font-size: 16px;
+  --typo-monospaced-line-height: 24px;
+  --typo-monospaced-letter-spacing: 0px;
+  --typo-monospaced-spacing: 16px;
+  --typo-monospaced-weight: 400;
+
+
+  /* --- Paragraph Weight Variables (from Figma 'paragraph/weight/*' group) --- */
+  --typo-paragraph-weight-regular: 400;
+  --typo-paragraph-weight-medium: 500;
+  --typo-paragraph-weight-semibold: 600;
+  --typo-paragraph-weight-italic: italic;
+
+
+  /* --- Shadows (from Figma collection 'Shadows' — 7 levels, light mode) --- */
+  /* Each level = color + x + y + blur + spread. Some levels have 2 shadow layers. */
+  /* Composed into box-shadow shorthand for Tailwind shadow-* utilities. */
+  --shadow-2xs: 0 1px 0 0 #0000000d;
+  --shadow-xs:  0 1px 2px 0 #0000000d;
+  --shadow-sm:  0 1px 3px 0 #0000001a, 0 1px 2px -1px #0000001a;
+  --shadow-md:  0 4px 6px -1px #0000001a, 0 2px 4px -2px #0000001a;
+  --shadow-lg:  0 10px 15px -3px #0000001a, 0 4px 6px -4px #0000001a;
+  --shadow-xl:  0 20px 25px -5px #0000001a, 0 8px 10px -6px #0000001a;
+  --shadow-2xl: 0 25px 50px -12px #00000040;
+
+  /* --- Focus Ring composites (from Figma 'shadow/focus-ring/*' — 7 variants) --- */
+  /* Each = color + x=0 + y=0 + blur=0 + spread=3 */
+  --shadow-focus-ring: 0 0 0 3px var(--ring);
+  --shadow-focus-ring-sidebar: 0 0 0 3px var(--sidebar-ring);
+  --shadow-focus-ring-error: 0 0 0 3px var(--ring-error);
+  --shadow-focus-ring-emphasis: 0 0 0 3px var(--ring-emphasis);
+  --shadow-focus-ring-success: 0 0 0 3px var(--ring-success);
+  --shadow-focus-ring-warning: 0 0 0 3px var(--ring-warning);
+  --shadow-focus-ring-brand: 0 0 0 3px var(--ring-brand);
+
+  /* --- Grid Foundation (from Figma collection 'grid' — 9 styles, 2 products) --- */
+  /* Discovery breakpoints */
+  --grid-discovery-sm-count: 4;
+  --grid-discovery-sm-gutter: var(--spacing-md);
+  --grid-discovery-sm-offset: var(--spacing-md);
+  --grid-discovery-md-count: 6;
+  --grid-discovery-md-gutter: var(--spacing-xl);
+  --grid-discovery-md-offset: var(--spacing-xl);
+  --grid-discovery-lg-count: 12;
+  --grid-discovery-lg-gutter: var(--spacing-xl);
+  --grid-discovery-lg-offset: var(--spacing-2xl);
+  --grid-discovery-lg-max-count: 12;
+  --grid-discovery-lg-max-gutter: var(--spacing-xl);
+  --grid-discovery-lg-max-section-size: 88px;
+  /* Creator breakpoints */
+  --grid-creator-sm-count: 4;
+  --grid-creator-sm-gutter: var(--spacing-md);
+  --grid-creator-sm-offset: var(--spacing-md);
+  --grid-creator-md-count: 6;
+  --grid-creator-md-gutter: var(--spacing-md);
+  --grid-creator-md-offset: var(--spacing-xl);
+  --grid-creator-lg-count: 12;
+  --grid-creator-lg-gutter: var(--spacing-md);
+  --grid-creator-lg-offset: var(--spacing-2xl);
+  --grid-creator-lg-max-large-count: 12;
+  --grid-creator-lg-max-large-gutter: var(--spacing-md);
+  --grid-creator-lg-max-large-section-size: 80px;
+  --grid-creator-lg-max-small-count: 8;
+  --grid-creator-lg-max-small-gutter: var(--spacing-md);
+  --grid-creator-lg-max-small-section-size: 78px;
+
+
+  /* --- Typography (from Figma) --- */
+  --font-heading: "Fraunces", Georgia, serif;
+  --font-body: "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --font-logo: "Zalando Sans Expanded", "Geist", system-ui, sans-serif;
+
+  /* --- SprouX Color Palette (from Figma Variables) --- */
+
+  /* Slate — Primary neutral palette (warm-toned, all shades used) */
+  --color-slate-50: var(--raw-slate-50);
+  --color-slate-100: var(--raw-slate-100);
+  --color-slate-200: var(--raw-slate-200);
+  --color-slate-300: var(--raw-slate-300);
+  --color-slate-400: var(--raw-slate-400);
+  --color-slate-500: var(--raw-slate-500);
+  --color-slate-600: var(--raw-slate-600);
+  --color-slate-700: var(--raw-slate-700);
+  --color-slate-800: var(--raw-slate-800);
+  --color-slate-900: var(--raw-slate-900);
+  --color-slate-950: var(--raw-slate-950);
+
+  /* Neutral */
+  --color-neutral-50: var(--raw-neutral-50);
+  --color-neutral-100: var(--raw-neutral-100);
+  --color-neutral-200: var(--raw-neutral-200);
+  --color-neutral-300: var(--raw-neutral-300);
+  --color-neutral-400: var(--raw-neutral-400);
+  --color-neutral-500: var(--raw-neutral-500);
+  --color-neutral-600: var(--raw-neutral-600);
+  --color-neutral-700: var(--raw-neutral-700);
+  --color-neutral-800: var(--raw-neutral-800);
+  --color-neutral-900: var(--raw-neutral-900);
+  --color-neutral-950: var(--raw-neutral-950);
+
+  /* Red — Destructive/Error (5 shades in use) */
+  --color-red-50: var(--raw-red-50);
+  --color-red-100: var(--raw-red-100);
+  --color-red-200: var(--raw-red-200);
+  --color-red-300: var(--raw-red-300);
+  --color-red-400: var(--raw-red-400);
+  --color-red-500: var(--raw-red-500);
+  --color-red-600: var(--raw-red-600);
+  --color-red-700: var(--raw-red-700);
+  --color-red-800: var(--raw-red-800);
+  --color-red-900: var(--raw-red-900);
+  --color-red-950: var(--raw-red-950);
+
+  /* Blue (1 shade in use) */
+  --color-blue-50: var(--raw-blue-50);
+  --color-blue-100: var(--raw-blue-100);
+  --color-blue-200: var(--raw-blue-200);
+  --color-blue-300: var(--raw-blue-300);
+  --color-blue-400: var(--raw-blue-400);
+  --color-blue-500: var(--raw-blue-500);
+  --color-blue-600: var(--raw-blue-600);
+  --color-blue-700: var(--raw-blue-700);
+  --color-blue-800: var(--raw-blue-800);
+  --color-blue-900: var(--raw-blue-900);
+  --color-blue-950: var(--raw-blue-950);
+
+  /* Green */
+  --color-green-50: var(--raw-green-50);
+  --color-green-100: var(--raw-green-100);
+  --color-green-200: var(--raw-green-200);
+  --color-green-300: var(--raw-green-300);
+  --color-green-400: var(--raw-green-400);
+  --color-green-500: var(--raw-green-500);
+  --color-green-600: var(--raw-green-600);
+  --color-green-700: var(--raw-green-700);
+  --color-green-800: var(--raw-green-800);
+  --color-green-900: var(--raw-green-900);
+  --color-green-950: var(--raw-green-950);
+
+  /* Emerald */
+  --color-emerald-50: var(--raw-emerald-50);
+  --color-emerald-100: var(--raw-emerald-100);
+  --color-emerald-200: var(--raw-emerald-200);
+  --color-emerald-300: var(--raw-emerald-300);
+  --color-emerald-400: var(--raw-emerald-400);
+  --color-emerald-500: var(--raw-emerald-500);
+  --color-emerald-600: var(--raw-emerald-600);
+  --color-emerald-700: var(--raw-emerald-700);
+  --color-emerald-800: var(--raw-emerald-800);
+  --color-emerald-900: var(--raw-emerald-900);
+  --color-emerald-950: var(--raw-emerald-950);
+
+  /* Amber */
+  --color-amber-50: var(--raw-amber-50);
+  --color-amber-100: var(--raw-amber-100);
+  --color-amber-200: var(--raw-amber-200);
+  --color-amber-300: var(--raw-amber-300);
+  --color-amber-400: var(--raw-amber-400);
+  --color-amber-500: var(--raw-amber-500);
+  --color-amber-600: var(--raw-amber-600);
+  --color-amber-700: var(--raw-amber-700);
+  --color-amber-800: var(--raw-amber-800);
+  --color-amber-900: var(--raw-amber-900);
+  --color-amber-950: var(--raw-amber-950);
+
+  /* Orange */
+  --color-orange-50: var(--raw-orange-50);
+  --color-orange-100: var(--raw-orange-100);
+  --color-orange-200: var(--raw-orange-200);
+  --color-orange-300: var(--raw-orange-300);
+  --color-orange-400: var(--raw-orange-400);
+  --color-orange-500: var(--raw-orange-500);
+  --color-orange-600: var(--raw-orange-600);
+  --color-orange-700: var(--raw-orange-700);
+  --color-orange-800: var(--raw-orange-800);
+  --color-orange-900: var(--raw-orange-900);
+  --color-orange-950: var(--raw-orange-950);
+
+  /* Yellow */
+  --color-yellow-50: var(--raw-yellow-50);
+  --color-yellow-100: var(--raw-yellow-100);
+  --color-yellow-200: var(--raw-yellow-200);
+  --color-yellow-300: var(--raw-yellow-300);
+  --color-yellow-400: var(--raw-yellow-400);
+  --color-yellow-500: var(--raw-yellow-500);
+  --color-yellow-600: var(--raw-yellow-600);
+  --color-yellow-700: var(--raw-yellow-700);
+  --color-yellow-800: var(--raw-yellow-800);
+  --color-yellow-900: var(--raw-yellow-900);
+  --color-yellow-950: var(--raw-yellow-950);
+
+  /* Lime */
+  --color-lime-50: var(--raw-lime-50);
+  --color-lime-100: var(--raw-lime-100);
+  --color-lime-200: var(--raw-lime-200);
+  --color-lime-300: var(--raw-lime-300);
+  --color-lime-400: var(--raw-lime-400);
+  --color-lime-500: var(--raw-lime-500);
+  --color-lime-600: var(--raw-lime-600);
+  --color-lime-700: var(--raw-lime-700);
+  --color-lime-800: var(--raw-lime-800);
+  --color-lime-900: var(--raw-lime-900);
+  --color-lime-950: var(--raw-lime-950);
+
+  /* Teal */
+  --color-teal-50: var(--raw-teal-50);
+  --color-teal-100: var(--raw-teal-100);
+  --color-teal-200: var(--raw-teal-200);
+  --color-teal-300: var(--raw-teal-300);
+  --color-teal-400: var(--raw-teal-400);
+  --color-teal-500: var(--raw-teal-500);
+  --color-teal-600: var(--raw-teal-600);
+  --color-teal-700: var(--raw-teal-700);
+  --color-teal-800: var(--raw-teal-800);
+  --color-teal-900: var(--raw-teal-900);
+  --color-teal-950: var(--raw-teal-950);
+
+  /* Cyan */
+  --color-cyan-50: var(--raw-cyan-50);
+  --color-cyan-100: var(--raw-cyan-100);
+  --color-cyan-200: var(--raw-cyan-200);
+  --color-cyan-300: var(--raw-cyan-300);
+  --color-cyan-400: var(--raw-cyan-400);
+  --color-cyan-500: var(--raw-cyan-500);
+  --color-cyan-600: var(--raw-cyan-600);
+  --color-cyan-700: var(--raw-cyan-700);
+  --color-cyan-800: var(--raw-cyan-800);
+  --color-cyan-900: var(--raw-cyan-900);
+  --color-cyan-950: var(--raw-cyan-950);
+
+  /* Sky */
+  --color-sky-50: var(--raw-sky-50);
+  --color-sky-100: var(--raw-sky-100);
+  --color-sky-200: var(--raw-sky-200);
+  --color-sky-300: var(--raw-sky-300);
+  --color-sky-400: var(--raw-sky-400);
+  --color-sky-500: var(--raw-sky-500);
+  --color-sky-600: var(--raw-sky-600);
+  --color-sky-700: var(--raw-sky-700);
+  --color-sky-800: var(--raw-sky-800);
+  --color-sky-900: var(--raw-sky-900);
+  --color-sky-950: var(--raw-sky-950);
+
+  /* Indigo */
+  --color-indigo-50: var(--raw-indigo-50);
+  --color-indigo-100: var(--raw-indigo-100);
+  --color-indigo-200: var(--raw-indigo-200);
+  --color-indigo-300: var(--raw-indigo-300);
+  --color-indigo-400: var(--raw-indigo-400);
+  --color-indigo-500: var(--raw-indigo-500);
+  --color-indigo-600: var(--raw-indigo-600);
+  --color-indigo-700: var(--raw-indigo-700);
+  --color-indigo-800: var(--raw-indigo-800);
+  --color-indigo-900: var(--raw-indigo-900);
+  --color-indigo-950: var(--raw-indigo-950);
+
+  /* Violet */
+  --color-violet-50: var(--raw-violet-50);
+  --color-violet-100: var(--raw-violet-100);
+  --color-violet-200: var(--raw-violet-200);
+  --color-violet-300: var(--raw-violet-300);
+  --color-violet-400: var(--raw-violet-400);
+  --color-violet-500: var(--raw-violet-500);
+  --color-violet-600: var(--raw-violet-600);
+  --color-violet-700: var(--raw-violet-700);
+  --color-violet-800: var(--raw-violet-800);
+  --color-violet-900: var(--raw-violet-900);
+  --color-violet-950: var(--raw-violet-950);
+
+  /* Purple */
+  --color-purple-50: var(--raw-purple-50);
+  --color-purple-100: var(--raw-purple-100);
+  --color-purple-200: var(--raw-purple-200);
+  --color-purple-300: var(--raw-purple-300);
+  --color-purple-400: var(--raw-purple-400);
+  --color-purple-500: var(--raw-purple-500);
+  --color-purple-600: var(--raw-purple-600);
+  --color-purple-700: var(--raw-purple-700);
+  --color-purple-800: var(--raw-purple-800);
+  --color-purple-900: var(--raw-purple-900);
+  --color-purple-950: var(--raw-purple-950);
+
+  /* Pink */
+  --color-pink-50: var(--raw-pink-50);
+  --color-pink-100: var(--raw-pink-100);
+  --color-pink-200: var(--raw-pink-200);
+  --color-pink-300: var(--raw-pink-300);
+  --color-pink-400: var(--raw-pink-400);
+  --color-pink-500: var(--raw-pink-500);
+  --color-pink-600: var(--raw-pink-600);
+  --color-pink-700: var(--raw-pink-700);
+  --color-pink-800: var(--raw-pink-800);
+  --color-pink-900: var(--raw-pink-900);
+  --color-pink-950: var(--raw-pink-950);
+
+  /* Rose */
+  --color-rose-50: var(--raw-rose-50);
+  --color-rose-100: var(--raw-rose-100);
+  --color-rose-200: var(--raw-rose-200);
+  --color-rose-300: var(--raw-rose-300);
+  --color-rose-400: var(--raw-rose-400);
+  --color-rose-500: var(--raw-rose-500);
+  --color-rose-600: var(--raw-rose-600);
+  --color-rose-700: var(--raw-rose-700);
+  --color-rose-800: var(--raw-rose-800);
+  --color-rose-900: var(--raw-rose-900);
+  --color-rose-950: var(--raw-rose-950);
+
+  /* Zinc */
+  --color-zinc-50: var(--raw-zinc-50);
+  --color-zinc-100: var(--raw-zinc-100);
+  --color-zinc-200: var(--raw-zinc-200);
+  --color-zinc-300: var(--raw-zinc-300);
+  --color-zinc-400: var(--raw-zinc-400);
+  --color-zinc-500: var(--raw-zinc-500);
+  --color-zinc-600: var(--raw-zinc-600);
+  --color-zinc-700: var(--raw-zinc-700);
+  --color-zinc-800: var(--raw-zinc-800);
+  --color-zinc-900: var(--raw-zinc-900);
+  --color-zinc-950: var(--raw-zinc-950);
+
+  /* Stone */
+  --color-stone-50: var(--raw-stone-50);
+  --color-stone-100: var(--raw-stone-100);
+  --color-stone-200: var(--raw-stone-200);
+  --color-stone-300: var(--raw-stone-300);
+  --color-stone-400: var(--raw-stone-400);
+  --color-stone-500: var(--raw-stone-500);
+  --color-stone-600: var(--raw-stone-600);
+  --color-stone-700: var(--raw-stone-700);
+  --color-stone-800: var(--raw-stone-800);
+  --color-stone-900: var(--raw-stone-900);
+  --color-stone-950: var(--raw-stone-950);
+
+  /* Gray */
+  --color-gray-50: var(--raw-gray-50);
+  --color-gray-100: var(--raw-gray-100);
+  --color-gray-200: var(--raw-gray-200);
+  --color-gray-300: var(--raw-gray-300);
+  --color-gray-400: var(--raw-gray-400);
+  --color-gray-500: var(--raw-gray-500);
+  --color-gray-600: var(--raw-gray-600);
+  --color-gray-700: var(--raw-gray-700);
+  --color-gray-800: var(--raw-gray-800);
+  --color-gray-900: var(--raw-gray-900);
+  --color-gray-950: var(--raw-gray-950);
+
+  /* Fuchsia */
+  --color-fuchsia-50: var(--raw-fuchsia-50);
+  --color-fuchsia-100: var(--raw-fuchsia-100);
+  --color-fuchsia-200: var(--raw-fuchsia-200);
+  --color-fuchsia-300: var(--raw-fuchsia-300);
+  --color-fuchsia-400: var(--raw-fuchsia-400);
+  --color-fuchsia-500: var(--raw-fuchsia-500);
+  --color-fuchsia-600: var(--raw-fuchsia-600);
+  --color-fuchsia-700: var(--raw-fuchsia-700);
+  --color-fuchsia-800: var(--raw-fuchsia-800);
+  --color-fuchsia-900: var(--raw-fuchsia-900);
+  --color-fuchsia-950: var(--raw-fuchsia-950);
+
+  /* --- Animations --- */
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+  --animate-collapsible-down: collapsible-down 0.2s ease-out;
+  --animate-collapsible-up: collapsible-up 0.2s ease-out;
+  --animate-caret-blink: caret-blink 1.25s ease-out infinite;
+}
+
+@keyframes accordion-down {
+  from { height: 0; }
+  to { height: var(--radix-accordion-content-height); }
+}
+
+@keyframes accordion-up {
+  from { height: var(--radix-accordion-content-height); }
+  to { height: 0; }
+}
+
+@keyframes collapsible-down {
+  from { height: 0; }
+  to { height: var(--radix-collapsible-content-height); }
+}
+
+@keyframes collapsible-up {
+  from { height: var(--radix-collapsible-content-height); }
+  to { height: 0; }
+}
+
+@keyframes caret-blink {
+  0%, 70%, 100% { opacity: 1; }
+  20%, 50% { opacity: 0; }
+}
+
+/* ============================================================
+   Light Mode (Default)
+   SprouX custom Slate palette (warm-toned)
+   Foreground: #252522 (slate/950) | Border: #e9e9e7 (slate/200)
+   Primary: #0f766e (teal/700) | Muted: #afafab (slate/500)
+   ============================================================ */
+@layer base {
+  :root {
+    /* --- Surface & Text (Figma warm neutral palette) --- */
+    --background: var(--raw-slate-50);                     /* slate/50 */
+    --foreground: var(--raw-slate-950);                     /* slate/950 */
+    --foreground-subtle: var(--raw-slate-700);              /* slate/700 */
+
+    --card: var(--raw-white);                           /* white */
+    --card-foreground: var(--raw-slate-950);                /* slate/950 */
+    --card-subtle: var(--raw-slate-50);                    /* slate/50 */
+    --card-subtle-foreground: var(--raw-slate-700);         /* slate/700 */
+
+    --popover: var(--raw-black);                        /* black */
+    --popover-foreground: var(--raw-white);             /* white */
+
+    /* --- Brand & Actions --- */
+    --primary: var(--raw-teal-700);                        /* teal/700 */
+    --primary-foreground: var(--raw-white);             /* white */
+    --primary-hover: var(--raw-teal-600);                  /* teal/600 */
+
+    --secondary: var(--raw-slate-200);                      /* slate/200 */
+    --secondary-foreground: var(--raw-slate-900);           /* slate/900 */
+    --secondary-hover: var(--raw-slate-100);                /* slate/100 */
+
+    --muted: var(--raw-slate-100);                          /* slate/100 */
+    --muted-foreground: var(--raw-slate-700);               /* slate/700 */
+
+    --accent: var(--raw-slate-100);                         /* slate/100 */
+    --accent-foreground: var(--raw-slate-900);              /* slate/900 */
+    --accent-selected: var(--raw-slate-300);                /* slate/300 */
+
+    /* --- Status: Destructive --- */
+    --destructive: var(--raw-red-600);                    /* red/600 */
+    --destructive-foreground: var(--raw-white);         /* white */
+    --destructive-subtle: var(--raw-red-50);             /* red/50 */
+    --destructive-subtle-foreground: var(--raw-red-600);  /* red/600 */
+    --destructive-border: var(--raw-red-500);             /* red/500 */
+    --ring-error: var(--raw-red-200);                     /* red/200 */
+    --ring-brand: var(--raw-teal-200);                     /* teal/200 */
+    --ring-success: var(--raw-green-200);                   /* green/200 */
+    --ring-warning: var(--raw-orange-200);                   /* orange/200 */
+    --ring-emphasis: var(--raw-blue-200);                  /* blue/200 */
+
+    /* --- Status: Primary Subtle --- */
+
+    /* --- Status: Success --- */
+    --success: var(--raw-green-600);                        /* green/600 */
+    --success-foreground: var(--raw-white);             /* white */
+    --success-subtle: var(--raw-green-50);                 /* green/50 */
+    --success-subtle-foreground: var(--raw-green-600);      /* green/600 */
+    --success-border: var(--raw-green-500);                 /* green/500 */
+
+    /* --- Status: Warning --- */
+    --warning: var(--raw-amber-600);                        /* amber/600 */
+    --warning-foreground: var(--raw-white);             /* white */
+    --warning-subtle: var(--raw-amber-50);                 /* amber/50 */
+    --warning-subtle-foreground: var(--raw-amber-600);      /* amber/600 */
+    --warning-border: var(--raw-amber-500);                 /* amber/500 */
+
+    /* --- Status: Emphasis --- */
+    --emphasis: var(--raw-blue-600);                       /* blue/600 */
+    --emphasis-foreground: var(--raw-white);            /* white */
+    --emphasis-subtle: var(--raw-blue-50);                /* blue/50 */
+    --emphasis-subtle-foreground: var(--raw-blue-600);     /* blue/600 */
+    --emphasis-border: var(--raw-blue-500);                /* blue/500 */
+
+    /* --- Brand (Teal identity) --- */
+    --brand: var(--raw-teal-700);                          /* teal/700 */
+    --brand-hover: var(--raw-teal-800);                    /* teal/800 */
+    --brand-foreground: var(--raw-white);               /* white */
+    --brand-subtle: var(--raw-teal-50);                   /* teal/50 */
+    --brand-subtle-foreground: var(--raw-teal-700);        /* teal/700 */
+    --brand-subtle-foreground-hover: var(--raw-teal-800);  /* teal/800 */
+    --brand-border: var(--raw-teal-600);                   /* teal/600 */
+
+    /* --- Border & Input --- */
+    --border: var(--raw-slate-200);                         /* slate/200 */
+    --border-subtle: var(--raw-slate-100);                  /* slate/100 */
+    --border-strong: var(--raw-slate-500);                  /* slate/500 */
+    --input: var(--raw-white);                          /* white */
+    --input-readonly: var(--raw-slate-100);                 /* slate/100 */
+    --ring: var(--raw-slate-200);                           /* slate/200 */
+
+    /* --- Ghost & Overlay --- */
+    --ghost: #ffffff00;                        /* Figma: white transparent (alpha=0) */
+    --ghost-foreground: var(--raw-slate-700);               /* slate/700 */
+    --ghost-hover: #0000000d;                  /* rgba(0,0,0,0.05) */
+
+    --outline: #ffffff1a;                      /* rgba(255,255,255,0.1) */
+    --outline-hover: #33415508;                /* rgba(51,65,85,0.033) */
+    --backdrop: #33415599;                     /* rgba(51,65,85,0.6) */
+
+    /* --- Shadow --- */
+
+    /* Chart palette — Figma 1:1 (matplotlib defaults used in Figma chart designs). */
+    --chart-1: #1f77b4;   /* primary blue (line/area/pie primary) */
+    --chart-2: #aaccff;   /* light blue (secondary series in Bar/Pie) */
+    --chart-3: #2ca02c;   /* green (multi-color Donut) */
+    --chart-4: #d62728;   /* red (multi-color Donut) */
+    --chart-5: #9467bd;   /* purple (multi-color Donut) */
+
+    /* --- Area Chart Colors (Light) --- */
+    --area-orange-fill: #fdd09cb2;
+    --area-orange-fill-2: #f8b07eb2;
+    --area-orange-stroke: #ffb86a;
+    --area-orange-stroke-2: #ff6900;
+    --area-blue-fill: #bfdeffb2;
+    --area-blue-fill-2: #aaccffb2;
+    --area-blue-stroke: #8ec5ff;
+    --area-blue-stroke-2: #3f8dff;
+    --area-green-fill: #b9fbd2b2;
+    --area-green-fill-2: #82e2a9b2;
+    --area-green-stroke: #7bf1ab;
+    --area-green-stroke-2: #19d163;
+    --area-rose-fill: #ffd9deb2;
+    --area-rose-fill-2: #f491a8b2;
+    --area-rose-stroke: #ffa1ad;
+    --area-rose-stroke-2: #ff4f79;
+    --area-teal-fill: #a9f4e8b2;
+    --area-teal-fill-2: #7ce7dcb2;
+    --area-teal-stroke: #46edd5;
+    --area-teal-stroke-2: #07c0ac;
+    --area-purple-fill: #f0e0ffb2;
+    --area-purple-fill-2: #deb5ffb2;
+    --area-purple-stroke: #dab2ff;
+    --area-purple-stroke-2: #c67eff;
+    --area-amber-fill: #ffedacb2;
+    --area-amber-fill-2: #fed699b2;
+    --area-amber-stroke: #ffd230;
+    --area-amber-stroke-2: #fe9a00;
+
+    /* --- Static Colors (same light/dark — Data Viz) --- */
+    --static-blue-1: #8ec5ff;
+    --static-blue-2: #2b7fff;
+    --static-blue-3: #155dfc;
+    --static-blue-4: #1447e6;
+    --static-blue-5: #193cb8;
+    --static-rose-1: #ffa1ad;
+    --static-rose-2: #ff2056;
+    --static-rose-3: #ec003f;
+    --static-rose-4: #c70036;
+    --static-rose-5: #a50036;
+    --static-purple-1: #dab2ff;
+    --static-purple-2: #ad46ff;
+    --static-purple-3: #9810fa;
+    --static-purple-4: #8200db;
+    --static-purple-5: #6e11b0;
+    --static-orange-1: #ffb86a;
+    --static-orange-2: #ff6900;
+    --static-orange-3: #f54a00;
+    --static-orange-4: #ca3500;
+    --static-orange-5: #9f2d00;
+    --static-teal-1: #46edd5;
+    --static-teal-2: #00bba7;
+    --static-teal-3: #009689;
+    --static-teal-4: #00786f;
+    --static-teal-5: #005f5a;
+    --static-amber-1: #ffd230;
+    --static-amber-2: #fe9a00;
+    --static-amber-3: #e17100;
+    --static-amber-4: #bb4d00;
+    --static-amber-5: #973c00;
+    --static-green-1: #7bf1a8;
+    --static-green-2: #00c951;
+    --static-green-3: #00a63e;
+    --static-green-4: #008236;
+    --static-green-5: #016630;
+
+    /* --- Sidebar (Light) --- */
+    --sidebar: var(--raw-white);             /* white */
+    --sidebar-foreground: var(--raw-slate-950);             /* slate/950 */
+    --sidebar-primary: var(--raw-teal-700);                /* teal/700 */
+    --sidebar-primary-foreground: var(--raw-white);     /* white */
+    --sidebar-accent: var(--raw-slate-100);                 /* slate/100 */
+    --sidebar-accent-foreground: var(--raw-slate-700);      /* slate/700 */
+    --sidebar-accent-hover: var(--raw-slate-50);           /* slate/50 */
+    --sidebar-muted: var(--raw-slate-500);                  /* slate/500 */
+    --sidebar-border: var(--raw-slate-200);                 /* slate/200 */
+    --sidebar-ring: var(--raw-slate-200);                   /* slate/200 */
+  }
+
+  /* ============================================================
+     Dark Mode
+     Inverted: Slate palette dark ↔ light
+     ============================================================ */
+  .dark {
+    /* --- Surface & Text (Figma warm neutral palette — dark) --- */
+    --background: var(--raw-slate-950);                     /* slate/950 */
+    --foreground: var(--raw-slate-50);                     /* slate/50 */
+    --foreground-subtle: var(--raw-slate-400);              /* slate/400 */
+
+    --card: var(--raw-slate-950);                           /* slate/950 */
+    --card-foreground: var(--raw-slate-50);                /* slate/50 */
+    --card-subtle: var(--raw-slate-900);                    /* slate/900 */
+    --card-subtle-foreground: var(--raw-slate-400);         /* slate/400 */
+
+    --popover: var(--raw-slate-950);                        /* slate/950 */
+    --popover-foreground: var(--raw-slate-50);             /* slate/50 */
+
+    /* --- Brand & Actions --- */
+    --primary: var(--raw-teal-600);                        /* teal/600 */
+    --primary-foreground: var(--raw-white);             /* white */
+    --primary-hover: var(--raw-teal-700);                  /* teal/700 */
+
+    --secondary: var(--raw-slate-800);                      /* slate/800 */
+    --secondary-foreground: var(--raw-slate-50);           /* slate/50 */
+    --secondary-hover: var(--raw-slate-900);                /* slate/900 */
+
+    --muted: var(--raw-slate-800);                          /* slate/800 */
+    --muted-foreground: var(--raw-slate-400);               /* slate/400 */
+
+    --accent: var(--raw-slate-800);                         /* slate/800 */
+    --accent-foreground: var(--raw-slate-50);              /* slate/50 */
+    --accent-selected: var(--raw-slate-700);                /* slate/700 */
+
+    /* --- Status: Destructive --- */
+    --destructive: var(--raw-red-900);                    /* red/900 */
+    --destructive-foreground: var(--raw-zinc-50);         /* neutral/50 */
+    --destructive-subtle: var(--raw-red-950);             /* red/950 */
+    --destructive-subtle-foreground: var(--raw-red-500);  /* red/500 */
+    --destructive-border: var(--raw-red-500);             /* red/500 */
+    --ring-error: var(--raw-red-900);                     /* red/900 */
+    --ring-brand: var(--raw-teal-800);                     /* teal/800 */
+    --ring-success: var(--raw-green-800);                   /* green/800 */
+    --ring-warning: var(--raw-amber-800);                   /* amber/800 */
+    --ring-emphasis: var(--raw-blue-800);                  /* blue/800 */
+
+    /* --- Status: Primary Subtle --- */
+
+    /* --- Status: Success --- */
+    --success: var(--raw-green-500);                        /* green/500 */
+    --success-foreground: var(--raw-white);             /* white */
+    --success-subtle: var(--raw-green-950);                 /* green/950 */
+    --success-subtle-foreground: var(--raw-green-500);      /* green/500 */
+    --success-border: var(--raw-green-500);                 /* green/500 */
+
+    /* --- Status: Warning --- */
+    --warning: var(--raw-amber-500);                        /* amber/500 */
+    --warning-foreground: var(--raw-white);             /* white */
+    --warning-subtle: var(--raw-amber-950);                 /* amber/950 */
+    --warning-subtle-foreground: var(--raw-amber-500);      /* amber/500 */
+    --warning-border: var(--raw-amber-500);                 /* amber/500 */
+
+    /* --- Status: Emphasis --- */
+    --emphasis: var(--raw-blue-400);                       /* blue/400 */
+    --emphasis-foreground: var(--raw-white);            /* white */
+    --emphasis-subtle: var(--raw-blue-950);                /* blue/950 */
+    --emphasis-subtle-foreground: var(--raw-blue-400);     /* blue/400 */
+    --emphasis-border: var(--raw-blue-500);                /* blue/500 */
+
+    /* --- Brand (Teal identity) --- */
+    --brand: var(--raw-teal-600);                          /* teal/600 */
+    --brand-hover: var(--raw-teal-700);                    /* teal/700 */
+    --brand-foreground: var(--raw-white);               /* white */
+    --brand-subtle: var(--raw-teal-950);                   /* teal/950 */
+    --brand-subtle-foreground: var(--raw-teal-400);        /* teal/400 */
+    --brand-subtle-foreground-hover: var(--raw-teal-300);  /* teal/300 */
+    --brand-border: var(--raw-teal-600);                   /* teal/600 */
+
+    /* --- Border & Input --- */
+    --border: var(--raw-slate-800);                         /* slate/800 */
+    --border-subtle: var(--raw-slate-900);                  /* slate/900 */
+    --border-strong: var(--raw-slate-600);                  /* slate/600 */
+    --input: var(--raw-slate-900);                          /* slate/900 */
+    --input-readonly: var(--raw-slate-800);                 /* slate/800 */
+    --ring: var(--raw-slate-800);                           /* slate/800 */
+
+    /* --- Ghost & Overlay --- */
+    --ghost: #00000000;                        /* Figma: black transparent (alpha=0) */
+    --ghost-foreground: var(--raw-slate-600);               /* slate/600 */
+    --ghost-hover: #ffffff19;                  /* rgba(255,255,255,0.098) */
+
+    --outline: #ffffff0c;                      /* rgba(255,255,255,0.047) */
+    --outline-hover: #ffffff19;                /* rgba(255,255,255,0.098) */
+    --backdrop: #00000099;                     /* rgba(0,0,0,0.6) */
+
+    /* --- Shadow --- */
+
+    /* Dark mode: same Figma palette (matplotlib defaults) */
+    --chart-1: #1f77b4;
+    --chart-2: #aaccff;
+    --chart-3: #2ca02c;
+    --chart-4: #d62728;
+    --chart-5: #9467bd;
+
+    /* --- Area Chart Colors (Dark) — raw: null (no primitive ref) --- */
+    --area-orange-fill: #755738b2;
+    --area-orange-fill-2: #76380eb2;
+    --area-orange-stroke: #ffb86a;
+    --area-orange-stroke-2: #ff7915;
+    --area-blue-fill: #475d75b2;
+    --area-blue-fill-2: #1f4176b2;
+    --area-blue-stroke: #8ec5ff;
+    --area-blue-stroke-2: #539bff;
+    --area-green-fill: #3f6e51b2;
+    --area-green-fill-2: #0e5e2eb2;
+    --area-green-stroke: #7bf1a8;
+    --area-green-stroke-2: #19d163;
+    --area-rose-fill: #754e53b2;
+    --area-rose-fill-2: #741b30b2;
+    --area-rose-stroke: #ffa1ad;
+    --area-rose-stroke-2: #ff4670;
+    --area-teal-fill: #409388b2;
+    --area-teal-fill-2: #0e5951b2;
+    --area-teal-stroke: #46edd5;
+    --area-teal-stroke-2: #1ccfb9;
+    --area-purple-fill: #655576b2;
+    --area-purple-fill-2: #532a77b2;
+    --area-purple-stroke: #dab2ff;
+    --area-purple-stroke-2: #a96add;
+    --area-amber-fill: #746221b2;
+    --area-amber-fill-2: #734b0eb2;
+    --area-amber-stroke: #ffd230;
+    --area-amber-stroke-2: #ffa50a;
+
+    /* --- Sidebar (Dark) --- */
+    --sidebar: var(--raw-slate-900);             /* slate/900 */
+    --sidebar-foreground: var(--raw-slate-100);             /* slate/100 */
+    --sidebar-primary: var(--raw-teal-600);                /* teal/600 */
+    --sidebar-primary-foreground: var(--raw-white);     /* white */
+    --sidebar-accent: var(--raw-slate-800);                 /* slate/800 */
+    --sidebar-accent-foreground: var(--raw-slate-100);      /* slate/100 */
+    --sidebar-accent-hover: var(--raw-slate-950);           /* slate/950 */
+    --sidebar-muted: var(--raw-slate-600);                  /* slate/600 */
+    --sidebar-border: var(--raw-slate-800);                 /* slate/800 */
+    --sidebar-ring: var(--raw-slate-950);                   /* slate/950 */
+  }
+}
+
+/* ============================================================
+   Base Styles
+   ============================================================ */
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-body;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading;
+  }
+}
+
+
+/* ============================================================
+   Scrollbar — theme-aware
+   ============================================================ */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted-foreground); }
+
+/* ============================================================
+   Component-specific Layout Tokens — mirror Figma `spacing` collection
+   `abs/{sidebar|screen|section|card|modal}/*` (76 tokens, 3 modes)
+
+   Naming: `--layout-{component}-{path}` where path mirrors Figma flat path.
+   - abs/sidebar/left/padding-left → --layout-sidebar-left-padding-left
+   - abs/screen/title/gap → --layout-screen-title-gap
+   - abs/section/slot/creator/margin-left → --layout-section-slot-creator-margin-left
+   - abs/card/slot/16px/padding-left → --layout-card-slot-16-padding-left
+   - abs/modal/slot/8px/padding-left → --layout-modal-slot-8-padding-left
+
+   Modes: Desktop (default at :root) → Tablet (≤1024px) → Mobile (≤640px)
+   ============================================================ */
+:root {
+  /* ── Sidebar (10) ─────────────────────────────────────────────── */
+  --layout-sidebar-left-width-expand: 240px;
+  --layout-sidebar-left-width-collapse: 60px;
+  --layout-sidebar-left-padding-left: var(--spacing-abs-5);   /* 20 (tablet/mobile: 12) */
+  --layout-sidebar-left-padding-right: var(--spacing-abs-5);  /* 20 (tablet/mobile: 12) */
+  --layout-sidebar-left-padding-top: var(--spacing-abs-4);    /* 16 */
+  --layout-sidebar-left-padding-bottom: var(--spacing-abs-4); /* 16 */
+  --layout-sidebar-top-height: 60px;
+  --layout-sidebar-top-padding-left: var(--spacing-abs-8);    /* 32 (tablet: 24, mobile: 16) */
+  --layout-sidebar-top-padding-right: var(--spacing-abs-8);   /* 32 (tablet: 24, mobile: 16) */
+  --layout-sidebar-top-gap: var(--spacing-abs-8);             /* 32 (tablet: 24, mobile: 16) */
+
+  /* ── Screen (15) ──────────────────────────────────────────────── */
+  --layout-screen-page-margin-bottom: var(--spacing-abs-6);   /* 24 */
+  --layout-screen-title-padding-left: var(--spacing-abs-8);   /* 32 (tablet: 24, mobile: 16) */
+  --layout-screen-title-padding-right: var(--spacing-abs-8);  /* 32 (tablet: 24, mobile: 16) */
+  --layout-screen-title-padding-top: var(--spacing-abs-8);    /* 32 (tablet/mobile: 24) */
+  --layout-screen-title-padding-bottom: var(--spacing-abs-4); /* 16 (tablet/mobile: 8) */
+  --layout-screen-title-gap: var(--spacing-abs-3);            /* 12 */
+  --layout-screen-action-padding-left: var(--spacing-abs-8);  /* 32 (tablet: 24, mobile: 16) */
+  --layout-screen-action-padding-right: var(--spacing-abs-8); /* 32 (tablet: 24, mobile: 16) */
+  --layout-screen-action-padding-top: var(--spacing-abs-4);   /* 16 */
+  --layout-screen-action-padding-bottom: var(--spacing-abs-4);/* 16 */
+  --layout-screen-action-gap: var(--spacing-abs-2);           /* 8 */
+  --layout-screen-max-width-setup: 800px;
+  --layout-screen-max-width-main: 1200px;
+  --layout-screen-max-width-discovery: 1384px;
+  --layout-screen-max-width-authorize: 552px;
+
+  /* ── Section title (5) + slots (14) ───────────────────────────── */
+  --layout-section-title-padding-left: var(--spacing-abs-8);    /* 32 (tablet: 24, mobile: 16) */
+  --layout-section-title-padding-right: var(--spacing-abs-8);   /* 32 (tablet: 24, mobile: 16) */
+  --layout-section-title-padding-top: var(--spacing-abs-4);     /* 16 */
+  --layout-section-title-padding-bottom: var(--spacing-abs-1);  /* 4 */
+  --layout-section-title-gap: var(--spacing-abs-1);             /* 4 */
+
+  /* Section slot — creator (in-app workspace) */
+  --layout-section-slot-creator-margin-left: var(--spacing-abs-8);   /* 32 (tablet: 24, mobile: 16) */
+  --layout-section-slot-creator-margin-right: var(--spacing-abs-8);  /* 32 (tablet: 24, mobile: 16) */
+  --layout-section-slot-creator-margin-top: var(--spacing-abs-4);    /* 16 */
+  --layout-section-slot-creator-margin-bottom: var(--spacing-abs-4); /* 16 */
+  --layout-section-slot-creator-gap: var(--spacing-abs-4);           /* 16 */
+
+  /* Section slot — authorization (auth screens) */
+  --layout-section-slot-authorization-margin-left: var(--spacing-abs-8);   /* 32 (tablet: 24, mobile: 0) */
+  --layout-section-slot-authorization-margin-right: var(--spacing-abs-8);  /* 32 (tablet: 24, mobile: 0) */
+  --layout-section-slot-authorization-margin-top: var(--spacing-abs-16);   /* 64 (mobile: 0) */
+  --layout-section-slot-authorization-margin-bottom: var(--spacing-abs-16);/* 64 (mobile: 0) */
+
+  /* Section slot — discovery (marketing/landing) */
+  --layout-section-slot-discovery-margin-left: var(--spacing-abs-8);    /* 32 (tablet: 24, mobile: 16) */
+  --layout-section-slot-discovery-margin-right: var(--spacing-abs-8);   /* 32 (tablet: 24, mobile: 16) */
+  --layout-section-slot-discovery-margin-top: var(--spacing-abs-4);     /* 16 */
+  --layout-section-slot-discovery-margin-bottom: var(--spacing-abs-4);  /* 16 */
+  --layout-section-slot-discovery-gap: var(--spacing-abs-6);            /* 24 (mobile: 16) */
+
+  /* ── Card slot — 4 size variants (16) ─────────────────────────── */
+  --layout-card-slot-0-padding-left: var(--spacing-abs-0);
+  --layout-card-slot-0-padding-right: var(--spacing-abs-0);
+  --layout-card-slot-0-padding-top: var(--spacing-abs-0);
+  --layout-card-slot-0-padding-bottom: var(--spacing-abs-0);
+
+  --layout-card-slot-16-padding-left: var(--spacing-abs-4);
+  --layout-card-slot-16-padding-right: var(--spacing-abs-4);
+  --layout-card-slot-16-padding-top: var(--spacing-abs-4);
+  --layout-card-slot-16-padding-bottom: var(--spacing-abs-4);
+
+  --layout-card-slot-24-padding-left: var(--spacing-abs-6);    /* 24 (tablet: 20, mobile: 16) */
+  --layout-card-slot-24-padding-right: var(--spacing-abs-6);   /* 24 (tablet: 20, mobile: 16) */
+  --layout-card-slot-24-padding-top: var(--spacing-abs-6);     /* 24 (tablet: 20, mobile: 16) */
+  --layout-card-slot-24-padding-bottom: var(--spacing-abs-6);  /* 24 (tablet: 20, mobile: 16) */
+
+  --layout-card-slot-32-padding-left: var(--spacing-abs-8);
+  --layout-card-slot-32-padding-right: var(--spacing-abs-8);
+  --layout-card-slot-32-padding-top: var(--spacing-abs-8);
+  --layout-card-slot-32-padding-bottom: var(--spacing-abs-8);
+
+  /* ── Card title — 2 size variants (10) ────────────────────────── */
+  --layout-card-title-16-padding-left: var(--spacing-abs-4);
+  --layout-card-title-16-padding-right: var(--spacing-abs-4);
+  --layout-card-title-16-padding-top: var(--spacing-abs-4);
+  --layout-card-title-16-padding-bottom: var(--spacing-abs-0);
+  --layout-card-title-16-gap: var(--spacing-abs-1);
+
+  --layout-card-title-24-padding-left: var(--spacing-abs-6);    /* 24 (tablet: 20, mobile: 16) */
+  --layout-card-title-24-padding-right: var(--spacing-abs-6);   /* 24 (tablet: 20, mobile: 16) */
+  --layout-card-title-24-padding-top: var(--spacing-abs-6);     /* 24 (tablet: 20, mobile: 16) */
+  --layout-card-title-24-padding-bottom: var(--spacing-abs-0);
+  --layout-card-title-24-gap: var(--spacing-abs-1);
+
+  /* ── Modal slot — 2 size variants (8) ─────────────────────────── */
+  --layout-modal-slot-8-padding-left: var(--spacing-abs-2);
+  --layout-modal-slot-8-padding-right: var(--spacing-abs-2);
+  --layout-modal-slot-8-padding-top: var(--spacing-abs-2);
+  --layout-modal-slot-8-padding-bottom: var(--spacing-abs-2);
+
+  --layout-modal-slot-16-padding-left: var(--spacing-abs-4);
+  --layout-modal-slot-16-padding-right: var(--spacing-abs-4);
+  --layout-modal-slot-16-padding-top: var(--spacing-abs-4);
+  --layout-modal-slot-16-padding-bottom: var(--spacing-abs-4);
+}
+
+/* Tablet overrides (≤1024px) — only tokens that change between modes */
+@media (max-width: 1024px) {
+  :root {
+    /* Sidebar */
+    --layout-sidebar-left-padding-left: var(--spacing-abs-3);   /* 12 */
+    --layout-sidebar-left-padding-right: var(--spacing-abs-3);  /* 12 */
+    --layout-sidebar-top-padding-left: var(--spacing-abs-6);    /* 24 */
+    --layout-sidebar-top-padding-right: var(--spacing-abs-6);   /* 24 */
+    --layout-sidebar-top-gap: var(--spacing-abs-6);             /* 24 */
+
+    /* Screen */
+    --layout-screen-title-padding-left: var(--spacing-abs-6);   /* 24 */
+    --layout-screen-title-padding-right: var(--spacing-abs-6);  /* 24 */
+    --layout-screen-title-padding-top: var(--spacing-abs-6);    /* 24 */
+    --layout-screen-title-padding-bottom: var(--spacing-abs-2); /* 8 */
+    --layout-screen-action-padding-left: var(--spacing-abs-6);  /* 24 */
+    --layout-screen-action-padding-right: var(--spacing-abs-6); /* 24 */
+
+    /* Section */
+    --layout-section-title-padding-left: var(--spacing-abs-6);
+    --layout-section-title-padding-right: var(--spacing-abs-6);
+    --layout-section-slot-creator-margin-left: var(--spacing-abs-6);
+    --layout-section-slot-creator-margin-right: var(--spacing-abs-6);
+    --layout-section-slot-authorization-margin-left: var(--spacing-abs-6);
+    --layout-section-slot-authorization-margin-right: var(--spacing-abs-6);
+    --layout-section-slot-discovery-margin-left: var(--spacing-abs-6);
+    --layout-section-slot-discovery-margin-right: var(--spacing-abs-6);
+
+    /* Card */
+    --layout-card-slot-24-padding-left: var(--spacing-abs-5);   /* 20 */
+    --layout-card-slot-24-padding-right: var(--spacing-abs-5);  /* 20 */
+    --layout-card-slot-24-padding-top: var(--spacing-abs-5);    /* 20 */
+    --layout-card-slot-24-padding-bottom: var(--spacing-abs-5); /* 20 */
+    --layout-card-title-24-padding-left: var(--spacing-abs-5);  /* 20 */
+    --layout-card-title-24-padding-right: var(--spacing-abs-5); /* 20 */
+    --layout-card-title-24-padding-top: var(--spacing-abs-5);   /* 20 */
+  }
+}
+
+/* Mobile overrides (≤640px) */
+@media (max-width: 640px) {
+  :root {
+    /* Sidebar */
+    --layout-sidebar-top-padding-left: var(--spacing-abs-4);    /* 16 */
+    --layout-sidebar-top-padding-right: var(--spacing-abs-4);   /* 16 */
+    --layout-sidebar-top-gap: var(--spacing-abs-4);             /* 16 */
+
+    /* Screen */
+    --layout-screen-title-padding-left: var(--spacing-abs-4);   /* 16 */
+    --layout-screen-title-padding-right: var(--spacing-abs-4);  /* 16 */
+    --layout-screen-action-padding-left: var(--spacing-abs-4);  /* 16 */
+    --layout-screen-action-padding-right: var(--spacing-abs-4); /* 16 */
+
+    /* Section */
+    --layout-section-title-padding-left: var(--spacing-abs-4);
+    --layout-section-title-padding-right: var(--spacing-abs-4);
+    --layout-section-slot-creator-margin-left: var(--spacing-abs-4);
+    --layout-section-slot-creator-margin-right: var(--spacing-abs-4);
+    --layout-section-slot-authorization-margin-left: var(--spacing-abs-0);
+    --layout-section-slot-authorization-margin-right: var(--spacing-abs-0);
+    --layout-section-slot-authorization-margin-top: var(--spacing-abs-0);
+    --layout-section-slot-authorization-margin-bottom: var(--spacing-abs-0);
+    --layout-section-slot-discovery-margin-left: var(--spacing-abs-4);
+    --layout-section-slot-discovery-margin-right: var(--spacing-abs-4);
+    --layout-section-slot-discovery-gap: var(--spacing-abs-4); /* 16 (was 24) */
+
+    /* Card */
+    --layout-card-slot-24-padding-left: var(--spacing-abs-4);   /* 16 */
+    --layout-card-slot-24-padding-right: var(--spacing-abs-4);  /* 16 */
+    --layout-card-slot-24-padding-top: var(--spacing-abs-4);    /* 16 */
+    --layout-card-slot-24-padding-bottom: var(--spacing-abs-4); /* 16 */
+    --layout-card-title-24-padding-left: var(--spacing-abs-4);  /* 16 */
+    --layout-card-title-24-padding-right: var(--spacing-abs-4); /* 16 */
+    --layout-card-title-24-padding-top: var(--spacing-abs-4);   /* 16 */
+  }
+}
+
+/* ============================================================
+   Typography — Figma Text Styles (synced 1:1)
+
+   PREFIX: "typo-" (NOT "text-")
+   The "text-" prefix conflicts with tailwind-merge (cn()) which
+   treats text-* as a single group (color/size/align). When both
+   typo-paragraph-sm-semibold and text-foreground are in the same cn(),
+   tailwind-merge STRIPS the first one. Using "typo-" avoids this.
+
+   Uses Tailwind v4 @utility directive → utilities layer.
+   Class specificity (0,1,0) beats element selectors (0,0,1)
+   like `button { font-weight: medium }`.
+   ============================================================ */
+
+/* ---- Headings (Figma "heading 1..4") ---- */
+
+/* Heading typo classes: margin-bottom intentionally OMITTED.
+   The Figma `heading-{N}/spacing` token (--typo-heading-N-spacing) defines the
+   editorial-style margin AFTER a heading; baking it into the @utility forces
+   30px+ gap below every heading and prevents parent layout (gap/space-y) from
+   controlling vertical rhythm. Use the parent gap/space-y instead. */
+@utility typo-heading-1 { font-family: var(--font-heading); font-weight: var(--typo-heading-1-weight); font-size: var(--typo-heading-1-font-size); line-height: var(--typo-heading-1-line-height); letter-spacing: var(--typo-heading-1-letter-spacing); }
+@utility typo-heading-2 { font-family: var(--font-heading); font-weight: var(--typo-heading-2-weight); font-size: var(--typo-heading-2-font-size); line-height: var(--typo-heading-2-line-height); letter-spacing: var(--typo-heading-2-letter-spacing); }
+@utility typo-heading-3 { font-family: var(--font-heading); font-weight: var(--typo-heading-3-weight); font-size: var(--typo-heading-3-font-size); line-height: var(--typo-heading-3-line-height); letter-spacing: var(--typo-heading-3-letter-spacing); }
+@utility typo-heading-4 { font-family: var(--font-body); font-weight: var(--typo-heading-4-weight); font-size: var(--typo-heading-4-font-size); line-height: var(--typo-heading-4-line-height); letter-spacing: var(--typo-heading-4-letter-spacing); }
+
+/* ---- Paragraph Extra Large (Figma "paragraph extra large/*") — Geist 30/32 ls:-1.0 ---- */
+
+@utility typo-paragraph-xl { font-family: var(--font-body); font-weight: var(--typo-paragraph-weight-regular); font-size: var(--typo-paragraph-xl-font-size); line-height: var(--typo-paragraph-xl-line-height); letter-spacing: var(--typo-paragraph-xl-letter-spacing); margin-bottom: var(--typo-paragraph-xl-spacing); }
+@utility typo-paragraph-xl-medium { font-family: var(--font-body); font-weight: var(--typo-paragraph-weight-medium); font-size: var(--typo-paragraph-xl-font-size); line-height: var(--typo-paragraph-xl-line-height); letter-spacing: var(--typo-paragraph-xl-letter-spacing); }
+@utility typo-paragraph-xl-semibold { font-family: var(--font-body); font-weight: var(--typo-paragraph-weight-semibold); font-size: var(--typo-paragraph-xl-font-size); line-height: var(--typo-paragraph-xl-line-height); letter-spacing: var(--typo-paragraph-xl-letter-spacing); }
+
+/* ---- Paragraph Large (Figma "paragraph large/*") — Geist 20/24 ls:-1.0 ---- */
+
+@utility typo-paragraph-lg { font-family: var(--font-body); font-weight: var(--typo-paragraph-weight-regular); font-size: var(--typo-paragraph-lg-font-size); line-height: var(--typo-paragraph-lg-line-height); letter-spacing: var(--typo-paragraph-lg-letter-spacing); margin-bottom: var(--typo-paragraph-lg-spacing); }
+@utility typo-paragraph-lg-medium { font-family: var(--font-body); font-weight: var(--typo-paragraph-weight-medium); font-size: var(--typo-paragraph-lg-font-size); line-height: var(--typo-paragraph-lg-line-height); letter-spacing: var(--typo-paragraph-lg-letter-spacing); }
+@utility typo-paragraph-lg-semibold { font-family: var(--font-body); font-weight: var(--typo-paragraph-weight-semibold); font-size: var(--typo-paragraph-lg-font-size); line-height: var(--typo-paragraph-lg-line-height); letter-spacing: var(--typo-paragraph-lg-letter-spacing); }
+
+/* ---- Paragraph Regular (Figma "paragraph regular/*") — Geist 16/24 ls:0 ---- */
+
+@utility typo-paragraph-base { font-family: var(--font-body); font-weight: var(--typo-paragraph-weight-regular); font-size: var(--typo-paragraph-base-font-size); line-height: var(--typo-paragraph-base-line-height); letter-spacing: var(--typo-paragraph-base-letter-spacing); margin-bottom: var(--typo-paragraph-base-spacing); }
+@utility typo-paragraph-base-medium { font-family: var(--font-body); font-weight: var(--typo-paragraph-weight-medium); font-size: var(--typo-paragraph-base-font-size); line-height: var(--typo-paragraph-base-line-height); letter-spacing: var(--typo-paragraph-base-letter-spacing); }
+@utility typo-paragraph-base-semibold { font-family: var(--font-body); font-weight: var(--typo-paragraph-weight-semibold); font-size: var(--typo-paragraph-base-font-size); line-height: var(--typo-paragraph-base-line-height); letter-spacing: var(--typo-paragraph-base-letter-spacing); }
+
+/* ---- Paragraph Small (Figma "paragraph small/*") — Geist 14/20 ls:0.07px ---- */
+
+@utility typo-paragraph-sm { font-family: var(--font-body); font-weight: var(--typo-paragraph-weight-regular); font-size: var(--typo-paragraph-sm-font-size); line-height: var(--typo-paragraph-sm-line-height); letter-spacing: var(--typo-paragraph-sm-letter-spacing); margin-bottom: var(--typo-paragraph-sm-spacing); }
+@utility typo-paragraph-sm-medium { font-family: var(--font-body); font-weight: var(--typo-paragraph-weight-medium); font-size: var(--typo-paragraph-sm-font-size); line-height: var(--typo-paragraph-sm-line-height); letter-spacing: var(--typo-paragraph-sm-letter-spacing); }
+@utility typo-paragraph-sm-semibold { font-family: var(--font-body); font-weight: var(--typo-paragraph-weight-semibold); font-size: var(--typo-paragraph-sm-font-size); line-height: var(--typo-paragraph-sm-line-height); letter-spacing: var(--typo-paragraph-sm-letter-spacing); }
+
+/* ---- Paragraph Mini (Figma "paragraph mini/*") — Geist 12/16 ls:0.18px ---- */
+
+@utility typo-paragraph-xs { font-family: var(--font-body); font-weight: var(--typo-paragraph-weight-regular); font-size: var(--typo-paragraph-xs-font-size); line-height: var(--typo-paragraph-xs-line-height); letter-spacing: var(--typo-paragraph-xs-letter-spacing); margin-bottom: var(--typo-paragraph-xs-spacing); }
+@utility typo-paragraph-xs-medium { font-family: var(--font-body); font-weight: var(--typo-paragraph-weight-medium); font-size: var(--typo-paragraph-xs-font-size); line-height: var(--typo-paragraph-xs-line-height); letter-spacing: var(--typo-paragraph-xs-letter-spacing); }
+@utility typo-paragraph-xs-semibold { font-family: var(--font-body); font-weight: var(--typo-paragraph-weight-semibold); font-size: var(--typo-paragraph-xs-font-size); line-height: var(--typo-paragraph-xs-line-height); letter-spacing: var(--typo-paragraph-xs-letter-spacing); }
+
+/* ---- Paragraph Tiny (Figma "paragraph tiny/*") — Geist 10/12 ls:0.15px ---- */
+
+@utility typo-paragraph-2xs { font-family: var(--font-body); font-weight: var(--typo-paragraph-weight-regular); font-size: var(--typo-paragraph-2xs-font-size); line-height: var(--typo-paragraph-2xs-line-height); letter-spacing: var(--typo-paragraph-2xs-letter-spacing); margin-bottom: var(--typo-paragraph-2xs-spacing); }
+@utility typo-paragraph-2xs-medium { font-family: var(--font-body); font-weight: var(--typo-paragraph-weight-medium); font-size: var(--typo-paragraph-2xs-font-size); line-height: var(--typo-paragraph-2xs-line-height); letter-spacing: var(--typo-paragraph-2xs-letter-spacing); }
+@utility typo-paragraph-2xs-semibold { font-family: var(--font-body); font-weight: var(--typo-paragraph-weight-semibold); font-size: var(--typo-paragraph-2xs-font-size); line-height: var(--typo-paragraph-2xs-line-height); letter-spacing: var(--typo-paragraph-2xs-letter-spacing); }
+
+/* ---- Italic (Figma "paragraph/paragraph-italic-weight") ---- */
+
+@utility typo-italic { font-style: italic; }
+
+/* ---- Monospaced (Figma "monospaced") — Geist Mono 400 16/24 ls:0 ---- */
+
+@utility typo-monospaced { font-family: var(--font-mono, "Geist Mono", ui-monospace, monospace); font-weight: var(--typo-monospaced-weight); font-size: var(--typo-monospaced-font-size); line-height: var(--typo-monospaced-line-height); letter-spacing: var(--typo-monospaced-letter-spacing); margin-bottom: var(--typo-monospaced-spacing); }
+
+/* ============================================================
+   Utility Classes (single-property — correct layer for Tailwind v4)
+   ============================================================ */
+
+/* ---- Shadow utilities (Figma Effect Styles — 7 levels) ----
+ * Manual @utility directives (equivalent to Tailwind auto-gen từ --shadow-* namespace).
+ * Viết tay cho consistency với typo utilities.
+ */
+@utility shadow-2xs { box-shadow: var(--shadow-2xs); }
+@utility shadow-xs  { box-shadow: var(--shadow-xs); }
+@utility shadow-sm  { box-shadow: var(--shadow-sm); }
+@utility shadow-md  { box-shadow: var(--shadow-md); }
+@utility shadow-lg  { box-shadow: var(--shadow-lg); }
+@utility shadow-xl  { box-shadow: var(--shadow-xl); }
+@utility shadow-2xl { box-shadow: var(--shadow-2xl); }
+
+/* ---- Focus Ring utilities (Figma Effect Styles — 7 variants) ----
+ * All focus rings: DROP_SHADOW 0 0 0 3px <color> (composite --shadow-focus-ring-*)
+ */
+@utility shadow-focus-ring           { box-shadow: var(--shadow-focus-ring); }
+@utility shadow-focus-ring-sidebar   { box-shadow: var(--shadow-focus-ring-sidebar); }
+@utility shadow-focus-ring-error     { box-shadow: var(--shadow-focus-ring-error); }
+@utility shadow-focus-ring-emphasis  { box-shadow: var(--shadow-focus-ring-emphasis); }
+@utility shadow-focus-ring-success   { box-shadow: var(--shadow-focus-ring-success); }
+@utility shadow-focus-ring-warning   { box-shadow: var(--shadow-focus-ring-warning); }
+@utility shadow-focus-ring-brand     { box-shadow: var(--shadow-focus-ring-brand); }
+
+/* ============================================================
+   Grid Styles — Figma Grid Styles (9 styles, 2 products)
+   Usage: <div className="grid-discovery-sm md:grid-discovery-md lg:grid-discovery-lg">
+   ============================================================ */
+
+/* --- Discovery breakpoints --- */
+
+@utility grid-discovery-sm { display: grid; grid-template-columns: repeat(var(--grid-discovery-sm-count), 1fr); gap: var(--grid-discovery-sm-gutter); padding-inline: var(--grid-discovery-sm-offset); }
+
+@utility grid-discovery-md { display: grid; grid-template-columns: repeat(var(--grid-discovery-md-count), 1fr); gap: var(--grid-discovery-md-gutter); padding-inline: var(--grid-discovery-md-offset); }
+
+@utility grid-discovery-lg { display: grid; grid-template-columns: repeat(var(--grid-discovery-lg-count), 1fr); gap: var(--grid-discovery-lg-gutter); padding-inline: var(--grid-discovery-lg-offset); }
+
+@utility grid-discovery-lg-max { display: grid; grid-template-columns: repeat(var(--grid-discovery-lg-max-count), var(--grid-discovery-lg-max-section-size)); gap: var(--grid-discovery-lg-max-gutter); justify-content: center; }
+
+/* --- Creator breakpoints --- */
+
+@utility grid-creator-sm { display: grid; grid-template-columns: repeat(var(--grid-creator-sm-count), 1fr); gap: var(--grid-creator-sm-gutter); padding-inline: var(--grid-creator-sm-offset); }
+
+@utility grid-creator-md { display: grid; grid-template-columns: repeat(var(--grid-creator-md-count), 1fr); gap: var(--grid-creator-md-gutter); padding-inline: var(--grid-creator-md-offset); }
+
+@utility grid-creator-lg { display: grid; grid-template-columns: repeat(var(--grid-creator-lg-count), 1fr); gap: var(--grid-creator-lg-gutter); padding-inline: var(--grid-creator-lg-offset); }
+
+@utility grid-creator-lg-max-large { display: grid; grid-template-columns: repeat(var(--grid-creator-lg-max-large-count), var(--grid-creator-lg-max-large-section-size)); gap: var(--grid-creator-lg-max-large-gutter); justify-content: center; }
+
+@utility grid-creator-lg-max-small { display: grid; grid-template-columns: repeat(var(--grid-creator-lg-max-small-count), var(--grid-creator-lg-max-small-section-size)); gap: var(--grid-creator-lg-max-small-gutter); justify-content: center; }
+
+
+/* ============================================================
+   max-w-* overrides — Tailwind v4 sources max-w-{name} from --spacing-{name}
+   which collides with the SprouX semantic spacing t-shirt scale (e.g.
+   --spacing-3xl=40px would make max-w-3xl=40px instead of 768px).
+   These @utility overrides force max-w-{name} to use the --container-* scale
+   matching Tailwind's default container values + legacy SprouX max-width scale.
+   ============================================================ */
+@utility max-w-3xs { max-width: var(--container-3xs) !important; }
+@utility max-w-2xs { max-width: var(--container-2xs) !important; }
+@utility max-w-xs  { max-width: var(--container-xs)  !important; }
+@utility max-w-sm  { max-width: var(--container-sm)  !important; }
+@utility max-w-md  { max-width: var(--container-md)  !important; }
+@utility max-w-lg  { max-width: var(--container-lg)  !important; }
+@utility max-w-xl  { max-width: var(--container-xl)  !important; }
+@utility max-w-2xl { max-width: var(--container-2xl) !important; }
+@utility max-w-3xl { max-width: var(--container-3xl) !important; }
+@utility max-w-4xl { max-width: var(--container-4xl) !important; }
+@utility max-w-5xl { max-width: var(--container-5xl) !important; }
+@utility max-w-6xl { max-width: var(--container-6xl) !important; }
+@utility max-w-7xl { max-width: var(--container-7xl) !important; }
