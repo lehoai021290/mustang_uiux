@@ -19,7 +19,7 @@ import { toggleVariants } from "@/components/ui/toggle"
 const ToggleGroupContext = React.createContext<
   VariantProps<typeof toggleVariants>
 >({
-  size: "default",
+  size: "md",
   variant: "default",
 })
 
@@ -36,11 +36,11 @@ function ToggleGroup({
       data-slot="toggle-group"
       className={cn(
         "flex items-center",
-        // Outline variant: wrap with shared border, remove individual item borders
+        // Outline variant: Figma rounded-xl outer, shared border approach
         variant === "outline" &&
-          "rounded-lg border border-border [&_[data-slot=toggle-group-item]]:border-0 [&_[data-slot=toggle-group-item]]:border-r [&_[data-slot=toggle-group-item]]:border-border [&_[data-slot=toggle-group-item]:last-child]:border-r-0",
-        // Mini size: use rounded-sm instead of rounded-lg
-        size === "mini" && variant === "outline" && "rounded-sm",
+          "rounded-xl border border-border [&_[data-slot=toggle-group-item]]:border-0 [&_[data-slot=toggle-group-item]]:border-r [&_[data-slot=toggle-group-item]]:border-border [&_[data-slot=toggle-group-item]:last-child]:border-r-0",
+        // xs size: use rounded-sm instead of rounded-xl
+        size === "xs" && variant === "outline" && "!rounded-sm",
         className
       )}
       {...props}
@@ -72,8 +72,8 @@ function ToggleGroupItem({
         }),
         // Remove border-radius for connected group items
         "rounded-none first:rounded-l-lg last:rounded-r-lg",
-        // Mini size override
-        (size || context.size) === "mini" &&
+        // xs size override
+        (size || context.size) === "xs" &&
           "first:rounded-l-sm last:rounded-r-sm",
         className
       )}

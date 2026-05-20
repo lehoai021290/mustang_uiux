@@ -1,6 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 /* ============================================================
@@ -654,6 +655,7 @@
   --font-heading: "Fraunces", Georgia, serif;
   --font-body: "Geist", system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, monospace;
+  --font-logo: "Zalando Sans Expanded", "Geist", system-ui, sans-serif;
 
   /* --- SprouX Color Palette (from Figma Variables) --- */
 
@@ -1076,11 +1078,12 @@
 
     /* --- Shadow --- */
 
-    --chart-1: #1f77b4;
-    --chart-2: #ff7f0e;
-    --chart-3: #2ca02c;
-    --chart-4: #d62728;
-    --chart-5: #9467bd;
+    /* Chart palette — Figma 1:1 (matplotlib defaults used in Figma chart designs). */
+    --chart-1: #1f77b4;   /* primary blue (line/area/pie primary) */
+    --chart-2: #aaccff;   /* light blue (secondary series in Bar/Pie) */
+    --chart-3: #2ca02c;   /* green (multi-color Donut) */
+    --chart-4: #d62728;   /* red (multi-color Donut) */
+    --chart-5: #9467bd;   /* purple (multi-color Donut) */
 
     /* --- Area Chart Colors (Light) --- */
     --area-orange-fill: #fdd09cb2;
@@ -1259,11 +1262,12 @@
 
     /* --- Shadow --- */
 
-    --chart-1: #1447e6;                        /* raw: null */
-    --chart-2: #00bc7d;
-    --chart-3: #fd9a00;
-    --chart-4: #ad46ff;
-    --chart-5: #ff2056;
+    /* Dark mode: same Figma palette (matplotlib defaults) */
+    --chart-1: #1f77b4;
+    --chart-2: #aaccff;
+    --chart-3: #2ca02c;
+    --chart-4: #d62728;
+    --chart-5: #9467bd;
 
     /* --- Area Chart Colors (Dark) — raw: null (no primitive ref) --- */
     --area-orange-fill: #755738b2;

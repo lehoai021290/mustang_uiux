@@ -12,22 +12,22 @@ import { Button, type ButtonProps } from "@/components/ui/button"
  *   1. Button Group (784:82792) — text buttons with optional left/right icons
  *   2. Button Group Icon Button (784:87178) — icon-only buttons
  *
- * Figma "Button Group" properties:
- *   Skin:             Outlined | Ghost                → variant: "outline" | "ghost"
- *   Size:             Large | Regular | Small          → size: "lg" | "default" | "sm"
- *   Position:         Left | Middle | Right | Single   → auto via CSS :first-child/:last-child
- *   State:            Default | Focus | Hover | Disabled → native button states
- *   Show left icon:   True | False                     → showLeftIcon boolean
- *   Show right icon:  True | False                     → showRightIcon boolean
- *   Left icon:        Instance swap                    → leftIcon ReactNode
- *   Right icon:       Instance swap                    → rightIcon ReactNode
+ * Figma "Button Group" properties (1:1 với code):
+ *   variant:          outline | ghost
+ *   size:             lg | md | sm                            (text buttons)
+ *   position:         left | middle | right | single          → auto via CSS :first-child/:last-child
+ *   state:            default | hover-active | focus | disabled  → native button states
+ *   showLeftIcon:     boolean                                 → showLeftIcon
+ *   showRightIcon:    boolean                                 → showRightIcon
+ *   leftIcon:         instance swap                           → children ReactNode
+ *   rightIcon:        instance swap                           → children ReactNode
  *
  * Figma "Button Group Icon Button" properties:
- *   Skin:             Outlined | Ghost                → variant: "outline" | "ghost"
- *   Size:             Large | Default | Small          → size: "lg" | "default" | "sm"
- *   Position:         Left | Middle | Right | Single   → auto via CSS
- *   State:            Default | Focus | Disabled | Hover → native button states
- *   Icon:             Instance swap                    → children (icon ReactNode)
+ *   variant:          outline | ghost
+ *   size:             lg | md | sm                            (icon-only buttons)
+ *   position:         left | middle | right | single          → auto via CSS
+ *   state:            default | hover-active | focus | disabled
+ *   icon:             instance swap                           → children (icon ReactNode)
  */
 
 type ButtonGroupContextValue = {

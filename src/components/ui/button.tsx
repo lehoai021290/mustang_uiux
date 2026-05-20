@@ -3,18 +3,18 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { Slot } from "@radix-ui/react-slot"
 
 import { cn } from "@/lib/utils"
+import { Spinner } from "@/components/ui/spinner"
 
 /**
  * SprouX Button
  *
  * Figma: [SprouX - DS] Foundation & Component (node 9:1071)
- * Shadcn: @shadcn/button (Slot pattern + CVA)
  *
  * Figma Variant Properties:
  *   Variant:    Primary | Secondary | Outline | Ghost | Ghost Muted | Destructive | Destructive Secondary
  *   Size:       Large (40px) | Regular (36px) | Small (32px) | Mini (24px)
  *   State:      Default | Hover & Active | Focus | Disabled
- *   Show left icon / Show right icon: Boolean (instance swap)
+ *   Loading:    true | false
  *
  * Code Variant Mapping:
  *   default → Primary, secondary → Secondary, outline → Outline,
@@ -22,15 +22,8 @@ import { cn } from "@/lib/utils"
  *   destructive → Destructive, destructive-secondary → Destructive Secondary
  *
  * Code Size Mapping:
- *   lg → Large, default → Regular, sm → Small, xs → Mini,
- *   icon-lg / icon / icon-sm / icon-xs → Icon Button variants (see IconButton below)
- *
- * Merged specs (Shadcn structure + Figma tokens):
- *   Container: rounded-lg (8px), gap-xs (8px) or gap-2xs (6px)
- *   Text:      typo-paragraph-sm-semibold (14/20 ls:0.07) for lg/default/sm
- *              typo-paragraph-xs-semibold (12/16 ls:0.18) for xs
- *   Icon:      size-md (16px) all sizes
- *   Disabled:  opacity-50
+ *   lg → Large (40px), md → Regular (36px), sm → Small (32px), xs → Mini (24px)
+ *   icon-lg / icon / icon-sm / icon-xs → Icon Button variants
  */
 const buttonVariants = cva(
   "inline-flex items-center justify-center whitespace-nowrap rounded-lg transition-colors focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 shrink-0",
@@ -42,7 +35,7 @@ const buttonVariants = cva(
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary-hover active:bg-secondary-hover focus-visible:bg-secondary-hover focus-visible:shadow-focus-ring",
         outline:
-          "border border-border bg-outline text-foreground hover:bg-outline-hover active:bg-outline-hover focus-visible:shadow-focus-ring focus-visible:border-border-strong",
+          "border border-border dark:border-border-strong bg-outline text-foreground hover:bg-outline-hover active:bg-outline-hover focus-visible:shadow-focus-ring focus-visible:border-border-strong",
         ghost:
           "bg-ghost text-ghost-foreground hover:bg-ghost-hover hover:text-foreground active:bg-ghost-hover active:text-foreground focus-visible:shadow-focus-ring",
         "ghost-muted":
@@ -53,15 +46,12 @@ const buttonVariants = cva(
           "bg-destructive-subtle text-destructive-subtle-foreground border border-destructive-border hover:bg-destructive-subtle active:bg-destructive-subtle focus-visible:shadow-focus-ring-error",
       },
       size: {
-        lg: "h-size-lg px-xl py-0 gap-xs typo-paragraph-sm-semibold [&_svg:not([class*='size-'])]:size-md",
-        default: "h-size-md px-md py-0 gap-xs typo-paragraph-sm-semibold [&_svg:not([class*='size-'])]:size-md",
-        sm: "h-size-sm px-sm py-0 gap-2xs typo-paragraph-sm-semibold [&_svg:not([class*='size-'])]:size-md",
-        xs: "h-size-xxs px-xs py-0 gap-2xs typo-paragraph-xs-semibold [&_svg:not([class*='size-'])]:size-md",
-        /* ── Icon Button sizes (Figma: 4838:17100)
-              Regular=36×36 icon=20, Large=40×40 icon=20,
-              Small=32×32 icon=18, Mini=24×24 r=4 icon=16
-              All: p=0 gap=0 (icon centered by flexbox) ── */
-        icon: "size-size-md p-0 gap-0 [&_svg:not([class*='size-'])]:size-lg",
+        lg:      "h-size-lg px-xl py-0 gap-xs typo-paragraph-sm-semibold [&_svg:not([class*='size-'])]:size-md",
+        md:      "h-size-md px-md py-0 gap-xs typo-paragraph-sm-semibold [&_svg:not([class*='size-'])]:size-md",
+        sm:      "h-size-sm px-sm py-0 gap-2xs typo-paragraph-sm-semibold [&_svg:not([class*='size-'])]:size-md",
+        xs:      "h-size-xxs px-xs py-0 gap-2xs typo-paragraph-xs-semibold [&_svg:not([class*='size-'])]:size-md",
+        /* ── Icon Button sizes (Figma: 4838:17100) ── */
+        icon:    "size-size-md p-0 gap-0 [&_svg:not([class*='size-'])]:size-lg",
         "icon-lg": "size-size-lg p-0 gap-0 [&_svg:not([class*='size-'])]:size-lg",
         "icon-sm": "size-size-sm p-0 gap-0 [&_svg:not([class*='size-'])]:size-[18px]",
         "icon-xs": "size-size-xxs p-0 gap-0 !rounded-sm [&_svg:not([class*='size-'])]:size-md",
@@ -69,7 +59,7 @@ const buttonVariants = cva(
     },
     defaultVariants: {
       variant: "default",
-      size: "default",
+      size:    "md",
     },
   }
 )
@@ -79,10 +69,16 @@ function Button({
   variant,
   size,
   asChild = false,
+  loading = false,
+  loadingText,
+  children,
+  disabled,
   ...props
 }: React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean
+    loading?: boolean
+    loadingText?: string
   }) {
   const Comp = asChild ? Slot : "button"
 
@@ -92,8 +88,18 @@ function Button({
       data-variant={variant}
       data-size={size}
       className={cn(buttonVariants({ variant, size, className }))}
+      disabled={disabled || loading}
       {...props}
-    />
+    >
+      {loading && !asChild ? (
+        <>
+          <Spinner size="sm" />
+          {loadingText ?? children}
+        </>
+      ) : (
+        children
+      )}
+    </Comp>
   )
 }
 
@@ -106,30 +112,21 @@ function Button({
  *   Variant:    Primary | Secondary | Outline | Ghost | Ghost Muted | Destructive
  *   Size:       Large (40×40) | Regular (36×36) | Small (32×32) | Mini (24×24)
  *   Roundness:  Default (r=8, r=4 for Mini) | Round (rounded-full)
- *   State:      Default | Hover & Active | Focus | Disabled
- *   Icon:       Instance swap (⮑ Left icon)
- *
- * Dimensions & padding per size:
- *   Large:   40×40, pad=10, icon=20×20, r=8
- *   Regular: 36×36, pad=8,  icon=20×20, r=8
- *   Small:   32×32, pad=7,  icon=18×18, r=8
- *   Mini:    24×24, pad=4,  icon=16×16, r=4
  *
  * Usage: <IconButton variant="outline" size="sm"><ChevronLeft /></IconButton>
- *        <IconButton variant="ghost"><X /></IconButton>
  *        <IconButton variant="secondary" round><Search /></IconButton>
  */
-type IconButtonSize = "lg" | "default" | "sm" | "xs"
+type IconButtonSize = "lg" | "md" | "sm" | "xs"
 
 const iconSizeMap: Record<IconButtonSize, ButtonProps["size"]> = {
-  lg: "icon-lg",
-  default: "icon",
-  sm: "icon-sm",
-  xs: "icon-xs",
+  lg:  "icon-lg",
+  md:  "icon",
+  sm:  "icon-sm",
+  xs:  "icon-xs",
 }
 
 function IconButton({
-  size = "default",
+  size = "md",
   round = false,
   variant,
   className,
@@ -144,7 +141,6 @@ function IconButton({
       variant={variant}
       size={iconSizeMap[size]}
       className={cn(
-        // IconButton Secondary Focus: Figma uses base bg (no hover bg), unlike Button
         variant === "secondary" && "focus-visible:!bg-secondary",
         round && "!rounded-full",
         className
@@ -157,6 +153,8 @@ function IconButton({
 type ButtonProps = React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean
+    loading?: boolean
+    loadingText?: string
   }
 
 export { Button, IconButton, buttonVariants, type ButtonProps }

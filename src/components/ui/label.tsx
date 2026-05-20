@@ -19,11 +19,16 @@ const labelVariants = cva(
     variants: {
       size: {
         sm: "typo-paragraph-sm-medium",
-        default: "typo-paragraph-base-medium",
+        md: "typo-paragraph-base-medium",
+      },
+      layout: {
+        block: "",
+        inline: "flex flex-row gap-2",
       },
     },
     defaultVariants: {
       size: "sm",
+      layout: "block",
     },
   }
 )
@@ -31,13 +36,14 @@ const labelVariants = cva(
 function Label({
   className,
   size,
+  layout,
   ...props
 }: React.ComponentProps<typeof LabelPrimitive.Root> &
   VariantProps<typeof labelVariants>) {
   return (
     <LabelPrimitive.Root
       data-slot="label"
-      className={cn(labelVariants({ size }), className)}
+      className={cn(labelVariants({ size, layout }), className)}
       {...props}
     />
   )
