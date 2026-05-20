@@ -195,7 +195,6 @@ import {
   ScreenLoading,
 } from "@/components/ui/screen-layout"
 import { SlotSection } from "@/components/ui/slot-section"
-import { CampaignPreview } from "@/pages/coca/CampaignPreview"
 import {
   Loading,
   LoadingSpinner,
@@ -30795,9 +30794,6 @@ const componentGroups = [
     { id: "sidebar", label: "Sidebar" },
     { id: "topbar", label: "Top Bar" },
   ]},
-  { group: "CoCa Pages", items: [
-    { id: "coca-campaign-preview", label: "Campaign Preview" },
-  ]},
 ] as const
 
 const components = componentGroups.flatMap(g => [...g.items])
@@ -31062,7 +31058,6 @@ function App() {
           {active === "action-page" && <ActionPageDocs />}
           {active === "layout-grid" && <LayoutGridDocs />}
           {active === "charts" && <ChartsDocs />}
-          {active === "coca-campaign-preview" && <CampaignPreview />}
         </div>
       </main>
 
