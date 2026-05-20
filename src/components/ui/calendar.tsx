@@ -6,6 +6,9 @@ import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { buttonVariants } from "@/components/ui/button"
 
+/** DayCell size context — sm=32px (default), lg=48px (Figma DayCell size=lg) */
+const DayCellSizeContext = React.createContext<"sm" | "lg">("sm")
+
 /**
  * SprouX Calendar
  *
@@ -91,12 +94,16 @@ function DayCell({
       : "bg-card text-foreground hover:bg-accent hover:text-foreground"
   }
 
+  const cellSize = React.useContext(DayCellSizeContext)
+
   return (
     <button
       data-slot="day-cell"
       className={cn(
-        "inline-flex items-center justify-center whitespace-nowrap size-size-sm typo-paragraph-sm font-normal transition-colors",
+        "inline-flex items-center justify-center whitespace-nowrap font-normal transition-colors",
         "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
+        // Figma: size=sm → 32px, size=lg → 48px (Large/Custom)
+        cellSize === "lg" ? "size-size-xl typo-paragraph-sm" : "size-size-sm typo-paragraph-sm",
         posClass,
         stateClass,
         className
@@ -115,9 +122,13 @@ function Calendar({
   showOutsideDays = true,
   formatters,
   components,
+  dayCellSize = "sm",
   ...props
-}: React.ComponentProps<typeof DayPicker>) {
+}: React.ComponentProps<typeof DayPicker> & {
+  dayCellSize?: "sm" | "lg"
+}) {
   return (
+    <DayCellSizeContext.Provider value={dayCellSize}>
     <DayPicker
       data-slot="calendar"
       showOutsideDays={showOutsideDays}
@@ -127,7 +138,7 @@ function Calendar({
           month.toLocaleString("en-US", { month: "short" }),
         ...formatters,
       }}
-      className={cn("p-md", className)}
+      className={cn("p-md bg-card border border-border rounded-lg shadow-sm inline-block", className)}
       classNames={{
         /* ── Layout ── */
         months: "flex flex-col sm:flex-row gap-md",
@@ -208,6 +219,7 @@ function Calendar({
       }}
       {...props}
     />
+    </DayCellSizeContext.Provider>
   )
 }
 

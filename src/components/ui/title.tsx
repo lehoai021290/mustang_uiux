@@ -69,7 +69,7 @@ function TitlePage({
         <TextButton
           data-slot="title-back"
           variant="primary"
-          size="default"
+          size="md"
           onClick={onBack}
           className="self-start"
         >
@@ -257,7 +257,7 @@ function TitleCard({
 type TitleInputProps = {
   label: string
   type?: "required" | "optional"
-  size?: "normal" | "small"
+  size?: "md" | "sm"
   decoration?: React.ReactNode
   className?: string
 }
@@ -265,7 +265,7 @@ type TitleInputProps = {
 function TitleInput({
   label,
   type = "required",
-  size = "normal",
+  size = "md",
   decoration,
   className,
 }: TitleInputProps) {
@@ -277,14 +277,14 @@ function TitleInput({
       <div className="flex items-center gap-3xs">
         <span className={cn(
           "text-foreground",
-          size === "normal" ? "typo-paragraph-sm-medium" : "typo-paragraph-xs-medium"
+          size === "md" ? "typo-paragraph-sm-medium" : "typo-paragraph-xs-medium"
         )}>
           {label}
         </span>
         {type === "optional" && (
           <span className={cn(
             "text-foreground",
-            size === "normal" ? "typo-paragraph-sm-medium" : "typo-paragraph-xs-medium"
+            size === "md" ? "typo-paragraph-sm-medium" : "typo-paragraph-xs-medium"
           )}>
             (Optional)
           </span>

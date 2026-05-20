@@ -1,695 +1,355 @@
 import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
 import { cva, type VariantProps } from "class-variance-authority"
-import { PanelLeft } from "lucide-react"
+import { ChevronDown, ChevronRight } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Separator } from "@/components/ui/separator"
-import { Sheet, SheetContent } from "@/components/ui/sheet"
-import { Skeleton } from "@/components/ui/skeleton"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
 
 /**
- * SprouX Sidebar
+ * SprouX Sidebar — Figma node 6146:42674
  *
- * Figma: [SprouX - DS] Foundation & Component
+ * Mirrors Figma's component-set organization:
+ *  - Sidebar              ← SidebarLeft / role=default (240×640, no collapse)
+ *  - SidebarItem          ← SidebarItemExpanded1stLevel (variants: base/expanded/collapsed/dropdown/badge/callout)
+ *  - SidebarItem2ndLevel  ← SidebarItemExpanded2ndLevel (160×32, padding 4/8)
+ *  - SidebarItemCollapsed ← SidebarItemCollapsed (37×36 icon-only square)
+ *  - SidebarGroupLabel    ← SidebarGroupLabel (variants: base/action)
+ *  - SidebarMiniButton    ← SidebarMiniButton (16×16 icon button)
  *
- * Application sidebar navigation. Supports collapsible, icon-only,
- * and mobile-responsive modes. Most complex layout component.
+ * Figma's SidebarLeft has a single `role=default` variant — no collapse toggle.
+ * Layout / responsive behavior is consumer-owned (no SidebarProvider state machine).
  */
 
-const SIDEBAR_COOKIE_NAME = "sidebar_state"
-const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
-const SIDEBAR_WIDTH = "16rem"
-const SIDEBAR_WIDTH_MOBILE = "18rem"
-const SIDEBAR_WIDTH_ICON = "3rem"
-const SIDEBAR_KEYBOARD_SHORTCUT = "b"
+// ─── Container ────────────────────────────────────────────────────────────
+// Figma SidebarLeft role=default: 240×640, padding py=16 px=20, VERTICAL, bg --sidebar.
 
-type SidebarContextType = {
-  state: "expanded" | "collapsed"
-  open: boolean
-  setOpen: (open: boolean) => void
-  openMobile: boolean
-  setOpenMobile: (open: boolean) => void
-  isMobile: boolean
-  toggleSidebar: () => void
-}
-
-const SidebarContext = React.createContext<SidebarContextType | null>(null)
-
-function useSidebar() {
-  const context = React.useContext(SidebarContext)
-  if (!context) {
-    throw new Error("useSidebar must be used within a SidebarProvider.")
-  }
-  return context
-}
-
-function useIsMobile() {
-  const [isMobile, setIsMobile] = React.useState(false)
-  React.useEffect(() => {
-    const mql = window.matchMedia("(max-width: 768px)")
-    const onChange = () => setIsMobile(mql.matches)
-    mql.addEventListener("change", onChange)
-    setIsMobile(mql.matches)
-    return () => mql.removeEventListener("change", onChange)
-  }, [])
-  return isMobile
-}
-
-function SidebarProvider({
-  defaultOpen = true,
-  open: openProp,
-  onOpenChange: setOpenProp,
-  className,
-  style,
-  children,
-  ...props
-}: React.ComponentProps<"div"> & {
-  defaultOpen?: boolean
-  open?: boolean
-  onOpenChange?: (open: boolean) => void
-}) {
-  const isMobile = useIsMobile()
-  const [openMobile, setOpenMobile] = React.useState(false)
-
-  const [_open, _setOpen] = React.useState(defaultOpen)
-  const open = openProp ?? _open
-  const setOpen = React.useCallback(
-    (value: boolean | ((value: boolean) => boolean)) => {
-      const openState = typeof value === "function" ? value(open) : value
-      if (setOpenProp) {
-        setOpenProp(openState)
-      } else {
-        _setOpen(openState)
-      }
-      document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`
-    },
-    [setOpenProp, open]
-  )
-
-  const toggleSidebar = React.useCallback(() => {
-    return isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open)
-  }, [isMobile, setOpen, setOpenMobile])
-
-  React.useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (
-        event.key === SIDEBAR_KEYBOARD_SHORTCUT &&
-        (event.metaKey || event.ctrlKey)
-      ) {
-        event.preventDefault()
-        toggleSidebar()
-      }
-    }
-    window.addEventListener("keydown", handleKeyDown)
-    return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [toggleSidebar])
-
-  const state = open ? "expanded" : "collapsed"
-
-  const contextValue = React.useMemo<SidebarContextType>(
-    () => ({
-      state,
-      open,
-      setOpen,
-      isMobile,
-      openMobile,
-      setOpenMobile,
-      toggleSidebar,
-    }),
-    [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar]
-  )
-
+function Sidebar({ className, children, ...props }: React.ComponentProps<"aside">) {
   return (
-    <SidebarContext.Provider value={contextValue}>
-      <TooltipProvider delayDuration={0}>
-        <div
-          data-slot="sidebar-provider"
-          style={
-            {
-              "--sidebar-width": SIDEBAR_WIDTH,
-              "--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
-              ...style,
-            } as React.CSSProperties
-          }
-          className={cn(
-            "group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-sidebar",
-            className
-          )}
-          {...props}
-        >
-          {children}
-        </div>
-      </TooltipProvider>
-    </SidebarContext.Provider>
-  )
-}
-
-function Sidebar({
-  side = "left",
-  variant = "sidebar",
-  collapsible = "offcanvas",
-  className,
-  children,
-  ...props
-}: React.ComponentProps<"div"> & {
-  side?: "left" | "right"
-  variant?: "sidebar" | "floating" | "inset"
-  collapsible?: "offcanvas" | "icon" | "none"
-}) {
-  const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
-
-  if (collapsible === "none") {
-    return (
-      <div
-        data-slot="sidebar"
-        className={cn(
-          "flex h-full w-(--sidebar-width) flex-col bg-sidebar text-sidebar-foreground",
-          className
-        )}
-        {...props}
-      >
-        {children}
-      </div>
-    )
-  }
-
-  if (isMobile) {
-    return (
-      <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
-        <SheetContent
-          data-sidebar="sidebar"
-          data-slot="sidebar"
-          data-mobile="true"
-          className="w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
-          style={
-            {
-              "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
-            } as React.CSSProperties
-          }
-          side={side}
-        >
-          <div className="flex h-full w-full flex-col">{children}</div>
-        </SheetContent>
-      </Sheet>
-    )
-  }
-
-  return (
-    <nav
+    <aside
+      data-slot="sidebar"
       role="navigation"
       aria-label="Sidebar"
-      className="group peer hidden md:block text-sidebar-foreground"
-      data-state={state}
-      data-collapsible={state === "collapsed" ? collapsible : ""}
-      data-variant={variant}
-      data-side={side}
-      data-slot="sidebar"
-    >
-      <div
-        className={cn(
-          "duration-200 relative h-svh w-(--sidebar-width) bg-transparent transition-[width] ease-linear",
-          "group-data-[collapsible=offcanvas]:w-0",
-          "group-data-[side=right]:rotate-180",
-          variant === "floating" || variant === "inset"
-            ? "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+theme(spacing.md))]"
-            : "group-data-[collapsible=icon]:w-(--sidebar-width-icon)"
-        )}
-      />
-      <div
-        className={cn(
-          "duration-200 fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] ease-linear md:flex",
-          side === "left"
-            ? "left-0 group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]"
-            : "right-0 group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]",
-          variant === "floating" || variant === "inset"
-            ? "p-xs group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+theme(spacing.md)+2px)]"
-            : "group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-r group-data-[side=right]:border-l",
-          className
-        )}
-        {...props}
-      >
-        <div
-          data-sidebar="sidebar"
-          className="flex h-full w-full flex-col bg-sidebar group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:border-sidebar-border group-data-[variant=floating]:shadow"
-        >
-          {children}
-        </div>
-      </div>
-    </nav>
-  )
-}
-
-function SidebarTrigger({
-  className,
-  onClick,
-  ...props
-}: React.ComponentProps<typeof Button>) {
-  const { toggleSidebar } = useSidebar()
-
-  return (
-    <Button
-      data-slot="sidebar-trigger"
-      data-sidebar="trigger"
-      variant="ghost"
-      size="icon"
-      className={cn("size-7", className)}
-      onClick={(event) => {
-        onClick?.(event)
-        toggleSidebar()
-      }}
+      className={cn(
+        "flex h-full w-60 shrink-0 flex-col gap-0 bg-sidebar text-sidebar-foreground px-lg py-md",
+        className,
+      )}
       {...props}
     >
-      <PanelLeft aria-hidden="true" />
-      <span className="sr-only">Toggle Sidebar</span>
-    </Button>
+      {children}
+    </aside>
   )
 }
 
-function SidebarRail({
-  className,
-  ...props
-}: React.ComponentProps<"button">) {
-  const { toggleSidebar } = useSidebar()
-
-  return (
-    <button
-      data-slot="sidebar-rail"
-      data-sidebar="rail"
-      aria-label="Toggle Sidebar"
-      tabIndex={-1}
-      onClick={toggleSidebar}
-      title="Toggle Sidebar"
-      className={cn(
-        "absolute inset-y-0 z-20 hidden w-4 -translate-x-1/2 transition-all ease-linear after:absolute after:inset-y-0 after:left-1/2 after:w-[2px] hover:after:bg-sidebar-border group-data-[side=left]:-right-4 group-data-[side=right]:left-0 sm:flex",
-        "in-data-[side=left]:cursor-w-resize in-data-[side=right]:cursor-e-resize",
-        "[[data-side=left][data-state=collapsed]_&]:cursor-e-resize [[data-side=right][data-state=collapsed]_&]:cursor-w-resize",
-        "group-data-[collapsible=offcanvas]:translate-x-0 group-data-[collapsible=offcanvas]:after:left-full group-data-[collapsible=offcanvas]:hover:bg-sidebar",
-        "[&+*]:group-data-[collapsible=offcanvas]:ml-0",
-        className
-      )}
-      {...props}
-    />
-  )
+function SidebarHeader({ className, ...props }: React.ComponentProps<"div">) {
+  return <div data-slot="sidebar-header" className={cn("flex flex-col gap-xs pb-md", className)} {...props} />
 }
 
-function SidebarInset({
-  className,
-  ...props
-}: React.ComponentProps<"main">) {
-  return (
-    <main
-      data-slot="sidebar-inset"
-      className={cn(
-        "relative flex min-h-svh flex-1 flex-col bg-background",
-        "peer-data-[variant=inset]:min-h-[calc(100svh-theme(spacing.md))] md:peer-data-[variant=inset]:m-xs md:peer-data-[state=collapsed]:peer-data-[variant=inset]:ml-xs md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow",
-        className
-      )}
-      {...props}
-    />
-  )
+function SidebarFooter({ className, ...props }: React.ComponentProps<"div">) {
+  return <div data-slot="sidebar-footer" className={cn("flex flex-col gap-xs pt-md mt-auto", className)} {...props} />
 }
 
-function SidebarInput({
-  className,
-  ...props
-}: React.ComponentProps<typeof Input>) {
-  return (
-    <Input
-      data-slot="sidebar-input"
-      data-sidebar="input"
-      className={cn(
-        "h-size-sm w-full bg-background shadow-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
-        className
-      )}
-      {...props}
-    />
-  )
-}
-
-function SidebarHeader({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="sidebar-header"
-      data-sidebar="header"
-      className={cn("flex flex-col gap-xs p-xs", className)}
-      {...props}
-    />
-  )
-}
-
-function SidebarFooter({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="sidebar-footer"
-      data-sidebar="footer"
-      className={cn("flex flex-col gap-xs p-xs", className)}
-      {...props}
-    />
-  )
-}
-
-function SidebarSeparator({
-  className,
-  ...props
-}: React.ComponentProps<typeof Separator>) {
-  return (
-    <Separator
-      data-slot="sidebar-separator"
-      data-sidebar="separator"
-      className={cn("mx-xs w-auto bg-sidebar-border", className)}
-      {...props}
-    />
-  )
-}
-
-function SidebarContent({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
+function SidebarContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="sidebar-content"
-      data-sidebar="content"
-      className={cn(
-        "flex min-h-0 flex-1 flex-col gap-xs overflow-auto group-data-[collapsible=icon]:overflow-hidden",
-        className
-      )}
+      className={cn("flex min-h-0 flex-1 flex-col gap-md overflow-auto", className)}
       {...props}
     />
   )
 }
 
-function SidebarGroup({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="sidebar-group"
-      data-sidebar="group"
-      className={cn("relative flex w-full min-w-0 flex-col p-xs", className)}
-      {...props}
-    />
-  )
+// ─── Group ─────────────────────────────────────────────────────────────────
+
+function SidebarGroup({ className, ...props }: React.ComponentProps<"div">) {
+  return <div data-slot="sidebar-group" className={cn("flex flex-col gap-xs", className)} {...props} />
 }
+
+function SidebarGroupContent({ className, ...props }: React.ComponentProps<"div">) {
+  return <div data-slot="sidebar-group-content" className={cn("flex flex-col", className)} {...props} />
+}
+
+// ─── SidebarGroupLabel — Figma 160×30, padding 7/12, gap 8, no radius ────
+// Variants: base | action  (action adds a SidebarMiniButton on the right)
+
+const sidebarGroupLabelVariants = cva(
+  // Figma SidebarGroupLabel: 160×30, padding 7/12 (py centered via h-[30] + content 16). Text color #afafab = sidebar-muted.
+  "flex h-[30px] shrink-0 items-center gap-xs px-sm typo-paragraph-xs-medium text-sidebar-muted select-none",
+  {
+    variants: {
+      // Figma variants: base | action (with +) | expanded (chevron-down) | collapsed (chevron-right).
+      // action/expanded/collapsed all use justify-between to push the right-slot MiniButton to the edge.
+      variant: {
+        base: "",
+        action: "justify-between",
+        expanded: "justify-between",
+        collapsed: "justify-between",
+      },
+    },
+    defaultVariants: { variant: "base" },
+  },
+)
 
 function SidebarGroupLabel({
   className,
+  variant,
   asChild = false,
   ...props
-}: React.ComponentProps<"div"> & { asChild?: boolean }) {
+}: React.ComponentProps<"div"> & { asChild?: boolean } & VariantProps<typeof sidebarGroupLabelVariants>) {
   const Comp = asChild ? Slot : "div"
-
   return (
     <Comp
       data-slot="sidebar-group-label"
-      data-sidebar="group-label"
-      className={cn(
-        "duration-200 flex h-size-sm shrink-0 items-center rounded-md px-xs typo-paragraph-xs-medium text-sidebar-foreground/70 outline-none ring-sidebar-ring transition-[margin,opa] ease-linear focus-visible:ring-2 [&>svg]:size-md [&>svg]:shrink-0",
-        "group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0",
-        className
-      )}
+      className={cn(sidebarGroupLabelVariants({ variant }), className)}
       {...props}
     />
   )
 }
 
-function SidebarGroupAction({
-  className,
-  asChild = false,
-  ...props
-}: React.ComponentProps<"button"> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot : "button"
+// ─── Menu list ─────────────────────────────────────────────────────────────
 
-  return (
-    <Comp
-      data-slot="sidebar-group-action"
-      data-sidebar="group-action"
-      className={cn(
-        "absolute right-sm top-3.5 flex aspect-square w-lg items-center justify-center rounded-md p-0 text-sidebar-foreground outline-none ring-sidebar-ring transition-transform hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 [&>svg]:size-md [&>svg]:shrink-0",
-        "after:absolute after:-inset-2 after:md:hidden",
-        "group-data-[collapsible=icon]:hidden",
-        className
-      )}
-      {...props}
-    />
-  )
+function SidebarMenu({ className, ...props }: React.ComponentProps<"ul">) {
+  // Figma Menu wrapper: itemSpacing 8px
+  return <ul data-slot="sidebar-menu" className={cn("flex w-full min-w-0 flex-col gap-xs", className)} {...props} />
 }
 
-function SidebarGroupContent({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="sidebar-group-content"
-      data-sidebar="group-content"
-      className={cn("w-full typo-paragraph-sm", className)}
-      {...props}
-    />
-  )
+function SidebarMenuItem({ className, ...props }: React.ComponentProps<"li">) {
+  return <li data-slot="sidebar-menu-item" className={cn("relative", className)} {...props} />
 }
 
-function SidebarMenu({
-  className,
-  ...props
-}: React.ComponentProps<"ul">) {
-  return (
-    <ul
-      data-slot="sidebar-menu"
-      data-sidebar="menu"
-      className={cn("flex w-full min-w-0 flex-col gap-1", className)}
-      {...props}
-    />
-  )
-}
+// ─── SidebarItem — Figma SidebarItemExpanded1stLevel ──────────────────────
+// 200×32 (actual usage), padding py=6 px=12, OUTER gap 8, radius 6.
+// Inner AL frame (icon + label) has gap 12 — modeled here with `gap-sm` outer,
+// plus `ml-auto` on the right-slot (badge / chevron / mini-button) so it pins right.
+// Variants (right-slot affordance):
+//   base     — label only
+//   expanded — chevron-down (group open)
+//   collapsed — chevron-right (group closed)
+//   dropdown  — SidebarMiniButton on right (pass as child with `ml-auto`)
+//   badge     — SidebarBadge on right (already has `ml-auto`)
+//   callout   — shorter (32px), italic-ish label, no icon
 
-function SidebarMenuItem({
-  className,
-  ...props
-}: React.ComponentProps<"li">) {
-  return (
-    <li
-      data-slot="sidebar-menu-item"
-      data-sidebar="menu-item"
-      className={cn("group/menu-item relative", className)}
-      {...props}
-    />
-  )
-}
-
-const sidebarMenuButtonVariants = cva(
-  "peer/menu-button flex w-full items-center gap-xs overflow-hidden rounded-md p-xs text-left typo-paragraph-sm outline-none ring-sidebar-ring transition-[width,height,padding] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 group-has-data-[sidebar=menu-action]/menu-item:pr-2xl aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:!size-2xl group-data-[collapsible=icon]:!p-xs [&>span:last-child]:truncate [&>svg]:size-md [&>svg]:shrink-0",
+const sidebarItemVariants = cva(
+  [
+    // Figma master (component definition): 160×36 base, 160×32 callout. We follow the master spec — h-size-md (36) for base.
+    "group/sidebar-item peer/sidebar-item flex h-size-md w-full items-center gap-sm overflow-hidden rounded-md py-2xs px-sm",
+    // Text + icon both inherit `text-sidebar-foreground` (slate-950). Active/hover only changes BG — Figma keeps text dark.
+    "text-left typo-paragraph-sm text-sidebar-foreground outline-none transition-colors",
+    "hover:bg-sidebar-accent-hover",
+    "focus-visible:shadow-focus-ring-sidebar",
+    "disabled:pointer-events-none disabled:opacity-50",
+    "aria-disabled:pointer-events-none aria-disabled:opacity-50",
+    // Active stays on sidebar-accent even when hovered (Figma active-hover variant).
+    "data-[active=true]:bg-sidebar-accent data-[active=true]:hover:bg-sidebar-accent data-[active=true]:font-semibold",
+    "data-[state=open]:bg-sidebar-accent-hover",
+    "[&>svg]:size-md [&>svg]:shrink-0",
+    // Label = first <span>: fill remaining space + truncate. Right-slot spans (e.g. badge) auto-size.
+    "[&>span:first-of-type]:flex-1 [&>span:first-of-type]:truncate [&>span:first-of-type]:min-w-0",
+  ].join(" "),
   {
     variants: {
       variant: {
-        default: "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-        outline:
-          "bg-background shadow-[0_0_0_1px_hsl(var(--sidebar-border))] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground hover:shadow-[0_0_0_1px_hsl(var(--sidebar-accent))]",
-      },
-      size: {
-        default: "h-size-sm typo-paragraph-sm",
-        sm: "h-7 typo-paragraph-xs",
-        lg: "h-size-lg typo-paragraph-sm group-data-[collapsible=icon]:!p-0",
+        base: "",
+        expanded: "",
+        collapsed: "",
+        dropdown: "",
+        badge: "",
+        // Figma callout: 32px tall (4px shorter than base 36) + icon rendered inside a 24×24 dark-foreground circle with 2px inner padding.
+        // CSS upgrades the consumer's plain SVG icon → dark circle (size-xl, p-4xs, rounded-full, bg-foreground, text-background).
+        callout: "!h-size-sm [&>svg]:!size-xl [&>svg]:!p-4xs [&>svg]:!rounded-full [&>svg]:!bg-foreground [&>svg]:!text-background",
       },
     },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
-    },
-  }
+    defaultVariants: { variant: "base" },
+  },
 )
 
-function SidebarMenuButton({
-  asChild = false,
-  isActive = false,
-  variant = "default",
-  size = "default",
-  tooltip,
-  className,
-  ...props
-}: React.ComponentProps<"button"> & {
+type SidebarItemProps = React.ComponentProps<"button"> & {
   asChild?: boolean
   isActive?: boolean
-  tooltip?: string | React.ComponentProps<typeof TooltipContent>
-} & VariantProps<typeof sidebarMenuButtonVariants>) {
-  const Comp = asChild ? Slot : "button"
-  const { isMobile, state } = useSidebar()
+  /** When set, renders a chevron / mini-button / badge on the right per variant. */
+} & VariantProps<typeof sidebarItemVariants>
 
-  const button = (
-    <Comp
-      data-slot="sidebar-menu-button"
-      data-sidebar="menu-button"
-      data-size={size}
-      data-active={isActive}
-      className={cn(sidebarMenuButtonVariants({ variant, size }), className)}
-      {...props}
-    />
-  )
-
-  if (!tooltip) {
-    return button
-  }
-
-  if (typeof tooltip === "string") {
-    tooltip = { children: tooltip }
-  }
-
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>{button}</TooltipTrigger>
-      <TooltipContent
-        side="right"
-        align="center"
-        hidden={state !== "collapsed" || isMobile}
-        {...tooltip}
-      />
-    </Tooltip>
-  )
-}
-
-function SidebarMenuAction({
-  className,
+function SidebarItem({
   asChild = false,
-  showOnHover = false,
+  isActive = false,
+  variant,
+  className,
+  children,
   ...props
-}: React.ComponentProps<"button"> & {
-  asChild?: boolean
-  showOnHover?: boolean
-}) {
+}: SidebarItemProps) {
   const Comp = asChild ? Slot : "button"
-
   return (
     <Comp
-      data-slot="sidebar-menu-action"
-      data-sidebar="menu-action"
-      className={cn(
-        "absolute right-1 top-1.5 flex aspect-square w-lg items-center justify-center rounded-md p-0 text-sidebar-foreground outline-none ring-sidebar-ring transition-transform hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 peer-hover/menu-button:text-sidebar-accent-foreground [&>svg]:size-md [&>svg]:shrink-0",
-        "after:absolute after:-inset-2 after:md:hidden",
-        "group-data-[collapsible=icon]:hidden",
-        showOnHover &&
-          "group-focus-within/menu-item:opacity-100 group-hover/menu-item:opacity-100 data-[state=open]:opacity-100 peer-data-[active=true]/menu-button:text-sidebar-accent-foreground md:opacity-0",
-        className
-      )}
-      {...props}
-    />
-  )
-}
-
-function SidebarMenuBadge({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="sidebar-menu-badge"
-      data-sidebar="menu-badge"
-      className={cn(
-        "absolute right-1 flex h-5 min-w-5 items-center justify-center rounded-md px-1 typo-paragraph-xs-medium tabular-nums text-sidebar-foreground select-none pointer-events-none",
-        "peer-hover/menu-button:text-sidebar-accent-foreground peer-data-[active=true]/menu-button:text-sidebar-accent-foreground",
-        "group-data-[collapsible=icon]:hidden",
-        className
-      )}
-      {...props}
-    />
-  )
-}
-
-function SidebarMenuSkeleton({
-  className,
-  showIcon = false,
-  ...props
-}: React.ComponentProps<"div"> & {
-  showIcon?: boolean
-}) {
-  const width = React.useMemo(() => {
-    return `${Math.floor(Math.random() * 40) + 50}%`
-  }, [])
-
-  return (
-    <div
-      data-slot="sidebar-menu-skeleton"
-      data-sidebar="menu-skeleton"
-      className={cn("rounded-md h-size-sm flex gap-xs px-xs items-center", className)}
+      data-slot="sidebar-item"
+      data-active={isActive}
+      data-variant={variant ?? "base"}
+      className={cn(sidebarItemVariants({ variant }), className)}
       {...props}
     >
-      {showIcon && (
-        <Skeleton className="size-md rounded-md" data-sidebar="menu-skeleton-icon" />
+      {children}
+      {variant === "expanded" && (
+        // Figma "Right icon" BOOLEAN_OPERATION fill = sidebar-foreground (#252522), 16×16 slot
+        <ChevronDown aria-hidden className="ml-auto !size-md text-sidebar-foreground shrink-0" />
       )}
-      <Skeleton
-        className="h-md flex-1 max-w-[--skeleton-width]"
-        data-sidebar="menu-skeleton-text"
-        style={{ "--skeleton-width": width } as React.CSSProperties}
-      />
-    </div>
+      {variant === "collapsed" && (
+        // Figma "Right icon" BOOLEAN_OPERATION fill = sidebar-foreground (#252522), 16×16 slot
+        <ChevronRight aria-hidden className="ml-auto !size-md text-sidebar-foreground shrink-0" />
+      )}
+    </Comp>
   )
 }
 
-function SidebarMenuSub({
+// ─── SidebarItemCollapsed — Figma 37×36 icon-only square ─────────────────
+// Padding py=4 px=12, radius 6, no label. States: default | active.
+
+const sidebarItemCollapsedVariants = cva(
+  [
+    "flex h-size-md w-size-md items-center justify-center rounded-md py-3xs px-sm",
+    // Icon defaults to muted gray (#6f6f6a), darkens to foreground (#252522) when active per Figma.
+    "text-muted-foreground transition-colors outline-none",
+    "hover:bg-sidebar-accent-hover",
+    "focus-visible:shadow-focus-ring-sidebar",
+    "data-[active=true]:bg-sidebar-accent data-[active=true]:hover:bg-sidebar-accent data-[active=true]:text-sidebar-foreground",
+    "[&>svg]:size-md [&>svg]:shrink-0",
+  ].join(" "),
+)
+
+function SidebarItemCollapsed({
+  asChild = false,
+  isActive = false,
   className,
   ...props
-}: React.ComponentProps<"ul">) {
+}: React.ComponentProps<"button"> & { asChild?: boolean; isActive?: boolean }) {
+  const Comp = asChild ? Slot : "button"
+  return (
+    <Comp
+      data-slot="sidebar-item-collapsed"
+      data-active={isActive}
+      className={cn(sidebarItemCollapsedVariants(), className)}
+      {...props}
+    />
+  )
+}
+
+// ─── SidebarItem2ndLevel — Figma SidebarItemExpanded2ndLevel ─────────────
+// 160×32, padding py=4 px=8, gap 0. Wrap in <SidebarMenuSub>.
+
+/**
+ * SidebarItem2ndLevel — Figma SidebarItemExpanded2ndLevel (160×32, padding 4/8).
+ *
+ * Structure per Figma:
+ *   container H pad=4/8
+ *     ├─ leaf 20×20 (with vertical divider 1×40 that overflows ±4 to bridge gaps)
+ *     └─ AL 124×28 pad=4/4 rad=6 → active state fills only AL (NOT outer)
+ *
+ * The 1px vertical divider extends 4px above and below the item to create a
+ * continuous tree-connector line across stacked sub-items (gap-3xs on SidebarMenuSub).
+ */
+function SidebarItem2ndLevel({
+  asChild = false,
+  isActive = false,
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"a"> & { asChild?: boolean; isActive?: boolean }) {
+  const Comp = asChild ? Slot : "a"
+  return (
+    <Comp
+      data-slot="sidebar-item-2nd-level"
+      data-active={isActive}
+      className={cn(
+        "group/sidebar-item-2nd relative flex h-size-sm w-full py-3xs px-xs outline-none",
+        className,
+      )}
+      {...props}
+    >
+      {/* Leaf column with a 1px vertical divider extending ±4px outside the item to bridge SidebarMenuSub gaps. */}
+      <div className="relative w-size-lg shrink-0">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute left-1/2 -translate-x-1/2 inset-y-[-8px] w-px bg-sidebar-border"
+        />
+      </div>
+      {/* AL inner — bg/radius applied here (not outer), per Figma active variant. */}
+      <div
+        className={cn(
+          "flex flex-1 min-w-0 items-center gap-xs px-3xs rounded-md transition-colors",
+          "typo-paragraph-sm text-sidebar-foreground",
+          "group-hover/sidebar-item-2nd:bg-sidebar-accent-hover",
+          "group-data-[active=true]/sidebar-item-2nd:bg-sidebar-accent",
+          "group-data-[active=true]/sidebar-item-2nd:font-semibold",
+          "group-data-[active=true]/sidebar-item-2nd:group-hover/sidebar-item-2nd:bg-sidebar-accent",
+          "group-focus-visible/sidebar-item-2nd:shadow-focus-ring-sidebar",
+          "[&>svg]:size-md [&>svg]:shrink-0",
+          "[&>span:last-child]:truncate [&>span:last-child]:min-w-0",
+        )}
+      >
+        {children}
+      </div>
+    </Comp>
+  )
+}
+
+function SidebarMenuSub({ className, ...props }: React.ComponentProps<"ul">) {
+  // Indent under parent so the leaf icon column aligns with the parent label
   return (
     <ul
       data-slot="sidebar-menu-sub"
-      data-sidebar="menu-sub"
+      className={cn("ml-2xl flex min-w-0 flex-col gap-3xs py-3xs", className)}
+      {...props}
+    />
+  )
+}
+
+function SidebarMenuSubItem({ className, ...props }: React.ComponentProps<"li">) {
+  return <li data-slot="sidebar-menu-sub-item" className={cn("", className)} {...props} />
+}
+
+// ─── SidebarMiniButton — Figma 16×16 icon button (group action / item dropdown) ──
+// States: default | hover-active.
+
+function SidebarMiniButton({ className, ...props }: React.ComponentProps<"button">) {
+  return (
+    <button
+      data-slot="sidebar-mini-button"
       className={cn(
-        "mx-3.5 flex min-w-0 translate-x-px flex-col gap-1 border-l border-sidebar-border px-2.5 py-0.5",
-        "group-data-[collapsible=icon]:hidden",
-        className
+        // Figma SidebarMiniButton: 16×16, default no fill, hover-active fill=#f3f3f2 (sidebar-accent) + radius=full.
+        "inline-flex size-md items-center justify-center rounded-full text-muted-foreground transition-colors",
+        "hover:bg-sidebar-accent",
+        "focus-visible:shadow-focus-ring-sidebar outline-none",
+        "[&>svg]:size-[14px] [&>svg]:shrink-0",
+        className,
       )}
       {...props}
     />
   )
 }
 
-function SidebarMenuSubItem({
-  ...props
-}: React.ComponentProps<"li">) {
-  return <li data-slot="sidebar-menu-sub-item" {...props} />
+// ─── SidebarBadge — Figma SidebarBadge (node 848:48013) ──────────────────
+// Hug content with min-h=24, padding px=8 py=3 (centered via flex), radius 8, transparent bg.
+// Text: 12px semibold, color sidebar-foreground. Used on right of SidebarItem (variant=badge).
+
+function SidebarBadge({ className, ...props }: React.ComponentProps<"span">) {
+  return (
+    <span
+      data-slot="sidebar-badge"
+      className={cn(
+        "ml-auto inline-flex min-h-size-xxs items-center justify-center gap-2xs rounded-lg px-xs",
+        "typo-paragraph-xs-semibold tabular-nums text-sidebar-foreground select-none",
+        className,
+      )}
+      {...props}
+    />
+  )
 }
 
-function SidebarMenuSubButton({
-  asChild = false,
-  size = "default",
-  isActive,
-  className,
-  ...props
-}: React.ComponentProps<"a"> & {
-  asChild?: boolean
-  size?: "sm" | "default"
-  isActive?: boolean
-}) {
-  const Comp = asChild ? Slot : "a"
+// ─── SidebarSeparator ─────────────────────────────────────────────────────
 
+function SidebarSeparator({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <Comp
-      data-slot="sidebar-menu-sub-button"
-      data-sidebar="menu-sub-button"
-      data-size={size}
-      data-active={isActive}
-      className={cn(
-        "flex h-7 min-w-0 -translate-x-px items-center gap-xs overflow-hidden rounded-md px-xs text-sidebar-foreground outline-none ring-sidebar-ring hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&>span:last-child]:truncate [&>svg]:size-md [&>svg]:shrink-0",
-        "data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground",
-        size === "sm" && "typo-paragraph-xs",
-        size === "default" && "typo-paragraph-sm",
-        className
-      )}
+    <div
+      data-slot="sidebar-separator"
+      role="separator"
+      className={cn("h-px w-full bg-sidebar-border my-xs", className)}
       {...props}
     />
   )
@@ -697,28 +357,22 @@ function SidebarMenuSubButton({
 
 export {
   Sidebar,
-  SidebarContent,
-  SidebarContext,
+  SidebarHeader,
   SidebarFooter,
+  SidebarContent,
   SidebarGroup,
-  SidebarGroupAction,
   SidebarGroupContent,
   SidebarGroupLabel,
-  SidebarHeader,
-  SidebarInput,
-  SidebarInset,
   SidebarMenu,
-  SidebarMenuAction,
-  SidebarMenuBadge,
-  SidebarMenuButton,
   SidebarMenuItem,
-  SidebarMenuSkeleton,
   SidebarMenuSub,
-  SidebarMenuSubButton,
   SidebarMenuSubItem,
-  SidebarProvider,
-  SidebarRail,
+  SidebarBadge,
   SidebarSeparator,
-  SidebarTrigger,
-  useSidebar,
+  SidebarItem,
+  SidebarItem2ndLevel,
+  SidebarItemCollapsed,
+  SidebarMiniButton,
+  sidebarItemVariants,
+  type SidebarItemProps,
 }

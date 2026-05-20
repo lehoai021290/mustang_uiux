@@ -1,4 +1,5 @@
 import * as React from "react"
+import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
 
@@ -8,18 +9,33 @@ import { cn } from "@/lib/utils"
  * Figma: [SprouX - DS] Foundation & Component
  *
  * Loading placeholder with shimmer animation.
+ * variant="rectangle" (default) — rounded-lg for text/card placeholders
+ * variant="circle"              — rounded-full for avatar placeholders
  */
+const skeletonVariants = cva("animate-pulse bg-muted", {
+  variants: {
+    variant: {
+      rectangle: "rounded-lg",
+      circle:    "rounded-full",
+    },
+  },
+  defaultVariants: {
+    variant: "rectangle",
+  },
+})
+
 function Skeleton({
   className,
+  variant,
   ...props
-}: React.ComponentProps<"div">) {
+}: React.ComponentProps<"div"> & VariantProps<typeof skeletonVariants>) {
   return (
     <div
       data-slot="skeleton"
-      className={cn("animate-pulse rounded-lg bg-muted", className)}
+      className={cn(skeletonVariants({ variant }), className)}
       {...props}
     />
   )
 }
 
-export { Skeleton }
+export { Skeleton, skeletonVariants }

@@ -80,6 +80,7 @@ function DatePicker({
             selected={selected}
             onSelect={handleSelect}
             initialFocus
+            className="border-0 shadow-none rounded-none"
           />
         </PopoverContent>
       </Popover>
@@ -156,6 +157,7 @@ function DateRangePicker({
             onSelect={handleSelect}
             numberOfMonths={2}
             initialFocus
+            className="border-0 shadow-none rounded-none"
           />
         </PopoverContent>
       </Popover>
@@ -247,6 +249,7 @@ function DateTimePicker({
             selected={selected}
             onSelect={handleDateSelect}
             initialFocus
+            className="border-0 shadow-none rounded-none"
           />
           <div className="border-t border-border px-sm py-xs">
             <div className="flex flex-col gap-[4px]">
@@ -372,6 +375,7 @@ function DateRangeTimePicker({
             onSelect={handleSelect}
             numberOfMonths={2}
             initialFocus
+            className="border-0 shadow-none rounded-none"
           />
           <div className="border-t border-border px-sm py-xs flex items-center gap-md">
             <div className="flex flex-col gap-[4px]">

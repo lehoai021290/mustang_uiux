@@ -173,14 +173,14 @@ function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
 function CarouselPrevious({
   className,
   ...props
-}: Omit<React.ComponentProps<typeof IconButton>, "size"> & { size?: "lg" | "default" | "sm" | "xs" }) {
+}: Omit<React.ComponentProps<typeof IconButton>, "size"> & { size?: "lg" | "md" | "sm" | "xs" }) {
   const { scrollPrev, canScrollPrev } = useCarousel()
 
   return (
     <IconButton
       data-slot="carousel-previous"
       variant="outline"
-      size="default"
+      size="md"
       className={cn("shrink-0", className)}
       disabled={!canScrollPrev}
       onClick={scrollPrev}
@@ -195,14 +195,14 @@ function CarouselPrevious({
 function CarouselNext({
   className,
   ...props
-}: Omit<React.ComponentProps<typeof IconButton>, "size"> & { size?: "lg" | "default" | "sm" | "xs" }) {
+}: Omit<React.ComponentProps<typeof IconButton>, "size"> & { size?: "lg" | "md" | "sm" | "xs" }) {
   const { scrollNext, canScrollNext } = useCarousel()
 
   return (
     <IconButton
       data-slot="carousel-next"
       variant="outline"
-      size="default"
+      size="md"
       className={cn("shrink-0", className)}
       disabled={!canScrollNext}
       onClick={scrollNext}
